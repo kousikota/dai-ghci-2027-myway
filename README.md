@@ -42,12 +42,15 @@ Fictional demo data only. These passwords are public on purpose.
 
 ## Run
 
-In two terminals:
-
 ```bash
-npm run dev:backend    # API on http://localhost:8000 (docs at /docs)
-npm run dev:frontend   # app on http://localhost:5173
+npm run dev            # starts the API (port 8000) and the app (port 5173) together
 ```
+
+Open http://localhost:5173. Ctrl+C stops both. The app needs the API running: without it,
+pages load but sign-in fails and the footer says "Cannot reach the MyWay server".
+
+To run them separately (for example to restart only one), use `npm run dev:backend` and
+`npm run dev:frontend` in two terminals. API docs are at http://localhost:8000/docs.
 
 ## Check
 

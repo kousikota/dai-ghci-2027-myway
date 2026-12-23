@@ -94,7 +94,7 @@ Packages are added at their latest version when each milestone needs them, and l
 | Backend (dev) | `pytest`, `httpx2` (Starlette's test client now prefers it over `httpx`), `ruff`, `mypy` | M0 |
 | Worker | `torch` (CUDA build), `transformers`, `parler-tts`, `soundfile`, `playwright`; ffmpeg installed on the machine | M6 |
 | Frontend | `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query` | M0 |
-| Frontend | `@fontsource/noto-sans-tamil`, `@fontsource/noto-sans-devanagari`, `@fontsource/lexend` | M5 |
+| Frontend | `@fontsource/noto-sans-tamil`, `@fontsource/noto-sans-devanagari`, `@fontsource/baloo-2`, `@fontsource/lexend` (direction D) | D1 |
 | Frontend (dev) | `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `axe-core` (used directly; `vitest-axe` is unmaintained), `eslint` with `typescript-eslint` and the React hooks and refresh plugins | M0 |
 | Frontend (dev) | `openapi-typescript` | M2 |
 | End-to-end tests | `@playwright/test` | M8 |
@@ -118,10 +118,46 @@ or push without the user's confirmation.
 - 1.1 User and class models; teacher (email) and student (username) records; optional display name with a consent flag.
 - 1.2 Username generator (`4A24`), with tests for format, duplicates and invalid input.
 - 1.3 Argon2 password hashing, sign-in and sign-out, session cookie, and role guards.
-- 1.4 Seed script: one teacher, 3-4 fictional students in one class.
+- 1.4 Seed script: one teacher, 4 fictional students in two classes (4A and 6B).
 - 1.5 Sign-in screens for teacher and student, routed to separate home screens.
 
 **Done when:** seeded users sign in; students can't reach teacher endpoints; access-control tests pass.
+
+### Design track: D0-D2
+Runs beside the main milestones. The teacher side is calm and clear; the student side is warm and
+playful. Rules for every design task:
+
+- The three versions look equally attractive, each with its own colour, icon and name.
+- Colour is never the only signal.
+- Text contrast meets WCAG AA, and touch targets are at least 44 px.
+- Fonts are easy to read and cover Tamil and Devanagari.
+- Pictures are original SVG drawings: no photos, and no copyrighted characters.
+- Printed handouts stay black and white.
+
+- D0 Clickable mockup of style directions: start page, teacher sign-in, student home, and a topic with its three versions. Done, on a design canvas with five directions (A Mango Morning, B Peacock and Chalk, C Rangoli, D Jungle Trail, E Night Sky). **Chosen: D, Jungle Trail.**
+  - Fonts: Baloo 2 for headings, Lexend for body text, Noto Sans Tamil and Noto Sans Devanagari.
+  - Colours:
+    - leaf green `#2B8A3E` and `#237032`, ink `#1A2E1F`, sky `#DFF3FF`, grass `#B2F2BB` and `#8CE99A`
+    - sun `#FFD43B`, clay `#E8590C`, wood `#8B5E3C`
+  - Version colours:
+    - Explore more: blue `#1864AB` on `#D0EBFF`
+    - Step by step: amber `#8A5A00` on `#FFF3BF`
+    - Read and listen: berry `#862E9C` on `#F3D9FA`
+  - Look:
+    - lessons are "stops" on a trail and versions are "trails"
+    - a wooden signboard for titles
+    - Gaja the elephant is the guide; the name is a placeholder
+  - The teacher side keeps a calm light-green background and plain cards.
+- D1 Look and feel in direction D:
+  - shared colours, fonts and button and card styles as CSS variables
+  - fonts bundled locally
+  - restyle the start page and both sign-in screens (teacher and student)
+  - the student sign-in gets a friendly hint for the class code and the mascot
+- D2 Student screens in the chosen style:
+  - student home and the topic page with its three versions
+  - built as part of M7, so D2 is done when M7's screens match the mockup
+
+**Done when:** D1's screens match the chosen direction, and existing tests and accessibility checks still pass.
 
 ### M2: Content data and the fake pipeline
 - 2.1 Pack schema (pathways, exit tickets, audio scripts, teacher notes), validated against `example-spec.json`.
@@ -173,7 +209,7 @@ or push without the user's confirmation.
 - 7.4 Exit tickets on screen, with answers stored per username.
 - 7.5 Teacher results view per topic.
 
-**Done when:** a student uses published content and answers the exit tickets; the teacher sees the results.
+**Done when:** a student uses published content and answers the exit tickets; the teacher sees the results; the student screens match the chosen design (D2).
 
 ### M8: End-to-end tests and demo
 - 8.1 Playwright tests of the full teacher and student journeys, using the fake provider.

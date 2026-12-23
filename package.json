@@ -4,6 +4,7 @@
   "description": "MyWay: one textbook page in, a learning pathway for every child out.",
   "scripts": {
     "setup": "node scripts/backend.mjs setup && npm --prefix frontend ci",
+    "dev": "node scripts/dev.mjs",
     "dev:backend": "node scripts/backend.mjs dev",
     "seed": "node scripts/backend.mjs seed",
     "seed:reset": "node scripts/backend.mjs seed --reset",

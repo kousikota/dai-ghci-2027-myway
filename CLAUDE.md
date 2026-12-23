@@ -12,6 +12,7 @@ learning pathways, with visuals, audio and exit tickets, in English, Tamil and H
 |---|---|
 | First-time setup (backend venv + frontend packages) | `npm run setup` |
 | Create the demo accounts (`seed:reset` to start over) | `npm run seed` |
+| Run backend and frontend together (Ctrl+C stops both) | `npm run dev` |
 | Run the backend (http://localhost:8000) | `npm run dev:backend` |
 | Run the frontend (http://localhost:5173, proxies `/api` to the backend) | `npm run dev:frontend` |
 | Lint and type-check everything | `npm run lint` |
