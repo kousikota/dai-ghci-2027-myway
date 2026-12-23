@@ -91,11 +91,12 @@ Packages are added at their latest version when each milestone needs them, and l
 | Backend | `sqlalchemy`, `argon2-cffi` | M1 |
 | Backend | `python-multipart`, `pillow`, `jinja2` | M2 |
 | Backend | `google-genai` and/or `groq` | M3 |
-| Backend (dev) | `pytest`, `httpx`, `ruff`, `mypy` | M0 |
+| Backend (dev) | `pytest`, `httpx2` (Starlette's test client now prefers it over `httpx`), `ruff`, `mypy` | M0 |
 | Worker | `torch` (CUDA build), `transformers`, `parler-tts`, `soundfile`, `playwright`; ffmpeg installed on the machine | M6 |
 | Frontend | `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query` | M0 |
 | Frontend | `@fontsource/noto-sans-tamil`, `@fontsource/noto-sans-devanagari`, `@fontsource/lexend` | M5 |
-| Frontend (dev) | `vite`, `typescript`, `vitest`, `@testing-library/react`, `@testing-library/user-event`, `jsdom`, `vitest-axe`, `eslint`, `openapi-typescript` | M0 |
+| Frontend (dev) | `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `axe-core` (used directly; `vitest-axe` is unmaintained), `eslint` with `typescript-eslint` and the React hooks and refresh plugins | M0 |
+| Frontend (dev) | `openapi-typescript` | M2 |
 | End-to-end tests | `@playwright/test` | M8 |
 
 Runtimes: Python 3.12 (`py -3.12`), Node 20.

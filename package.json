@@ -1,0 +1,16 @@
+{
+  "name": "myway",
+  "private": true,
+  "description": "MyWay: one textbook page in, a learning pathway for every child out.",
+  "scripts": {
+    "setup": "node scripts/backend.mjs setup && npm --prefix frontend ci",
+    "dev:backend": "node scripts/backend.mjs dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "lint": "node scripts/backend.mjs lint && npm --prefix frontend run lint",
+    "format": "node scripts/backend.mjs format",
+    "test": "node scripts/backend.mjs test && npm --prefix frontend test"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
