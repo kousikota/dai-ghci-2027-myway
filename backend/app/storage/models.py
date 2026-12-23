@@ -5,8 +5,9 @@ number, a password hash, and a display name only when parental consent is record
 """
 
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.storage.db import Base, utcnow
@@ -70,6 +71,85 @@ class Student(Base):
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     school_class: Mapped[SchoolClass] = relationship(back_populates="students")
+
+
+class Lesson(Base):
+    """A teacher's lesson: its source (a photo or a preset chapter) and the generated pack.
+
+    status: draft (source text only) -> generated (has a pack) -> approved -> published.
+    """
+
+    __tablename__ = "lessons"
+    __table_args__ = (
+        CheckConstraint("source IN ('image', 'preset')", name="known_source"),
+        CheckConstraint(
+            "status IN ('draft', 'generated', 'approved', 'published')", name="known_status"
+        ),
+        CheckConstraint("language IN ('en', 'ta', 'hi')", name="known_language"),
+        CheckConstraint("grade BETWEEN 3 AND 6", name="lesson_grade_in_range"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id", ondelete="CASCADE"))
+    source: Mapped[str] = mapped_column(String(10))
+    chapter_id: Mapped[str | None] = mapped_column(String(40), default=None)
+    # Stored file name inside settings.files_dir, for lessons made from a photo.
+    image_file: Mapped[str | None] = mapped_column(String(80), default=None)
+    title: Mapped[str] = mapped_column(String(200))
+    board: Mapped[str] = mapped_column(String(40))
+    grade: Mapped[int]
+    subject: Mapped[str] = mapped_column(String(40))
+    language: Mapped[str] = mapped_column(String(2))
+    source_text: Mapped[str] = mapped_column(Text)
+    # Parts of the photo the text reader could not make out (JSON list of strings).
+    source_unsure: Mapped[list[str]] = mapped_column(JSON, default=list)
+    status: Mapped[str] = mapped_column(String(10), default="draft")
+    pack: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
+    generated_by: Mapped[str | None] = mapped_column(String(40), default=None)
+    generation_ms: Mapped[int | None] = mapped_column(default=None)
+    created_at: Mapped[datetime] = mapped_column(default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(default=utcnow, onupdate=utcnow)
+    approved_at: Mapped[datetime | None] = mapped_column(default=None)
+
+    teacher: Mapped[Teacher] = relationship()
+    publications: Mapped[list["Publication"]] = relationship(
+        back_populates="lesson", cascade="all, delete-orphan"
+    )
+
+
+class Publication(Base):
+    """A lesson made visible to one class."""
+
+    __tablename__ = "publications"
+    __table_args__ = (UniqueConstraint("lesson_id", "class_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"))
+    class_id: Mapped[int] = mapped_column(ForeignKey("classes.id", ondelete="CASCADE"))
+    published_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    lesson: Mapped[Lesson] = relationship(back_populates="publications")
+    school_class: Mapped[SchoolClass] = relationship()
+
+
+class ExitTicketAnswer(Base):
+    """One student's answers to one exit-ticket slip (A before the handout, B after)."""
+
+    __tablename__ = "exit_ticket_answers"
+    __table_args__ = (
+        UniqueConstraint("student_id", "lesson_id", "slip"),
+        CheckConstraint("slip IN ('a', 'b')", name="known_slip"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("students.id", ondelete="CASCADE"))
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"))
+    slip: Mapped[str] = mapped_column(String(1))
+    answers: Mapped[list[str]] = mapped_column(JSON)
+    correct: Mapped[int]
+    submitted_at: Mapped[datetime] = mapped_column(default=utcnow)
+
+    student: Mapped[Student] = relationship()
 
 
 class AuthSession(Base):

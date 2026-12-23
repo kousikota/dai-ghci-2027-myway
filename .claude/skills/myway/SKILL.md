@@ -112,7 +112,7 @@ The prototype has at most 3-5 users, seeded by a script. Roster management is no
 
 - Sign-in: teachers with email and password; students with a username (`<grade><section><roll>`, generated automatically) and password. Accounts are seeded by a script.
 - Image upload (textbook, blackboard, notes or other material), with compression on the device.
-- Preset chapter library: 2-3 seeded chapters, selected from dropdowns (board, grade, subject, chapter).
+- Preset chapter library, selected from dropdowns (board, grade, subject, chapter): the real NCERT Class 3-6 chapters, with their text downloaded once and kept off git (the books are copyright); Samacheer Kalvi placeholders until its books are added.
 - Text extraction with unreadable parts flagged, and teacher correction.
 - Three differentiated pathways, each with visuals.
 - Exit tickets: two questions before and two after, the same for every version.

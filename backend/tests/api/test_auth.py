@@ -8,21 +8,7 @@ from app.auth.sessions import COOKIE_NAME
 from app.services.accounts import create_class, create_student, create_teacher
 from app.storage.db import utcnow
 from app.storage.models import AuthSession, SchoolClass, Student, Teacher
-
-
-def sign_in_teacher(client: TestClient, password: str = "teacher-pass") -> None:
-    response = client.post(
-        "/api/auth/teacher/login", json={"email": "asha@school.test", "password": password}
-    )
-    assert response.status_code == 200, response.text
-
-
-def sign_in_student(client: TestClient, username: str = "4A24", password: str = "kite17") -> None:
-    response = client.post(
-        "/api/auth/student/login", json={"username": username, "password": password}
-    )
-    assert response.status_code == 200, response.text
-
+from tests.helpers import sign_in_student, sign_in_teacher
 
 # --- signing in -----------------------------------------------------------------------------
 

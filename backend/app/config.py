@@ -20,6 +20,18 @@ class Settings(BaseSettings):
     # Send the session cookie over HTTPS only. Must be true anywhere other than local development.
     cookie_secure: bool = False
 
+    # Uploaded photos, relative to the backend folder.
+    files_dir: str = "./data/files"
+    max_upload_mb: int = 10
+
+    # Textbook PDFs and their text, downloaded once by `npm run textbooks`. Never committed:
+    # the books are copyright, so they stay on the team's own machines.
+    textbooks_dir: str = "./data/textbooks"
+
+    # AI providers. Only "fake" exists until the provider comparison (M3) adds real ones.
+    extraction_provider: Literal["fake"] = "fake"
+    generation_provider: Literal["fake"] = "fake"
+
 
 @lru_cache
 def get_settings() -> Settings:

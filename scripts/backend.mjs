@@ -36,10 +36,18 @@ const tasks = {
     python("-m", "pip", "install", "--no-deps", "-e", ".");
   },
   dev() {
-    python("-m", "uvicorn", "--factory", "app.main:create_app", "--reload", "--port", "8000");
+    // Watch only the app code: watching .venv makes a package install restart the server.
+    python(
+      "-m", "uvicorn", "--factory", "app.main:create_app",
+      "--reload", "--reload-dir", "app", "--port", "8000",
+    );
   },
   seed() {
     python("-m", "app.seed", ...process.argv.slice(3));
+  },
+  textbooks() {
+    // One-time download of the NCERT chapters into backend/data/textbooks (not committed).
+    python("-u", "-m", "app.library.ncert", ...process.argv.slice(3));
   },
   lint() {
     python("-m", "ruff", "check", ".");

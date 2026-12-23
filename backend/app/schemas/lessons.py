@@ -1,0 +1,180 @@
+"""Request and response shapes for chapters, lessons, student topics and results."""
+
+from datetime import datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, StringConstraints
+
+from app.schemas.pack import AudioScripts, Board, Example, Language, Pack, Picture, Word
+from app.services.curriculum import Subject
+from app.services.validation import ValidationReport
+
+LessonStatus = Literal["draft", "generated", "approved", "published"]
+Slip = Literal["a", "b"]
+
+
+# --- teacher: chapter library and lessons ---------------------------------------------------
+
+
+class ChapterOut(BaseModel):
+    id: str
+    board: Board
+    grade: int
+    subject: Subject
+    subject_name: str
+    title: str
+    book: str | None
+    number: int | None
+    source_url: str | None
+    # A made-up placeholder chapter, not textbook content.
+    placeholder: bool
+    # False until the chapter's text is downloaded on this server (`npm run textbooks`).
+    text_available: bool
+
+
+class PresetLessonCreate(BaseModel):
+    chapter_id: Annotated[str, Field(min_length=1, max_length=40)]
+    language: Language = "en"
+
+
+class LessonUpdate(BaseModel):
+    """The teacher's corrections to the source before generating."""
+
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+    source_text: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100_000)
+    ]
+
+
+class PublishRequest(BaseModel):
+    class_id: int
+
+
+class PublicationOut(BaseModel):
+    class_id: int
+    label: str
+    published_at: datetime
+
+
+class LessonSummary(BaseModel):
+    id: int
+    title: str
+    board: str
+    grade: int
+    subject: str
+    subject_name: str
+    language: Language
+    source: Literal["image", "preset"]
+    status: LessonStatus
+    created_at: datetime
+    updated_at: datetime
+    published_to: list[PublicationOut]
+
+
+class LessonOut(LessonSummary):
+    chapter_id: str | None
+    has_image: bool
+    source_text: str
+    source_unsure: list[str]
+    pack: Pack | None
+    report: ValidationReport | None
+    generated_by: str | None
+    generation_ms: int | None
+    approved_at: datetime | None
+
+
+# --- student: published topics --------------------------------------------------------------
+
+VersionKey = Literal["explore", "step_by_step", "read_and_listen"]
+
+
+class StudentQuestion(BaseModel):
+    """A handout question without its answer: answers are in the teacher key only."""
+
+    q: str
+    lines: int | None = None
+    options: list[str] | None = None
+
+
+class StudentPathway(BaseModel):
+    big_idea: list[str] | None = None
+    words: list[Word] | None = None
+    picture: Picture | None = None
+    example: Example | None = None
+    try_it: list[StudentQuestion] | None = None
+    think: str | None = None
+
+
+class StudentVersion(BaseModel):
+    """One of the three versions, named by the activity, never by the child or the pathway."""
+
+    key: VersionKey
+    name: str
+    content: StudentPathway
+
+
+class StudentExitTicket(BaseModel):
+    a: list[StudentQuestion]
+    b: list[StudentQuestion]
+
+
+class TopicSummary(BaseModel):
+    id: int
+    title: str
+    subject: str
+    subject_name: str
+    grade: int
+    language: Language
+    published_at: datetime
+    answered: list[Slip]
+
+
+class TopicOut(TopicSummary):
+    board: str
+    versions: list[StudentVersion]
+    exit_ticket: StudentExitTicket
+    audio: AudioScripts
+
+
+class ExitAnswersIn(BaseModel):
+    answers: Annotated[
+        list[Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]],
+        Field(min_length=1, max_length=5),
+    ]
+
+
+class ExitAnswersSaved(BaseModel):
+    slip: Slip
+    submitted_at: datetime
+
+
+# --- teacher: results -----------------------------------------------------------------------
+
+
+class SlipResult(BaseModel):
+    answers: list[str]
+    correct: int
+    total: int
+    submitted_at: datetime
+
+
+class StudentResult(BaseModel):
+    """Usernames, and names only where consent is recorded. Teacher screens only."""
+
+    student_id: int
+    username: str
+    display_name: str | None
+    slip_a: SlipResult | None
+    slip_b: SlipResult | None
+
+
+class ClassResults(BaseModel):
+    class_id: int
+    label: str
+    students: list[StudentResult]
+
+
+class LessonResults(BaseModel):
+    lesson_id: int
+    title: str
+    classes: list[ClassResults]

@@ -26,6 +26,12 @@ enough for the 60-second target.
 
 No student username, name or answer is ever sent to any of these services: only textbook content.
 
+Textbook content is copyright too. NCERT's books say "all rights reserved", so the downloaded
+chapter text stays on the team's machines (see `npm run textbooks`). A free hosted tier that uses
+what it receives to train its models (Gemini's free tier says so) would get NCERT text with every
+preset chapter: weigh that in the M3 comparison, and prefer a local model or a service that does
+not train on inputs for preset chapters.
+
 ## Candidates in detail
 
 ### Google Gemini API, free tier (generation and image reading)

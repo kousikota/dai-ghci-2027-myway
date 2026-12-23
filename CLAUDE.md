@@ -12,6 +12,7 @@ learning pathways, with visuals, audio and exit tickets, in English, Tamil and H
 |---|---|
 | First-time setup (backend venv + frontend packages) | `npm run setup` |
 | Create the demo accounts (`seed:reset` to start over) | `npm run seed` |
+| Download the NCERT chapters once (slow; run again to resume) | `npm run textbooks` |
 | Run backend and frontend together (Ctrl+C stops both) | `npm run dev` |
 | Run the backend (http://localhost:8000) | `npm run dev:backend` |
 | Run the frontend (http://localhost:5173, proxies `/api` to the backend) | `npm run dev:frontend` |
@@ -27,6 +28,10 @@ Backend only: `cd backend` then `.venv/Scripts/python -m pytest` (Windows) or `.
   - The app is built by `create_app()`; run it with `uvicorn --factory app.main:create_app`. There is deliberately no module-level `app`, so importing it never opens the real database.
   - Tests get a fresh in-memory database per test via the `app`, `client` and `db` fixtures in `tests/conftest.py`.
   - Sign-in: `app/auth/` (usernames, Argon2 passwords, cookie sessions); route guards `CurrentTeacher` / `CurrentStudent` in `app/api/deps.py`.
+  - Lessons: the pack schema is `app/schemas/pack.py` (same JSON shape as the skill's `example-spec.json`); checks in `app/services/validation.py`; the journey (create, generate, edit, approve, publish, answer, results) in `app/services/lessons.py`.
+  - AI providers: interfaces in `app/providers/base.py`, chosen by settings in `app/providers/__init__.py`. Only the fake provider exists until M3.
+  - Preset chapters: `app/library/ncert_chapters.json` (real NCERT class 3-6 chapters, English editions: titles and links only) and `app/library/samacheer_placeholders.json` (made-up placeholders until the Tamil Nadu books are added). Subjects follow each board: NCERT classes 3-5 have "The World Around Us" (`evs`).
+  - Textbook text is downloaded by `npm run textbooks` (`app/library/ncert.py`) into `backend/data/textbooks`, which git ignores. Never commit textbook text or PDFs: the books are copyright ("all rights reserved").
 - `frontend/`: React, TypeScript and Vite. All backend calls go through `src/api/`. Teacher and student screens live under `src/features/`.
   - Look and feel is design direction D, "Jungle Trail": colours and shared styles as CSS variables in `src/styles/global.css`, fonts bundled in `src/main.tsx`, SVG drawings in `src/components/illustrations.tsx`. Mockup: https://claude.ai/artifact/HHxz5rKWcxKegkM1jxow4x
 - `scripts/backend.mjs`: cross-platform backend tasks used by the npm scripts.

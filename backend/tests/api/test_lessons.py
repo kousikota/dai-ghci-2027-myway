@@ -1,0 +1,480 @@
+"""The whole teacher-to-student journey through the API, with the fake provider."""
+
+import io
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from PIL import Image
+from sqlalchemy.orm import Session
+
+from app.services.accounts import create_class, create_student, create_teacher
+from app.storage.models import SchoolClass, Student, Teacher
+from tests.helpers import sign_in_student, sign_in_teacher
+
+CHAPTER = "sk-4-maths-2"
+
+
+def photo() -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (120, 80), "white").save(out, format="PNG")
+    return out.getvalue()
+
+
+def create_lesson(client: TestClient, chapter_id: str = CHAPTER, language: str = "en") -> int:
+    response = client.post(
+        "/api/teacher/lessons/preset", json={"chapter_id": chapter_id, "language": language}
+    )
+    assert response.status_code == 201, response.text
+    lesson_id: int = response.json()["id"]
+    return lesson_id
+
+
+def published_lesson(client: TestClient, class_id: int) -> int:
+    lesson_id = create_lesson(client)
+    for step in ("generate", "approve"):
+        assert client.post(f"/api/teacher/lessons/{lesson_id}/{step}").status_code == 200
+    response = client.post(f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_id})
+    assert response.status_code == 200, response.text
+    return lesson_id
+
+
+@pytest.fixture
+def other_teacher_class(db: Session) -> SchoolClass:
+    other = create_teacher(db, "ravi@school.test", "teacher-pass", "Ravi (test)")
+    return create_class(db, other, 6, "B")
+
+
+@pytest.fixture
+def student_6b(db: Session, other_teacher_class: SchoolClass) -> Student:
+    return create_student(db, other_teacher_class, 3, "river58")
+
+
+# --- chapter library ------------------------------------------------------------------------
+
+
+def test_teachers_can_list_chapters_by_board_grade_and_subject(
+    client: TestClient, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+
+    response = client.get(
+        "/api/teacher/chapters", params={"board": "NCERT", "grade": 4, "subject": "evs"}
+    )
+
+    assert response.status_code == 200
+    chapters = response.json()
+    assert [c["number"] for c in chapters] == list(range(1, 11))
+    assert {c["book"] for c in chapters} == {"Our Wondrous World"}
+    assert {c["subject_name"] for c in chapters} == {"The World Around Us"}
+    assert not any(c["placeholder"] or c["text_available"] for c in chapters)
+    assert "text" not in chapters[0]
+
+
+def test_samacheer_kalvi_placeholders_are_listed_and_ready(
+    client: TestClient, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+
+    chapters = client.get(
+        "/api/teacher/chapters",
+        params={"board": "Samacheer Kalvi", "grade": 5, "subject": "social"},
+    ).json()
+
+    assert len(chapters) == 3
+    assert all(c["placeholder"] and c["text_available"] for c in chapters)
+
+
+def test_an_unknown_board_or_grade_is_refused(client: TestClient, teacher: Teacher) -> None:
+    sign_in_teacher(client)
+
+    assert client.get("/api/teacher/chapters", params={"board": "CBSE"}).status_code == 422
+    assert client.get("/api/teacher/chapters", params={"grade": 9}).status_code == 422
+
+
+def test_an_ncert_chapter_needs_its_text_downloaded(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    sign_in_teacher(client)
+
+    missing = client.post(
+        "/api/teacher/lessons/preset", json={"chapter_id": "ncert-cemm101", "language": "en"}
+    )
+    assert missing.status_code == 409
+    assert "npm run textbooks" in missing.json()["detail"]
+
+    text_file = tmp_path / "textbooks" / "ncert" / "text" / "cemm101.txt"
+    text_file.parent.mkdir(parents=True)
+    text_file.write_text("Asha and Ravi took the goats out. They made a mark for each goat.")
+
+    lesson = client.post(
+        "/api/teacher/lessons/preset", json={"chapter_id": "ncert-cemm101", "language": "en"}
+    ).json()
+    assert lesson["source_text"].startswith("Asha and Ravi")
+    assert lesson["subject_name"] == "Mathematics"
+    chapters = client.get("/api/teacher/chapters", params={"board": "NCERT", "grade": 3}).json()
+    assert next(c for c in chapters if c["id"] == "ncert-cemm101")["text_available"]
+
+
+# --- the whole journey ----------------------------------------------------------------------
+
+
+def test_the_whole_journey_from_preset_chapter_to_results(
+    client: TestClient, class_4a: SchoolClass, student: Student
+) -> None:
+    sign_in_teacher(client)
+
+    # Create from a preset chapter: a draft with the chapter text and no pack yet.
+    lesson = client.post(
+        "/api/teacher/lessons/preset", json={"chapter_id": CHAPTER, "language": "ta"}
+    ).json()
+    assert lesson["status"] == "draft"
+    assert lesson["source"] == "preset"
+    assert lesson["language"] == "ta"
+    assert lesson["source_text"].startswith("Division means sharing equally")
+    assert lesson["pack"] is None
+    lesson_id = lesson["id"]
+
+    # Generate: a validated draft pack, timed.
+    lesson = client.post(f"/api/teacher/lessons/{lesson_id}/generate").json()
+    assert lesson["status"] == "generated"
+    assert lesson["generated_by"] == "fake"
+    assert lesson["generation_ms"] is not None
+    assert lesson["report"]["errors"] == []
+    assert set(lesson["pack"]["tiers"]) == {"curiosity", "scaffolded", "accessible"}
+
+    # Edit: change one sentence and save the whole pack.
+    pack = lesson["pack"]
+    pack["tiers"]["scaffolded"]["think"] = "Which is bigger, a half or a quarter of a roti?"
+    lesson = client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack).json()
+    assert lesson["pack"]["tiers"]["scaffolded"]["think"].startswith("Which is bigger")
+
+    # Approve, then publish to class 4A.
+    lesson = client.post(f"/api/teacher/lessons/{lesson_id}/approve").json()
+    assert lesson["status"] == "approved"
+    assert lesson["approved_at"] is not None
+    lesson = client.post(
+        f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_4a.id}
+    ).json()
+    assert lesson["status"] == "published"
+    assert [p["label"] for p in lesson["published_to"]] == ["4A"]
+
+    # The student sees the topic, opens it and answers both slips.
+    client.post("/api/auth/logout")
+    sign_in_student(client)
+    topics = client.get("/api/student/topics").json()
+    assert [t["id"] for t in topics] == [lesson_id]
+    assert topics[0]["answered"] == []
+
+    topic = client.get(f"/api/student/topics/{lesson_id}").json()
+    assert [v["name"] for v in topic["versions"]] == [
+        "Explore more",
+        "Step by step",
+        "Read and listen",
+    ]
+    slip_a = [q["options"][0] for q in topic["exit_ticket"]["a"]]
+    response = client.post(
+        f"/api/student/topics/{lesson_id}/exit-tickets/a", json={"answers": slip_a}
+    )
+    assert response.status_code == 201
+    response = client.post(
+        f"/api/student/topics/{lesson_id}/exit-tickets/b", json={"answers": ["No", "No"]}
+    )
+    assert response.status_code == 201
+    assert client.get("/api/student/topics").json()[0]["answered"] == ["a", "b"]
+
+    # The teacher sees the results by username.
+    client.post("/api/auth/logout")
+    sign_in_teacher(client)
+    results = client.get(f"/api/teacher/lessons/{lesson_id}/results").json()
+    [class_results] = results["classes"]
+    assert class_results["label"] == "4A"
+    [row] = class_results["students"]
+    assert row["username"] == "4A24"
+    assert row["slip_a"]["answers"] == slip_a
+    assert row["slip_a"]["total"] == 2
+    assert row["slip_b"]["correct"] == 0
+
+
+def test_a_lesson_from_a_photo_returns_the_text_read_from_it(
+    client: TestClient, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+
+    response = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("page.png", photo(), "image/png")},
+        data={
+            "board": "Samacheer Kalvi",
+            "grade": "5",
+            "subject": "science",
+            "language": "en",
+            "title": "Plants",
+        },
+    )
+
+    assert response.status_code == 201, response.text
+    lesson = response.json()
+    assert lesson["source"] == "image"
+    assert lesson["has_image"] is True
+    assert lesson["source_text"]
+    assert lesson["source_unsure"]  # the fake reader always flags one part
+
+    # The teacher corrects the text, then generates; the unreadable part is on "please check".
+    lesson = client.patch(
+        f"/api/teacher/lessons/{lesson['id']}",
+        json={"title": "Plants need water", "source_text": "Plants need water to grow."},
+    ).json()
+    assert lesson["source_text"] == "Plants need water to grow."
+    lesson = client.post(f"/api/teacher/lessons/{lesson['id']}/generate").json()
+    kinds = [item["kind"] for item in lesson["report"]["please_check"]]
+    assert "unsure" in kinds
+
+
+def test_a_file_that_is_not_a_photo_is_refused(client: TestClient, teacher: Teacher) -> None:
+    sign_in_teacher(client)
+
+    response = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("notes.txt", b"just text", "text/plain")},
+        data={"board": "NCERT", "grade": "4", "subject": "maths"},
+    )
+
+    assert response.status_code == 422
+    assert "not a photo" in response.json()["detail"]
+
+
+def test_teachers_list_their_lessons_newest_first(client: TestClient, teacher: Teacher) -> None:
+    sign_in_teacher(client)
+    first = create_lesson(client)
+    second = create_lesson(client, "sk-6-social-1")
+
+    lessons = client.get("/api/teacher/lessons").json()
+
+    assert [lesson["id"] for lesson in lessons] == [second, first]
+    assert lessons[0]["subject_name"] == "Social Science"
+
+
+# --- order of steps -------------------------------------------------------------------------
+
+
+def test_a_lesson_must_be_generated_and_approved_before_publishing(
+    client: TestClient, class_4a: SchoolClass
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    publish = {"class_id": class_4a.id}
+
+    assert client.post(f"/api/teacher/lessons/{lesson_id}/approve").status_code == 409
+    assert client.post(f"/api/teacher/lessons/{lesson_id}/publish", json=publish).status_code == 409
+    client.post(f"/api/teacher/lessons/{lesson_id}/generate")
+    assert client.post(f"/api/teacher/lessons/{lesson_id}/publish", json=publish).status_code == 409
+
+
+def test_editing_an_approved_lesson_needs_approval_again(
+    client: TestClient, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    pack = client.post(f"/api/teacher/lessons/{lesson_id}/generate").json()["pack"]
+    client.post(f"/api/teacher/lessons/{lesson_id}/approve")
+
+    lesson = client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack).json()
+
+    assert lesson["status"] == "generated"
+    assert lesson["approved_at"] is None
+
+
+def test_a_pack_with_errors_is_saved_but_cannot_be_approved(
+    client: TestClient, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    pack = client.post(f"/api/teacher/lessons/{lesson_id}/generate").json()["pack"]
+    del pack["tiers"]["accessible"]["think"]
+
+    saved = client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack)
+    approve = client.post(f"/api/teacher/lessons/{lesson_id}/approve")
+
+    assert saved.status_code == 200
+    assert [e["rule"] for e in saved.json()["report"]["errors"]] == ["same_sections"]
+    assert approve.status_code == 422
+    assert "different sections" in approve.json()["detail"]
+
+
+def test_a_pack_with_a_wrong_shape_is_refused(client: TestClient, teacher: Teacher) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    pack = client.post(f"/api/teacher/lessons/{lesson_id}/generate").json()["pack"]
+    pack["meta"]["language"] = "fr"
+
+    assert client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack).status_code == 422
+
+
+def test_a_published_lesson_cannot_be_edited_or_regenerated(
+    client: TestClient, class_4a: SchoolClass
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    pack = client.get(f"/api/teacher/lessons/{lesson_id}").json()["pack"]
+
+    assert client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack).status_code == 409
+    assert client.post(f"/api/teacher/lessons/{lesson_id}/generate").status_code == 409
+    source = {"title": "New", "source_text": "New text."}
+    assert client.patch(f"/api/teacher/lessons/{lesson_id}", json=source).status_code == 409
+
+
+def test_publishing_twice_to_the_same_class_is_harmless(
+    client: TestClient, class_4a: SchoolClass
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+
+    lesson = client.post(
+        f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_4a.id}
+    ).json()
+
+    assert [p["label"] for p in lesson["published_to"]] == ["4A"]
+
+
+# --- access control -------------------------------------------------------------------------
+
+
+def test_a_teacher_cannot_see_or_change_another_teachers_lesson(
+    client: TestClient, teacher: Teacher, other_teacher_class: SchoolClass
+) -> None:
+    sign_in_teacher(client, "ravi@school.test")
+    others_lesson = create_lesson(client)
+    client.post("/api/auth/logout")
+    sign_in_teacher(client)
+
+    assert client.get(f"/api/teacher/lessons/{others_lesson}").status_code == 404
+    assert client.post(f"/api/teacher/lessons/{others_lesson}/generate").status_code == 404
+    assert client.get(f"/api/teacher/lessons/{others_lesson}/results").status_code == 404
+    assert client.get("/api/teacher/lessons").json() == []
+
+
+def test_a_teacher_cannot_publish_to_another_teachers_class(
+    client: TestClient, teacher: Teacher, other_teacher_class: SchoolClass
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    client.post(f"/api/teacher/lessons/{lesson_id}/generate")
+    client.post(f"/api/teacher/lessons/{lesson_id}/approve")
+
+    response = client.post(
+        f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": other_teacher_class.id}
+    )
+
+    assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "/api/teacher/chapters"),
+        ("GET", "/api/teacher/lessons"),
+        ("POST", "/api/teacher/lessons/1/approve"),
+        ("POST", "/api/teacher/lessons/1/publish"),
+        ("GET", "/api/teacher/lessons/1/results"),
+    ],
+)
+def test_students_cannot_use_teacher_endpoints(
+    client: TestClient, student: Student, method: str, path: str
+) -> None:
+    sign_in_student(client)
+
+    assert client.request(method, path, json={"class_id": 1}).status_code == 403
+
+
+def test_signed_out_visitors_get_nothing(client: TestClient) -> None:
+    assert client.get("/api/teacher/chapters").status_code == 401
+    assert client.get("/api/student/topics").status_code == 401
+
+
+def test_a_student_sees_only_topics_published_to_their_own_class(
+    client: TestClient, class_4a: SchoolClass, student: Student, student_6b: Student
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    client.post("/api/auth/logout")
+
+    sign_in_student(client, "6B3", "river58")
+
+    assert client.get("/api/student/topics").json() == []
+    assert client.get(f"/api/student/topics/{lesson_id}").status_code == 404
+    answer = client.post(
+        f"/api/student/topics/{lesson_id}/exit-tickets/a", json={"answers": ["x", "y"]}
+    )
+    assert answer.status_code == 404
+
+
+def test_an_unpublished_lesson_is_invisible_to_students(
+    client: TestClient, class_4a: SchoolClass, student: Student
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    client.post(f"/api/teacher/lessons/{lesson_id}/generate")
+    client.post(f"/api/teacher/lessons/{lesson_id}/approve")
+    client.post("/api/auth/logout")
+
+    sign_in_student(client)
+
+    assert client.get(f"/api/student/topics/{lesson_id}").status_code == 404
+
+
+def _keys(node: Any) -> set[str]:
+    if isinstance(node, dict):
+        return set(node) | {k for value in node.values() for k in _keys(value)}
+    if isinstance(node, list):
+        return {k for item in node for k in _keys(item)}
+    return set()
+
+
+def test_students_never_receive_answers_teacher_notes_or_pathway_names(
+    client: TestClient, class_4a: SchoolClass, student: Student
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    client.post("/api/auth/logout")
+    sign_in_student(client)
+
+    topic = client.get(f"/api/student/topics/{lesson_id}").json()
+
+    assert not _keys(topic) & {"answer", "teacher", "symbols", "tiers"}
+    text = json.dumps(topic).lower()
+    for hidden in ("curiosity", "scaffolded", "accessible", "fake provider"):
+        assert hidden not in text
+
+
+def test_exit_ticket_answers_are_checked_and_saved_once(
+    client: TestClient, class_4a: SchoolClass, student: Student
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    client.post("/api/auth/logout")
+    sign_in_student(client)
+    url = f"/api/student/topics/{lesson_id}/exit-tickets"
+
+    assert client.post(f"{url}/a", json={"answers": ["only one"]}).status_code == 422
+    assert client.post(f"{url}/c", json={"answers": ["x", "y"]}).status_code == 422
+    assert client.post(f"{url}/a", json={"answers": ["x", "y"]}).status_code == 201
+    assert client.post(f"{url}/a", json={"answers": ["x", "y"]}).status_code == 409
+
+
+def test_results_show_names_only_with_consent(
+    client: TestClient, db: Session, class_4a: SchoolClass, student: Student
+) -> None:
+    create_student(db, class_4a, 7, "mango42", display_name="Meena (test)", name_consent=True)
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+
+    rows = client.get(f"/api/teacher/lessons/{lesson_id}/results").json()["classes"][0]["students"]
+
+    assert [(r["username"], r["display_name"]) for r in rows] == [
+        ("4A7", "Meena (test)"),
+        ("4A24", None),
+    ]
+    assert all(r["slip_a"] is None and r["slip_b"] is None for r in rows)

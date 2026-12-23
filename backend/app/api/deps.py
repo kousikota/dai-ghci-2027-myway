@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.auth.sessions import COOKIE_NAME, resolve_session
 from app.config import Settings
+from app.providers.base import Providers
 from app.storage.models import Student, Teacher
 
 
@@ -21,8 +22,14 @@ def get_db(request: Request) -> Iterator[Session]:
         yield db
 
 
+def get_providers(request: Request) -> Providers:
+    providers: Providers = request.app.state.providers
+    return providers
+
+
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 DbSession = Annotated[Session, Depends(get_db)]
+AppProviders = Annotated[Providers, Depends(get_providers)]
 
 
 def get_current_user(request: Request, db: DbSession) -> Teacher | Student:

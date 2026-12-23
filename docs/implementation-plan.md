@@ -61,7 +61,8 @@ dai-ghci-2027-myway/
 │   │   ├── prompts/             # versioned prompt files
 │   │   ├── storage/             # SQLite models and queries
 │   │   └── templates/print/     # handout, exit-ticket, teacher-key templates
-│   ├── scripts/seed.py          # demo teacher, 3-4 students, 2-3 preset chapters
+│   ├── app/seed.py              # demo teacher, classes 4A and 6B, 4 fictional students
+│   ├── app/library/             # chapter lists (committed) and the one-time NCERT download
 │   └── tests/                   # unit/, api/, fixtures/
 ├── worker/
 │   ├── pyproject.toml           # torch, transformers, parler-tts, playwright
@@ -89,14 +90,15 @@ Packages are added at their latest version when each milestone needs them, and l
 |---|---|---|
 | Backend | `fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings` | M0 |
 | Backend | `sqlalchemy`, `argon2-cffi` | M1 |
-| Backend | `python-multipart`, `pillow`, `jinja2` | M2 |
+| Backend | `python-multipart`, `pillow`, `pypdf` | M2 |
+| Backend | `jinja2` (print templates) | M6 |
 | Backend | `google-genai` and/or `groq` | M3 |
 | Backend (dev) | `pytest`, `httpx2` (Starlette's test client now prefers it over `httpx`), `ruff`, `mypy` | M0 |
 | Worker | `torch` (CUDA build), `transformers`, `parler-tts`, `soundfile`, `playwright`; ffmpeg installed on the machine | M6 |
 | Frontend | `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query` | M0 |
 | Frontend | `@fontsource/noto-sans-tamil`, `@fontsource/noto-sans-devanagari`, `@fontsource/baloo-2`, `@fontsource/lexend` (direction D) | D1 |
 | Frontend (dev) | `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `axe-core` (used directly; `vitest-axe` is unmaintained), `eslint` with `typescript-eslint` and the React hooks and refresh plugins | M0 |
-| Frontend (dev) | `openapi-typescript` | M2 |
+| Frontend (dev) | `openapi-typescript` | M5 |
 | End-to-end tests | `@playwright/test` | M8 |
 
 Runtimes: Python 3.12 (`py -3.12`), Node 20.
@@ -164,10 +166,16 @@ playful. Rules for every design task:
 - 2.1 Pack schema (pathways, exit tickets, audio scripts, teacher notes), validated against `example-spec.json`.
 - 2.2 Validation service ported from `build_worksheets.py`, with a test per rule.
 - 2.3 Provider interfaces and the fake provider.
-- 2.4 Preset chapter library: 2-3 chapters seeded, with an endpoint listing them by board, grade and subject.
+- 2.4 Preset chapter library, listed by board, grade and subject through an endpoint.
+  - NCERT: the real class 3-6 chapters, English editions (13 books, 150 chapters). Subjects follow NCERT: classes 3-5 have Maths, English and "The World Around Us"; class 6 has Maths, English, Science and Social Science.
+  - The chapter list (titles, book, link) is committed. The chapter text is downloaded once from ncert.nic.in by `npm run textbooks` into `backend/data/textbooks`, which git ignores: the books say "all rights reserved", so the text stays on the team's machines. Ask NCERT's Publication Division for permission before any public use.
+  - Only English text extracts cleanly. The Tamil and Hindi editions' PDFs scramble the letters, so they need OCR (M3).
+  - Samacheer Kalvi: placeholder chapters (3 per subject per class, made-up summaries) until the team downloads the real books by hand from the Tamil Nadu SCERT site, whose textbook API refuses outside requests.
 - 2.5 Endpoints: create a lesson (image or preset), generate, read, edit, approve, publish to a class, list a student's topics, submit exit-ticket answers, read results.
 
 **Done when:** the whole journey works through the API using the fake provider, with API tests.
+
+Built in M2, ahead of later milestones: photo upload checks (type, size, rotation, resizing, metadata removed; part of 4.1), and the backend for publishing, student topics, exit-ticket answers and results (the API side of 7.1, 7.2, 7.4 and 7.5). Published lessons cannot be edited yet.
 
 ### M3: Provider comparison (time-boxed to one day)
 - 3.1 Collect 10 sample photos: English, Tamil and Hindi; printed pages, blackboard and notes.
@@ -179,7 +187,7 @@ playful. Rules for every design task:
 **Done when:** a provider is chosen for each service, with the evidence recorded.
 
 ### M4: Real extraction and generation
-- 4.1 Image upload: type and size checks, rotation fix, resizing.
+- 4.1 Image upload: type and size checks, rotation fix, resizing. (Done in M2.)
 - 4.2 Extraction provider: text plus unreadable parts; endpoint for the teacher's correction.
 - 4.3 Prompt files: shared base plus one per pathway, plus exit tickets and audio scripts.
 - 4.4 Generator: pathways in parallel, SVG visuals, schema validation, one repair attempt, clear errors.

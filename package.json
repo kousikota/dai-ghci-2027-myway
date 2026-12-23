@@ -8,6 +8,7 @@
     "dev:backend": "node scripts/backend.mjs dev",
     "seed": "node scripts/backend.mjs seed",
     "seed:reset": "node scripts/backend.mjs seed --reset",
+    "textbooks": "node scripts/backend.mjs textbooks",
     "dev:frontend": "npm --prefix frontend run dev",
     "lint": "node scripts/backend.mjs lint && npm --prefix frontend run lint",
     "format": "node scripts/backend.mjs format",

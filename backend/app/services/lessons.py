@@ -1,0 +1,447 @@
+"""Lessons from source to class: create, generate, edit, approve, publish, answer, results.
+
+Every function that takes a teacher or a student only ever sees that person's own lessons, classes
+or topics; anything else is reported as "not found", so ids of other people's data leak nothing.
+"""
+
+from pathlib import Path
+from typing import cast, get_args
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.providers.base import Providers, SourceContent
+from app.schemas.lessons import (
+    ClassResults,
+    LessonOut,
+    LessonResults,
+    LessonStatus,
+    LessonSummary,
+    PublicationOut,
+    Slip,
+    SlipResult,
+    StudentExitTicket,
+    StudentPathway,
+    StudentQuestion,
+    StudentResult,
+    StudentVersion,
+    TopicOut,
+    TopicSummary,
+    VersionKey,
+)
+from app.schemas.pack import Board, ExitQuestion, Language, Pack, PathwayKey
+from app.services.curriculum import Subject, chapter_text, get_chapter, subject_name
+from app.services.generation import generate_pack
+from app.services.ingestion import clean_image, store_image
+from app.services.validation import ValidationReport, validate_pack
+from app.storage.db import utcnow
+from app.storage.models import (
+    ExitTicketAnswer,
+    Lesson,
+    Publication,
+    SchoolClass,
+    Student,
+    Teacher,
+)
+
+# Student screens name each version by the activity (SKILL.md section 1).
+VERSIONS: tuple[tuple[PathwayKey, VersionKey, str], ...] = (
+    ("curiosity", "explore", "Explore more"),
+    ("scaffolded", "step_by_step", "Step by step"),
+    ("accessible", "read_and_listen", "Read and listen"),
+)
+
+
+class LessonError(Exception):
+    """Base class; each subclass maps to one HTTP status in app/main.py."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class NotFound(LessonError):
+    pass
+
+
+class Conflict(LessonError):
+    pass
+
+
+class Invalid(LessonError):
+    pass
+
+
+# --- creating ------------------------------------------------------------------------------
+
+
+def create_from_chapter(
+    db: Session, teacher: Teacher, chapter_id: str, language: Language, textbooks_dir: Path
+) -> Lesson:
+    chapter = get_chapter(chapter_id)
+    if chapter is None:
+        raise NotFound("That chapter is not in the library.")
+    text = chapter_text(chapter, textbooks_dir)
+    if text is None:
+        raise Conflict(
+            "This chapter's text has not been downloaded on this server yet. "
+            "Run `npm run textbooks` once, then try again."
+        )
+    lesson = Lesson(
+        teacher_id=teacher.id,
+        source="preset",
+        chapter_id=chapter.id,
+        title=chapter.title,
+        board=chapter.board,
+        grade=chapter.grade,
+        subject=chapter.subject,
+        language=language,
+        source_text=text,
+        source_unsure=[],
+    )
+    db.add(lesson)
+    db.commit()
+    return lesson
+
+
+def create_from_image(
+    db: Session,
+    teacher: Teacher,
+    providers: Providers,
+    *,
+    image: bytes,
+    files_dir: Path,
+    max_bytes: int,
+    board: Board,
+    grade: int,
+    subject: Subject,
+    language: Language,
+    title: str,
+) -> Lesson:
+    try:
+        jpeg = clean_image(image, max_bytes)
+    except ValueError as error:
+        raise Invalid(str(error)) from error
+    extracted = providers.extraction.extract_text(jpeg, language)
+    lesson = Lesson(
+        teacher_id=teacher.id,
+        source="image",
+        image_file=store_image(jpeg, files_dir),
+        title=title.strip() or "Untitled lesson",
+        board=board,
+        grade=grade,
+        subject=subject,
+        language=language,
+        source_text=extracted.text,
+        source_unsure=list(extracted.unsure),
+    )
+    db.add(lesson)
+    db.commit()
+    return lesson
+
+
+# --- teacher: one lesson -------------------------------------------------------------------
+
+
+def list_lessons(db: Session, teacher: Teacher) -> list[Lesson]:
+    query = select(Lesson).where(Lesson.teacher_id == teacher.id).order_by(Lesson.id.desc())
+    return list(db.scalars(query))
+
+
+def get_lesson(db: Session, teacher: Teacher, lesson_id: int) -> Lesson:
+    lesson = db.get(Lesson, lesson_id)
+    if lesson is None or lesson.teacher_id != teacher.id:
+        raise NotFound("Lesson not found.")
+    return lesson
+
+
+def _not_published(lesson: Lesson, action: str) -> None:
+    if lesson.status == "published":
+        raise Conflict(f"This lesson is already published, so it can't be {action}.")
+
+
+def update_source(db: Session, lesson: Lesson, title: str, source_text: str) -> Lesson:
+    if lesson.status not in ("draft", "generated"):
+        raise Conflict("The source can be changed only before the lesson is approved.")
+    lesson.title = title
+    lesson.source_text = source_text
+    db.commit()
+    return lesson
+
+
+def _subject_name(lesson: Lesson) -> str:
+    return subject_name(cast(Subject, lesson.subject))
+
+
+def source_content(lesson: Lesson) -> SourceContent:
+    return SourceContent(
+        title=lesson.title,
+        subject=_subject_name(lesson),
+        grade=lesson.grade,
+        board=lesson.board,
+        language=cast(Language, lesson.language),
+        text=lesson.source_text,
+    )
+
+
+def generate(db: Session, lesson: Lesson, providers: Providers) -> Lesson:
+    """Generate (or regenerate) the draft pack. A new draft always needs a fresh approval."""
+    _not_published(lesson, "regenerated")
+    result = generate_pack(
+        providers.generation,
+        source_content(lesson),
+        lesson_id=lesson.id,
+        unsure=lesson.source_unsure,
+    )
+    lesson.pack = result.pack.model_dump(mode="json", exclude_none=True)
+    lesson.generated_by = providers.generation.name
+    lesson.generation_ms = result.elapsed_ms
+    lesson.status = "generated"
+    lesson.approved_at = None
+    db.commit()
+    return lesson
+
+
+def load_pack(lesson: Lesson) -> Pack | None:
+    return Pack.model_validate(lesson.pack) if lesson.pack is not None else None
+
+
+def save_pack(db: Session, lesson: Lesson, pack: Pack) -> Lesson:
+    """The teacher's edits. Saved even with errors, so work is never lost; approval checks."""
+    _not_published(lesson, "edited")
+    if lesson.pack is None:
+        raise Conflict("Generate the lesson before editing it.")
+    lesson.pack = pack.model_dump(mode="json", exclude_none=True)
+    lesson.status = "generated"
+    lesson.approved_at = None
+    db.commit()
+    return lesson
+
+
+def approve(db: Session, lesson: Lesson) -> Lesson:
+    if lesson.status in ("approved", "published"):
+        return lesson
+    pack = load_pack(lesson)
+    if pack is None:
+        raise Conflict("Generate the lesson before approving it.")
+    report = validate_pack(pack)
+    if not report.ok:
+        problems = " ".join(issue.message for issue in report.errors)
+        raise Invalid(f"Fix these before approving: {problems}")
+    lesson.status = "approved"
+    lesson.approved_at = utcnow()
+    db.commit()
+    return lesson
+
+
+def publish(db: Session, teacher: Teacher, lesson: Lesson, class_id: int) -> Lesson:
+    school_class = db.get(SchoolClass, class_id)
+    if school_class is None or school_class.teacher_id != teacher.id:
+        raise NotFound("Class not found.")
+    if lesson.status not in ("approved", "published"):
+        raise Conflict("Approve the lesson before publishing it.")
+    if not any(p.class_id == class_id for p in lesson.publications):
+        lesson.publications.append(Publication(class_id=class_id))
+    lesson.status = "published"
+    db.commit()
+    return lesson
+
+
+# --- teacher: output -----------------------------------------------------------------------
+
+
+def _summary_fields(lesson: Lesson) -> dict[str, object]:
+    return {
+        "id": lesson.id,
+        "title": lesson.title,
+        "board": lesson.board,
+        "grade": lesson.grade,
+        "subject": lesson.subject,
+        "subject_name": _subject_name(lesson),
+        "language": lesson.language,
+        "source": lesson.source,
+        "status": cast(LessonStatus, lesson.status),
+        "created_at": lesson.created_at,
+        "updated_at": lesson.updated_at,
+        "published_to": [
+            PublicationOut(
+                class_id=p.class_id, label=p.school_class.label, published_at=p.published_at
+            )
+            for p in sorted(lesson.publications, key=lambda p: p.school_class.label)
+        ],
+    }
+
+
+def to_summary(lesson: Lesson) -> LessonSummary:
+    return LessonSummary.model_validate(_summary_fields(lesson))
+
+
+def to_out(lesson: Lesson) -> LessonOut:
+    pack = load_pack(lesson)
+    report: ValidationReport | None = validate_pack(pack) if pack else None
+    return LessonOut.model_validate(
+        {
+            **_summary_fields(lesson),
+            "chapter_id": lesson.chapter_id,
+            "has_image": lesson.image_file is not None,
+            "source_text": lesson.source_text,
+            "source_unsure": lesson.source_unsure,
+            "pack": pack,
+            "report": report,
+            "generated_by": lesson.generated_by,
+            "generation_ms": lesson.generation_ms,
+            "approved_at": lesson.approved_at,
+        }
+    )
+
+
+# --- student: published topics -------------------------------------------------------------
+
+
+def _student_publications(db: Session, student: Student) -> list[Publication]:
+    query = (
+        select(Publication)
+        .where(Publication.class_id == student.class_id)
+        .order_by(Publication.published_at.desc(), Publication.id.desc())
+    )
+    return list(db.scalars(query))
+
+
+def _answered(db: Session, student: Student, lesson_id: int) -> list[Slip]:
+    query = select(ExitTicketAnswer.slip).where(
+        ExitTicketAnswer.student_id == student.id, ExitTicketAnswer.lesson_id == lesson_id
+    )
+    return sorted(cast(Slip, slip) for slip in db.scalars(query))
+
+
+def _topic_fields(db: Session, student: Student, publication: Publication) -> dict[str, object]:
+    lesson = publication.lesson
+    return {
+        "id": lesson.id,
+        "title": lesson.title,
+        "subject": lesson.subject,
+        "subject_name": _subject_name(lesson),
+        "grade": lesson.grade,
+        "language": lesson.language,
+        "published_at": publication.published_at,
+        "answered": _answered(db, student, lesson.id),
+    }
+
+
+def list_topics(db: Session, student: Student) -> list[TopicSummary]:
+    return [
+        TopicSummary.model_validate(_topic_fields(db, student, publication))
+        for publication in _student_publications(db, student)
+    ]
+
+
+def _student_publication(db: Session, student: Student, lesson_id: int) -> Publication:
+    publication = db.scalar(
+        select(Publication).where(
+            Publication.lesson_id == lesson_id, Publication.class_id == student.class_id
+        )
+    )
+    if publication is None:
+        raise NotFound("Topic not found.")
+    return publication
+
+
+def _without_answers(questions: list[ExitQuestion]) -> list[StudentQuestion]:
+    return [StudentQuestion(q=q.q, options=q.options) for q in questions]
+
+
+def get_topic(db: Session, student: Student, lesson_id: int) -> TopicOut:
+    """The student's view: no answers, no teacher notes, no symbol mapping, no pathway names."""
+    publication = _student_publication(db, student, lesson_id)
+    pack = load_pack(publication.lesson)
+    assert pack is not None  # only approved lessons can be published
+    versions = []
+    for pathway_key, version_key, name in VERSIONS:
+        pathway = getattr(pack.tiers, pathway_key)
+        content = pathway.model_dump(exclude_none=True)
+        for question in content.get("try_it", []):
+            question.pop("answer", None)
+        versions.append(
+            StudentVersion(
+                key=version_key, name=name, content=StudentPathway.model_validate(content)
+            )
+        )
+    return TopicOut.model_validate(
+        {
+            **_topic_fields(db, student, publication),
+            "board": publication.lesson.board,
+            "versions": versions,
+            "exit_ticket": StudentExitTicket(
+                a=_without_answers(pack.exit_ticket.a), b=_without_answers(pack.exit_ticket.b)
+            ),
+            "audio": pack.audio,
+        }
+    )
+
+
+def _same_answer(given: str, expected: str) -> bool:
+    return given.strip().casefold() == expected.strip().casefold()
+
+
+def submit_answers(
+    db: Session, student: Student, lesson_id: int, slip: Slip, answers: list[str]
+) -> ExitTicketAnswer:
+    publication = _student_publication(db, student, lesson_id)
+    pack = load_pack(publication.lesson)
+    assert pack is not None
+    questions = getattr(pack.exit_ticket, slip)
+    if len(answers) != len(questions):
+        raise Invalid(f"Answer all {len(questions)} questions on slip {slip.upper()}.")
+    if slip in _answered(db, student, lesson_id):
+        raise Conflict(f"You have already answered slip {slip.upper()}.")
+    correct = sum(_same_answer(a, q.answer) for a, q in zip(answers, questions, strict=True))
+    record = ExitTicketAnswer(
+        student_id=student.id, lesson_id=lesson_id, slip=slip, answers=answers, correct=correct
+    )
+    db.add(record)
+    db.commit()
+    return record
+
+
+# --- teacher: results ----------------------------------------------------------------------
+
+
+def results(db: Session, lesson: Lesson) -> LessonResults:
+    pack = load_pack(lesson)
+    totals = {slip: len(getattr(pack.exit_ticket, slip)) if pack else 0 for slip in get_args(Slip)}
+    records = db.scalars(select(ExitTicketAnswer).where(ExitTicketAnswer.lesson_id == lesson.id))
+    by_student: dict[tuple[int, str], ExitTicketAnswer] = {
+        (r.student_id, r.slip): r for r in records
+    }
+
+    def slip_result(student_id: int, slip: str) -> SlipResult | None:
+        record = by_student.get((student_id, slip))
+        if record is None:
+            return None
+        return SlipResult(
+            answers=record.answers,
+            correct=record.correct,
+            total=totals[slip],
+            submitted_at=record.submitted_at,
+        )
+
+    classes = []
+    for publication in sorted(lesson.publications, key=lambda p: p.school_class.label):
+        school_class = publication.school_class
+        classes.append(
+            ClassResults(
+                class_id=school_class.id,
+                label=school_class.label,
+                students=[
+                    StudentResult(
+                        student_id=s.id,
+                        username=s.username,
+                        display_name=s.display_name if s.name_consent else None,
+                        slip_a=slip_result(s.id, "a"),
+                        slip_b=slip_result(s.id, "b"),
+                    )
+                    for s in school_class.students
+                ],
+            )
+        )
+    return LessonResults(lesson_id=lesson.id, title=lesson.title, classes=classes)

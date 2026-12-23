@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
@@ -12,9 +13,16 @@ from app.storage.models import SchoolClass, Student, Teacher
 
 
 @pytest.fixture
-def app() -> FastAPI:
-    """A fresh app with its own in-memory database for each test."""
-    return create_app(Settings(environment="test", database_url="sqlite://"))
+def app(tmp_path: Path) -> FastAPI:
+    """A fresh app with its own in-memory database and files folder for each test."""
+    return create_app(
+        Settings(
+            environment="test",
+            database_url="sqlite://",
+            files_dir=str(tmp_path / "files"),
+            textbooks_dir=str(tmp_path / "textbooks"),
+        )
+    )
 
 
 @pytest.fixture

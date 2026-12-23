@@ -23,8 +23,11 @@ const children = processes.map(({ name, command, cwd }) => {
   const child = spawn(process.execPath, command, {
     cwd,
     stdio: ["ignore", "pipe", "pipe"],
-    // Own process group on macOS/Linux, so the whole tree (uvicorn's reloader too) can be stopped.
-    detached: !isWindows,
+    // Each server gets its own process group, so the whole tree (uvicorn's reloader too) can be
+    // stopped. On Windows this also means its own (hidden) console: uvicorn's reloader sends
+    // Ctrl+C to every process on its console when it restarts, which would stop this script too.
+    detached: true,
+    windowsHide: true,
   });
   const label = `[${name}] `;
   for (const stream of [child.stdout, child.stderr]) {
