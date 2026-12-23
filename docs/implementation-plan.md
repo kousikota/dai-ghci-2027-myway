@@ -120,6 +120,7 @@ or push without the user's confirmation.
 - 1.3 Argon2 password hashing, sign-in and sign-out, session cookie, and role guards.
 - 1.4 Seed script: one teacher, 4 fictional students in two classes (4A and 6B).
 - 1.5 Sign-in screens for teacher and student, routed to separate home screens.
+- 1.6 Teacher sign-up page, as a preview: it checks the details but creates no account, and says so. The prototype signs in with the seeded demo accounts. A later phase makes sign-up create real teacher accounts, then lets teachers create classes and students (the roster, P1).
 
 **Done when:** seeded users sign in; students can't reach teacher endpoints; access-control tests pass.
 

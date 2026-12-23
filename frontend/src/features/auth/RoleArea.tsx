@@ -16,10 +16,16 @@ interface RoleAreaProps<R extends CurrentUser["role"]> {
 export function RoleArea<R extends CurrentUser["role"]>({ role, signIn, children }: RoleAreaProps<R>) {
   const me = useCurrentUser();
 
-  if (me.isPending) return <p role="status">Loading…</p>;
+  if (me.isPending) {
+    return (
+      <p role="status" className="page">
+        Loading…
+      </p>
+    );
+  }
   if (me.isError) {
     return (
-      <p role="alert" className="form-error">
+      <p role="alert" className="page form-error">
         {me.error.message}
       </p>
     );
@@ -28,10 +34,12 @@ export function RoleArea<R extends CurrentUser["role"]>({ role, signIn, children
   if (me.data.role !== role) {
     const signedInAs = me.data.role === "teacher" ? "a teacher" : "a student";
     return (
-      <section>
-        <h1>You are signed in as {signedInAs}</h1>
-        <p>Sign out first to use this page.</p>
-        <SignOutButton />
+      <section className="page page-narrow">
+        <div className="panel">
+          <h1>You are signed in as {signedInAs}</h1>
+          <p>Sign out first to use this page.</p>
+          <SignOutButton />
+        </div>
       </section>
     );
   }

@@ -1,15 +1,56 @@
-/* Plain, high-contrast, large type: readable on low-end phones and for children with
-   reading difficulties. Fonts for Tamil and Hindi are bundled in M5. */
+/* Direction D, "Jungle Trail" (docs/implementation-plan.md, design track).
+   The teacher side is calm (light green, plain cards); the student side is playful (sky, thick
+   outlines, chunky buttons). Text colours meet WCAG AA on their backgrounds, and colour is never
+   the only signal. Fonts are bundled (see main.tsx). */
+
 :root {
-  font-family: Lexend, "Atkinson Hyperlegible", "Noto Sans", "Noto Sans Tamil",
-    "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  /* Colours */
+  --ink: #1a2e1f;
+  --ink-soft: #4a5d4f;
+  --leaf: #2b8a3e;
+  --leaf-dark: #237032;
+  --sky: #dff3ff;
+  --grass: #b2f2bb;
+  --grass-deep: #8ce99a;
+  --mint: #f1f8f2;
+  --sun: #ffd43b;
+  --clay: #e8590c;
+  --wood: #8b5e3c;
+  --wood-dark: #5c3b22;
+  --cream: #fff8e7;
+  --white: #ffffff;
+  --line: #c9dccb;
+  --field-border: #7e9483;
+  --error: #b42318;
+  --focus: #862e9c;
+
+  /* The three versions: each has its own colour, icon and name. */
+  --explore: #1864ab;
+  --explore-tint: #d0ebff;
+  --step: #8a5a00;
+  --step-tint: #fff3bf;
+  --read: #862e9c;
+  --read-tint: #f3d9fa;
+
+  /* Type */
+  --font-display: "Baloo 2", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: Lexend, "Noto Sans Tamil", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+
+  /* Shape */
+  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-lg: 28px;
+
+  font-family: var(--font-body);
   font-size: 18px;
   line-height: 1.6;
-  color: #111;
-  background: #fff;
+  color: var(--ink);
+  background: var(--mint);
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -17,83 +58,500 @@ body {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  line-height: 1.15;
+  margin: 0 0 0.5rem;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+h3 {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+a {
+  color: var(--leaf-dark);
+  font-weight: 600;
+}
+
+a:hover {
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* App frame */
+
 .app {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
-.app-header,
-.app-footer {
-  padding: 0.75rem 1rem;
-  border-color: #111;
-  border-style: solid;
-  border-width: 0;
-}
-
 .app-header {
-  border-bottom-width: 2px;
-}
-
-.app-footer {
-  border-top-width: 1px;
-  font-size: 0.85rem;
+  padding: 0.75rem clamp(1rem, 4vw, 3.5rem);
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
 }
 
 .app-main {
   flex: 1;
-  width: 100%;
-  max-width: 48rem;
-  margin: 0 auto;
-  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-footer {
+  padding: 0.5rem clamp(1rem, 4vw, 3.5rem);
+  background: var(--white);
+  border-top: 1px solid var(--line);
+  font-size: 0.85rem;
+  color: var(--ink-soft);
 }
 
 .brand {
-  font-weight: 700;
-  font-size: 1.25rem;
-  color: inherit;
+  display: inline-flex;
+  color: var(--ink);
   text-decoration: none;
 }
 
-h1 {
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.logo-name {
+  font-family: var(--font-display);
+  font-weight: 800;
   font-size: 1.6rem;
-  line-height: 1.3;
+  line-height: 1;
 }
 
-a {
-  color: #0b4f9c;
+.page {
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 3.5rem) 2rem;
 }
 
-:focus-visible {
-  outline: 3px solid #0b4f9c;
-  outline-offset: 2px;
+.page-narrow {
+  max-width: 40rem;
 }
 
-.choice-list {
+.lead {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+
+/* Areas: the teacher side is calm, the student side is sky blue. */
+
+.area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.area-teacher {
+  background: var(--mint);
+}
+
+.area-student {
+  background: var(--sky);
+}
+
+.hills {
+  display: block;
+  width: 100%;
+  height: 120px;
+  margin-top: auto;
+}
+
+/* Start page */
+
+.start {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: var(--sky);
+}
+
+.trail-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.start-content {
+  position: relative;
+  width: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3rem) clamp(1rem, 4vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.signboard {
+  max-width: 38rem;
+  padding: 1.75rem 2rem;
+  background: var(--wood);
+  color: var(--cream);
+  border: 4px solid var(--wood-dark);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 0 var(--wood-dark);
+}
+
+.signboard h1 {
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  line-height: 1.05;
+  margin-bottom: 0.75rem;
+}
+
+.signboard p {
+  font-size: 1.05rem;
+  margin: 0;
+}
+
+.signboard .signboard-tag {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.start-choices {
   list-style: none;
+  margin: 0;
   padding: 0;
+  max-width: 38rem;
   display: grid;
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1rem;
 }
 
 .choice {
-  display: block;
-  padding: 1rem;
-  border: 2px solid #111;
-  border-radius: 0.5rem;
-  color: inherit;
-  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  height: 100%;
+  padding: 1.1rem 1.3rem;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 0 var(--ink);
+  color: var(--ink);
   text-decoration: none;
+  font-weight: 400;
 }
+
+.choice:hover {
+  color: var(--ink);
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.choice-student {
+  background: var(--sun);
+}
+
+.choice-teacher {
+  background: var(--white);
+}
+
+.choice-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+.choice-hint {
+  font-size: 0.95rem;
+}
+
+/* Panels, cards and sign-in layouts */
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.panel-playful {
+  border: 3px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  font-size: 0.95rem;
+}
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+.auth-card {
+  max-width: 30rem;
+}
+
+.auth-info h2 {
+  margin-top: 0.5rem;
+}
+
+.info-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.info-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1rem 1.1rem;
+  background: var(--white);
+  border-radius: 16px;
+}
+
+.info-list p {
+  margin: 0;
+}
+
+.info-icon {
+  flex-shrink: 0;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.info-icon-explore {
+  background: var(--explore-tint);
+  color: var(--explore);
+}
+
+.info-icon-step {
+  background: var(--step-tint);
+  color: var(--step);
+}
+
+.info-icon-read {
+  background: var(--read-tint);
+  color: var(--read);
+}
+
+.greeting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.greeting .gaja {
+  flex-shrink: 0;
+}
+
+.greeting-text {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.greeting h1,
+.greeting p {
+  margin-bottom: 0.25rem;
+}
+
+.class-badge {
+  display: inline-block;
+  padding: 0.15rem 0.8rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--step-tint);
+  font-weight: 600;
+}
+
+.notice {
+  margin: 0.75rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--step);
+  border-radius: var(--radius-sm);
+  background: var(--step-tint);
+  font-size: 0.95rem;
+}
+
+.success {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--grass);
+}
+
+.success p {
+  margin: 0;
+}
+
+.help {
+  margin: 1rem 0 0;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+}
+
+.page-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+/* Forms */
+
+.form {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  font: inherit;
+  min-height: 50px;
+  padding: 0.5rem 0.85rem;
+  border: 2px solid var(--field-border);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--error);
+  border-width: 3px;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: var(--error);
+  font-weight: 600;
+}
+
+/* Buttons */
 
 button {
   font: inherit;
-  padding: 0.35rem 0.9rem;
-  border: 2px solid #111;
-  border-radius: 0.4rem;
-  background: #fff;
   cursor: pointer;
 }
+
+button:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.btn {
+  min-height: 52px;
+  padding: 0.5rem 1.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.btn-primary {
+  border: 0;
+  background: var(--leaf-dark);
+  color: var(--white);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--ink);
+}
+
+.btn-sun {
+  border: 3px solid var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.btn-quiet {
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  background: var(--white);
+  color: var(--ink);
+}
+
+.sign-out .form-error {
+  margin-top: 0.5rem;
+}
+
+/* Footer status */
 
 .status {
   margin: 0;
@@ -103,55 +561,20 @@ button {
   gap: 0.75rem;
 }
 
+.status button {
+  min-height: 36px;
+  padding: 0.2rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+
 .status-error {
-  color: #8a1c1c;
+  color: var(--error);
 }
 
-.form {
-  display: grid;
-  gap: 1rem;
-  max-width: 24rem;
-}
-
-.field {
-  display: grid;
-  gap: 0.25rem;
-}
-
-.field label {
-  font-weight: 600;
-}
-
-.field input {
-  font: inherit;
-  padding: 0.5rem 0.65rem;
-  border: 2px solid #111;
-  border-radius: 0.4rem;
-}
-
-.field input[aria-invalid="true"] {
-  border-color: #8a1c1c;
-}
-
-.field-hint {
-  margin: 0;
-  font-size: 0.9rem;
-}
-
-.field-error,
-.form-error {
-  margin: 0;
-  color: #8a1c1c;
-  font-weight: 600;
-}
-
-.card {
-  border: 2px solid #111;
-  border-radius: 0.5rem;
-  padding: 0.25rem 1rem;
-  margin-bottom: 1rem;
-}
-
-.sign-out {
-  margin-top: 1.5rem;
+@media (prefers-reduced-motion: reduce) {
+  .choice:hover {
+    transform: none;
+  }
 }

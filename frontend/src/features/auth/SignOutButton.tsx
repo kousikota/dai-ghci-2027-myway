@@ -4,7 +4,12 @@ export function SignOutButton() {
   const signOut = useSignOut();
   return (
     <div className="sign-out">
-      <button type="button" onClick={() => signOut.mutate()} disabled={signOut.isPending}>
+      <button
+        type="button"
+        className="btn btn-quiet"
+        onClick={() => signOut.mutate()}
+        disabled={signOut.isPending}
+      >
         {signOut.isPending ? "Signing out…" : "Sign out"}
       </button>
       {signOut.isError && (

@@ -28,6 +28,7 @@ Backend only: `cd backend` then `.venv/Scripts/python -m pytest` (Windows) or `.
   - Tests get a fresh in-memory database per test via the `app`, `client` and `db` fixtures in `tests/conftest.py`.
   - Sign-in: `app/auth/` (usernames, Argon2 passwords, cookie sessions); route guards `CurrentTeacher` / `CurrentStudent` in `app/api/deps.py`.
 - `frontend/`: React, TypeScript and Vite. All backend calls go through `src/api/`. Teacher and student screens live under `src/features/`.
+  - Look and feel is design direction D, "Jungle Trail": colours and shared styles as CSS variables in `src/styles/global.css`, fonts bundled in `src/main.tsx`, SVG drawings in `src/components/illustrations.tsx`. Mockup: https://claude.ai/artifact/HHxz5rKWcxKegkM1jxow4x
 - `scripts/backend.mjs`: cross-platform backend tasks used by the npm scripts.
 
 ## Rules for this repo

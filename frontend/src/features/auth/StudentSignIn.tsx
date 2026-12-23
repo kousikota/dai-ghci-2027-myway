@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 
 import { useStudentSignIn } from "../../api/auth";
 import { Field } from "../../components/Field";
+import { Gaja } from "../../components/illustrations";
+import { BackToStart } from "./BackToStart";
 
 // Grade 3-6, a section letter, then the roll number: 4A24, 6B17.
 const USERNAME = /^[3-6][A-Za-z][1-9]\d{0,2}$/;
@@ -36,36 +38,46 @@ export function StudentSignIn() {
   }
 
   return (
-    <section>
-      <h1>Student sign in</h1>
-      <form onSubmit={handleSubmit} noValidate className="form">
-        <Field
-          label="Username"
-          hint="Your class and roll number, like 4A24"
-          autoComplete="username"
-          autoCapitalize="characters"
-          spellCheck={false}
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          error={errors.username}
-        />
-        <Field
-          label="Password"
-          type="password"
-          autoComplete="current-password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
-        />
-        {signIn.isError && (
-          <p role="alert" className="form-error">
-            {signIn.error.message}
-          </p>
-        )}
-        <button type="submit" disabled={signIn.isPending}>
-          {signIn.isPending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
+    <section className="page page-narrow">
+      <BackToStart />
+      <div className="panel panel-playful auth-card">
+        <div className="greeting">
+          <Gaja size={96} />
+          <div className="greeting-text">
+            <h1>Student sign in</h1>
+            <p className="lead">Hello! Gaja is waiting on the trail. Type your username and password.</p>
+          </div>
+        </div>
+        <form onSubmit={handleSubmit} noValidate className="form">
+          <Field
+            label="Username"
+            hint="Your class and roll number, like 4A24"
+            autoComplete="username"
+            autoCapitalize="characters"
+            spellCheck={false}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            error={errors.username}
+          />
+          <Field
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            error={errors.password}
+          />
+          {signIn.isError && (
+            <p role="alert" className="form-error">
+              {signIn.error.message}
+            </p>
+          )}
+          <button type="submit" className="btn btn-sun" disabled={signIn.isPending}>
+            {signIn.isPending ? "Signing in…" : "Sign in"}
+          </button>
+        </form>
+        <p className="help">Forgot your password? Ask your teacher.</p>
+      </div>
     </section>
   );
 }
