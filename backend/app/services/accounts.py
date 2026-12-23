@@ -1,0 +1,101 @@
+"""Creating and authenticating teachers and students."""
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.auth.passwords import hash_password, verify_password
+from app.auth.usernames import InvalidStudentDetails, make_username, normalise_section
+from app.auth.usernames import normalise_username as _normalise_username
+from app.storage.models import SchoolClass, Student, Teacher
+
+MIN_PASSWORD_LENGTH = 6
+
+
+class AccountError(ValueError):
+    pass
+
+
+def normalise_email(email: str) -> str:
+    return email.strip().lower()
+
+
+def _check_password(password: str) -> None:
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise AccountError(f"Password must be at least {MIN_PASSWORD_LENGTH} characters.")
+
+
+def create_teacher(db: Session, email: str, password: str, display_name: str) -> Teacher:
+    _check_password(password)
+    email = normalise_email(email)
+    if "@" not in email:
+        raise AccountError("Enter a valid email address.")
+    if db.scalar(select(Teacher).where(Teacher.email == email)):
+        raise AccountError("A teacher with this email already exists.")
+    teacher = Teacher(
+        email=email, password_hash=hash_password(password), display_name=display_name.strip()
+    )
+    db.add(teacher)
+    db.commit()
+    return teacher
+
+
+def create_class(db: Session, teacher: Teacher, grade: int, section: str) -> SchoolClass:
+    try:
+        section = normalise_section(section)
+        make_username(grade, section, 1)  # validates the grade
+    except InvalidStudentDetails as error:
+        raise AccountError(str(error)) from error
+    existing = db.scalar(
+        select(SchoolClass).where(SchoolClass.grade == grade, SchoolClass.section == section)
+    )
+    if existing:
+        raise AccountError(f"Class {grade}{section} already exists.")
+    school_class = SchoolClass(teacher=teacher, grade=grade, section=section)
+    db.add(school_class)
+    db.commit()
+    return school_class
+
+
+def create_student(
+    db: Session,
+    school_class: SchoolClass,
+    roll_number: int,
+    password: str,
+    *,
+    display_name: str | None = None,
+    name_consent: bool = False,
+) -> Student:
+    """Create a student; the username is generated from the class and roll number."""
+    _check_password(password)
+    if display_name is not None and not name_consent:
+        raise AccountError("A name can be stored only when parental consent is recorded.")
+    try:
+        username = make_username(school_class.grade, school_class.section, roll_number)
+    except InvalidStudentDetails as error:
+        raise AccountError(str(error)) from error
+    if db.scalar(select(Student).where(Student.username == username)):
+        raise AccountError(f"Username {username} is already taken.")
+    student = Student(
+        school_class=school_class,
+        roll_number=roll_number,
+        username=username,
+        password_hash=hash_password(password),
+        display_name=display_name.strip() if display_name else None,
+        name_consent=name_consent,
+    )
+    db.add(student)
+    db.commit()
+    return student
+
+
+def authenticate_teacher(db: Session, email: str, password: str) -> Teacher | None:
+    teacher = db.scalar(select(Teacher).where(Teacher.email == normalise_email(email)))
+    ok = verify_password(teacher.password_hash if teacher else None, password)
+    return teacher if ok else None
+
+
+def authenticate_student(db: Session, username: str, password: str) -> Student | None:
+    canonical = _normalise_username(username)
+    student = db.scalar(select(Student).where(Student.username == canonical)) if canonical else None
+    ok = verify_password(student.password_hash if student else None, password)
+    return student if ok else None

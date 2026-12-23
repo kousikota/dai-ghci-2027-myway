@@ -1,15 +1,13 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { App } from "./App";
-import { axeViolations, mockFetchJson, renderWithProviders } from "./test/render";
-
-const healthy = mockFetchJson(200, { status: "ok", version: "0.1.0", environment: "test" });
+import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "./test/render";
 
 describe("App", () => {
   it("offers a teacher and a student entry on the start page", () => {
-    vi.stubGlobal("fetch", vi.fn(healthy));
+    mockApi(SIGNED_OUT);
     renderWithProviders(<App />);
 
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Learn your way");
@@ -17,24 +15,24 @@ describe("App", () => {
     expect(screen.getByRole("link", { name: "I am a student" })).toHaveAttribute("href", "/student");
   });
 
-  it("navigates to the teacher area", async () => {
-    vi.stubGlobal("fetch", vi.fn(healthy));
+  it("takes a signed-out teacher to the sign-in form", async () => {
+    mockApi(SIGNED_OUT);
     renderWithProviders(<App />);
 
     await userEvent.click(screen.getByRole("link", { name: "I am a teacher" }));
 
-    expect(screen.getByRole("heading", { level: 1, name: "Teacher" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Teacher sign in" })).toBeInTheDocument();
   });
 
   it("shows a not-found page for unknown routes", () => {
-    vi.stubGlobal("fetch", vi.fn(healthy));
+    mockApi(SIGNED_OUT);
     renderWithProviders(<App />, { route: "/nowhere" });
 
     expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
   });
 
   it("has no detectable accessibility violations on the start page", async () => {
-    vi.stubGlobal("fetch", vi.fn(healthy));
+    mockApi(SIGNED_OUT);
     const { container } = renderWithProviders(<App />);
     await screen.findByText(/Connected/);
 

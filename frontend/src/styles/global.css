@@ -106,3 +106,52 @@ button {
 .status-error {
   color: #8a1c1c;
 }
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  font: inherit;
+  padding: 0.5rem 0.65rem;
+  border: 2px solid #111;
+  border-radius: 0.4rem;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #8a1c1c;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.field-error,
+.form-error {
+  margin: 0;
+  color: #8a1c1c;
+  font-weight: 600;
+}
+
+.card {
+  border: 2px solid #111;
+  border-radius: 0.5rem;
+  padding: 0.25rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.sign-out {
+  margin-top: 1.5rem;
+}

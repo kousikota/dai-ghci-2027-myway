@@ -12,6 +12,14 @@ class Settings(BaseSettings):
     app_name: str = "MyWay"
     environment: Literal["development", "test", "production"] = "development"
 
+    # SQLite file relative to the backend folder; "sqlite://" gives an in-memory database (tests).
+    database_url: str = "sqlite:///./data/myway.db"
+
+    # Sign-in sessions last this many days on a device.
+    session_days: int = 7
+    # Send the session cookie over HTTPS only. Must be true anywhere other than local development.
+    cookie_secure: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

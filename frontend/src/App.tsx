@@ -2,8 +2,8 @@ import { Link, Route, Routes } from "react-router-dom";
 
 import { ApiStatus } from "./components/ApiStatus";
 import { Home } from "./features/home/Home";
-import { StudentHome } from "./features/student/StudentHome";
-import { TeacherHome } from "./features/teacher/TeacherHome";
+import { StudentArea } from "./features/student/StudentHome";
+import { TeacherArea } from "./features/teacher/TeacherHome";
 
 export function App() {
   return (
@@ -16,8 +16,8 @@ export function App() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/teacher" element={<TeacherHome />} />
-          <Route path="/student" element={<StudentHome />} />
+          <Route path="/teacher" element={<TeacherArea />} />
+          <Route path="/student" element={<StudentArea />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

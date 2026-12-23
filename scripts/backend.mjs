@@ -36,7 +36,10 @@ const tasks = {
     python("-m", "pip", "install", "--no-deps", "-e", ".");
   },
   dev() {
-    python("-m", "uvicorn", "app.main:app", "--reload", "--port", "8000");
+    python("-m", "uvicorn", "--factory", "app.main:create_app", "--reload", "--port", "8000");
+  },
+  seed() {
+    python("-m", "app.seed", ...process.argv.slice(3));
   },
   lint() {
     python("-m", "ruff", "check", ".");

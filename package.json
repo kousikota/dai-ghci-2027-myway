@@ -5,6 +5,8 @@
   "scripts": {
     "setup": "node scripts/backend.mjs setup && npm --prefix frontend ci",
     "dev:backend": "node scripts/backend.mjs dev",
+    "seed": "node scripts/backend.mjs seed",
+    "seed:reset": "node scripts/backend.mjs seed --reset",
     "dev:frontend": "npm --prefix frontend run dev",
     "lint": "node scripts/backend.mjs lint && npm --prefix frontend run lint",
     "format": "node scripts/backend.mjs format",

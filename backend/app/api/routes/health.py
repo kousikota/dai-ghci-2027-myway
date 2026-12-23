@@ -4,7 +4,7 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 
 from app import __version__
-from app.config import get_settings
+from app.api.deps import AppSettings
 
 router = APIRouter(tags=["health"])
 
@@ -16,5 +16,5 @@ class HealthResponse(BaseModel):
 
 
 @router.get("/health")
-def read_health() -> HealthResponse:
-    return HealthResponse(status="ok", version=__version__, environment=get_settings().environment)
+def read_health(settings: AppSettings) -> HealthResponse:
+    return HealthResponse(status="ok", version=__version__, environment=settings.environment)

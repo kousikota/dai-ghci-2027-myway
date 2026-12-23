@@ -25,7 +25,20 @@ Status: early development. See [the implementation plan](docs/implementation-pla
 ```bash
 npm run setup          # creates backend/.venv and installs frontend packages
 cp backend/.env.example backend/.env   # optional; defaults work for development
+npm run seed           # creates the demo accounts below (npm run seed:reset starts over)
 ```
+
+### Demo accounts
+
+Fictional demo data only. These passwords are public on purpose.
+
+| Who | Sign in with | Password |
+|---|---|---|
+| Teacher (classes 4A and 6B) | `teacher@myway.demo` | `teach-demo-2027` |
+| Student, class 4A | `4A7` | `mango42` |
+| Student, class 4A (has a name, with recorded consent) | `4A24` | `kite17` |
+| Student, class 6B | `6B3` | `river58` |
+| Student, class 6B | `6B17` | `tiger31` |
 
 ## Run
 

@@ -11,6 +11,7 @@ learning pathways, with visuals, audio and exit tickets, in English, Tamil and H
 | Task | Command |
 |---|---|
 | First-time setup (backend venv + frontend packages) | `npm run setup` |
+| Create the demo accounts (`seed:reset` to start over) | `npm run seed` |
 | Run the backend (http://localhost:8000) | `npm run dev:backend` |
 | Run the frontend (http://localhost:5173, proxies `/api` to the backend) | `npm run dev:frontend` |
 | Lint and type-check everything | `npm run lint` |
@@ -22,6 +23,9 @@ Backend only: `cd backend` then `.venv/Scripts/python -m pytest` (Windows) or `.
 ## Layout
 
 - `backend/`: FastAPI on Python 3.12. `app/api/routes` → `app/services` → `app/providers` → `app/storage`. Tests in `backend/tests`.
+  - The app is built by `create_app()`; run it with `uvicorn --factory app.main:create_app`. There is deliberately no module-level `app`, so importing it never opens the real database.
+  - Tests get a fresh in-memory database per test via the `app`, `client` and `db` fixtures in `tests/conftest.py`.
+  - Sign-in: `app/auth/` (usernames, Argon2 passwords, cookie sessions); route guards `CurrentTeacher` / `CurrentStudent` in `app/api/deps.py`.
 - `frontend/`: React, TypeScript and Vite. All backend calls go through `src/api/`. Teacher and student screens live under `src/features/`.
 - `scripts/backend.mjs`: cross-platform backend tasks used by the npm scripts.
 
