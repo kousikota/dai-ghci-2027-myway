@@ -116,11 +116,11 @@ The prototype has at most 3-5 users, seeded by a script. Roster management is no
 - Text extraction with unreadable parts flagged, and teacher correction.
 - Three differentiated pathways, each with visuals.
 - Exit tickets: two questions before and two after, the same for every version.
-- Two audio tracks per topic: a warm, slow walkthrough and an "Explore More" story, as scripts and MP3 files.
+- Two audio tracks per topic: a warm, slow walkthrough and an "Explore More" story, as scripts and MP3 files. (Prototype: scripts read aloud by the browser's voice; no MP3.)
 - Content validation, with a "please check" list for the teacher.
 - Generated content preview, editing and approval.
 - Print, choosing parts: handouts, exit tickets, teacher key.
-- Download, choosing format: PDF, MP3 or both. Available to teachers and students.
+- Download, choosing format: PDF, MP3 or both. Available to teachers and students. (Prototype: PDF only.)
 - Publish a topic to a class (teacher only).
 - Student screen: published topics, all three versions, audio player, print and download, exit tickets.
 - Teacher results view: exit-ticket answers per topic, by student username.
@@ -171,7 +171,7 @@ Use a modular architecture.
 - SQLite and a local files folder for the prototype.
 - Role-based access: teacher and student sessions are separate. Every query is scoped to the signed-in teacher's classes or the signed-in student's class.
 - Passwords stored only as Argon2 hashes.
-- Heavy model work (speech generation, local OCR) runs in a separate worker process with its own dependencies, so the API stays light and responsive.
+- Heavy model work (speech generation, local OCR) runs in a separate worker process with its own dependencies, so the API stays light and responsive. (A real product only: the prototype runs no model; see below.)
 
 ### AI services
 
@@ -199,6 +199,15 @@ Use provider interfaces so OCR, LLM, speech and speech-to-text providers can be 
 - Before using a free-tier hosted service, confirm two things: that it receives no student data (only textbook content), and what its terms say about using that content for training.
 - Check each model's licence before use and record it in `references/providers.md`.
 - Candidate models, the comparison to run, and the current decision are in `references/providers.md`. Re-verify documentation before integrating.
+
+### The prototype: ready-made content
+
+The team laptop is an office machine where no AI model may be installed and no hosted AI service
+called. So for the hackathon prototype:
+- **Content** is made ahead of time with Claude Code and this skill (`references/content-generation.md`), saved as `backend/data/packs/<chapter id>.<language>.json`, and served by Generate. Packs are adapted from copyright books, so they are never committed. Each must pass the app's validator, copy no run of 10 or more words from the book, and be reviewed; Tamil and Hindi packs also need a native speaker's read.
+- **Photos**: the demo photos are prepared ahead of time and stored with their text and pack, matched by an image fingerprint.
+- **Audio**: the browser's built-in voices read the scripts. MP3 download is dropped for the prototype.
+- The app keeps its provider interfaces, so a real product can switch to the open-weight models in `references/providers.md`.
 
 ## 6. AI Generation Requirements
 

@@ -15,33 +15,50 @@ Constraints:
 - 3-5 seeded demo users with fictional data.
 - Free and open-source models only.
 - Runs on one laptop: Windows, NVIDIA RTX A1000 with 6 GB, 32 GB RAM.
+- The laptop is an office machine: company policy allows no AI model installs and no calls to
+  hosted AI services from it. So the prototype runs no AI model of its own (see section 2).
+- The demo is a recorded video on this laptop, not a live session.
 
 ## 2. Architecture
 
+The prototype:
+
 ```
-React app (teacher and student screens; images compressed in the browser)
+React app (teacher and student screens; images compressed in the browser;
+           audio read aloud by the browser's built-in voices)
         │  HTTP + secure session cookie
         ▼
 FastAPI backend
-  api/routes   →  services  →  providers (interfaces)  →  storage (SQLite + files folder)
-        │                          │
-        │                          ├─ free hosted model for text: Gemini free tier or Groq free plan,
-        │                          │  chosen in M3. Receives textbook content only, never student data.
-        │                          └─ fake provider: fixed outputs for tests and offline demos
-        ▼
-Worker process (own Python environment, uses the laptop GPU)
-  • speech: Indic Parler-TTS → MP3
-  • local OCR: Bodhan Indic OCR, if it wins the M3 comparison
-  • PDF rendering: headless Chromium
-  Picks up jobs from a job table in SQLite; screens poll for progress.
+  api/routes  →  services  →  storage (SQLite + files folder)
+                    │
+                    ├─ ready-made packs: backend/data/packs/<chapter id>.<language>.json
+                    ├─ demo photo library: each prepared photo with its pack, matched by an
+                    │  image fingerprint (no AI)                                   [M3, 3.2]
+                    └─ fake provider: fixed outputs for tests
 ```
+
+**Ready-made content.** The packs (three pathways, exit tickets, audio scripts, teacher key) are
+made ahead of time with Claude Code and the `myway` skill, from the downloaded NCERT text, then
+checked by the app's validator and reviewed by the team. Generate serves the stored pack for the
+chapter and language, so it is instant. `MYWAY_READY_MADE_ONLY=true` makes the demo refuse lessons
+without a pack instead of falling back to the fake provider. The packs are adapted from copyright
+books, so they stay in `backend/data`, which git ignores.
+
+**Demo photos.** The team prepares the demo photos ahead of time and stores each one with its
+extracted text and pack. An uploaded photo is matched to a stored one by a perceptual hash
+(Pillow, no AI); a photo that matches nothing gets a clear message.
+
+**A real product** would replace the ready-made library with live providers behind the same
+interfaces (`app/providers/`): an open-weight text model, OCR and speech on the team's own server,
+with heavy model work in a separate worker process. Candidates are in
+`.claude/skills/myway/references/providers.md`.
 
 Key decisions:
 - **Data shapes are defined once.** Pydantic models in the backend are the single source; the frontend's TypeScript types are generated from the backend's OpenAPI description.
 - **One prompt per pathway** on a shared base prompt; pathways run in parallel within rate limits. Exit tickets are generated once. The validator (ported from `build_worksheets.py`) compares the three results.
 - **Teacher approval comes first:** nothing is printed or published before the teacher approves.
 - **Sign-in:** teachers use email and password; students use a username (`<grade><section><roll>`, such as `4A24`) and password. Passwords are Argon2 hashes, sessions use HTTP-only cookies, and access is checked by role on every request.
-- **Heavy machine-learning code is kept out of the API process,** so the API stays light and starts quickly.
+- **No AI model in the app.** Content is made ahead of time (above); audio uses the browser's built-in voices; printing and PDFs use the browser's print dialog. Nothing new is installed on the laptop.
 
 ## 3. Repository structure
 
@@ -63,10 +80,8 @@ dai-ghci-2027-myway/
 │   │   └── templates/print/     # handout, exit-ticket, teacher-key templates
 │   ├── app/seed.py              # demo teacher, classes 4A and 6B, 4 fictional students
 │   ├── app/library/             # chapter lists (committed) and the one-time NCERT download
+│   ├── data/                    # git-ignored: textbooks/, packs/ (+ preview/), demo_photos/
 │   └── tests/                   # unit/, api/, fixtures/
-├── worker/
-│   ├── pyproject.toml           # torch, transformers, parler-tts, playwright
-│   └── myway_worker/            # job loop, tts.py, ocr.py, pdf.py
 ├── frontend/
 │   ├── package.json
 │   └── src/
@@ -91,10 +106,12 @@ Packages are added at their latest version when each milestone needs them, and l
 | Backend | `fastapi`, `uvicorn[standard]`, `pydantic`, `pydantic-settings` | M0 |
 | Backend | `sqlalchemy`, `argon2-cffi` | M1 |
 | Backend | `python-multipart`, `pillow`, `pypdf` | M2 |
-| Backend | `jinja2` (print templates) | M6 |
-| Backend | `google-genai` and/or `groq` | M3 |
+| Backend | `jinja2` (print templates), if the templates move to the backend | M6 |
 | Backend (dev) | `pytest`, `httpx2` (Starlette's test client now prefers it over `httpx`), `ruff`, `mypy` | M0 |
-| Worker | `torch` (CUDA build), `transformers`, `parler-tts`, `soundfile`, `playwright`; ffmpeg installed on the machine | M6 |
+
+M3 added no packages: the demo photo matching uses Pillow, which is already installed. The AI and
+speech packages once planned (`google-genai`, `groq`, `torch`, `parler-tts`, a worker process) are
+not used in the prototype; they belong to a real product.
 | Frontend | `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query` | M0 |
 | Frontend | `@fontsource/noto-sans-tamil`, `@fontsource/noto-sans-devanagari`, `@fontsource/baloo-2`, `@fontsource/lexend` (direction D) | D1 |
 | Frontend (dev) | `vite`, `@vitejs/plugin-react`, `typescript`, `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `axe-core` (used directly; `vitest-axe` is unmaintained), `eslint` with `typescript-eslint` and the React hooks and refresh plugins | M0 |
@@ -135,7 +152,7 @@ playful. Rules for every design task:
 - Text contrast meets WCAG AA, and touch targets are at least 44 px.
 - Fonts are easy to read and cover Tamil and Devanagari.
 - Pictures are original SVG drawings: no photos, and no copyrighted characters.
-- Printed handouts stay black and white.
+- Printed handouts are colourful but photocopy-safe: dark text on light colour, one colour per section (never per pathway), and nothing that depends on colour alone.
 
 - D0 Clickable mockup of style directions: start page, teacher sign-in, student home, and a topic with its three versions. Done, on a design canvas with five directions (A Mango Morning, B Peacock and Chalk, C Rangoli, D Jungle Trail, E Night Sky). **Chosen: D, Jungle Trail.**
   - Fonts: Baloo 2 for headings, Lexend for body text, Noto Sans Tamil and Noto Sans Devanagari.
@@ -169,7 +186,7 @@ playful. Rules for every design task:
 - 2.4 Preset chapter library, listed by board, grade and subject through an endpoint.
   - NCERT: the real class 3-6 chapters, English editions (13 books, 150 chapters). Subjects follow NCERT: classes 3-5 have Maths, English and "The World Around Us"; class 6 has Maths, English, Science and Social Science.
   - The chapter list (titles, book, link) is committed. The chapter text is downloaded once from ncert.nic.in by `npm run textbooks` into `backend/data/textbooks`, which git ignores: the books say "all rights reserved", so the text stays on the team's machines. Ask NCERT's Publication Division for permission before any public use.
-  - Only English text extracts cleanly. The Tamil and Hindi editions' PDFs scramble the letters, so they need OCR (M3).
+  - Only English text extracts cleanly. The Tamil and Hindi editions' PDFs scramble the letters, so the Tamil and Hindi packs are adapted from the English ones.
   - Samacheer Kalvi: placeholder chapters (3 per subject per class, made-up summaries) until the team downloads the real books by hand from the Tamil Nadu SCERT site, whose textbook API refuses outside requests.
 - 2.5 Endpoints: create a lesson (image or preset), generate, read, edit, approve, publish to a class, list a student's topics, submit exit-ticket answers, read results.
 
@@ -177,23 +194,24 @@ playful. Rules for every design task:
 
 Built in M2, ahead of later milestones: photo upload checks (type, size, rotation, resizing, metadata removed; part of 4.1), and the backend for publishing, student topics, exit-ticket answers and results (the API side of 7.1, 7.2, 7.4 and 7.5). Published lessons cannot be edited yet.
 
-### M3: Provider comparison (time-boxed to one day)
-- 3.1 Collect 10 sample photos: English, Tamil and Hindi; printed pages, blackboard and notes.
-- 3.2 Text extraction: Gemini vision vs Bodhan Indic OCR vs Tesseract (error rate, time).
-- 3.3 Generation: Gemini vs Groq vs local Gemma 4 (valid output rate, time, review of Tamil and Hindi wording).
-- 3.4 Speech: Indic Parler-TTS vs Bodhan Indic Speak on the laptop GPU (speed, naturalness).
-- 3.5 Record the results and choices in `references/providers.md`.
+### M3: Ready-made content (replaces the provider comparison)
+The provider comparison was dropped: the office laptop may not install models or call hosted AI
+services (section 1).
+- 3.1 Ready-made pack library in the app: Generate uses a stored pack when one exists; `MYWAY_READY_MADE_ONLY`; the chapter list shows which languages have one; a damaged pack is reported. **Done.**
+- 3.2 Demo photo library: the team's prepared photos, each stored with its extracted text and pack, matched by a perceptual hash. **Waiting for the team's photos** in `backend/data/demo_photos/inbox/`.
+- 3.3 Packs for the demo scope: NCERT classes 4, 5 and 6, 2 chapters per subject (20 chapters) in English, plus Tamil and Hindi for Equal Groups (class 4), Journey of a River (class 5) and Exploring Magnets (class 6): 26 packs. Each passes the validator and a check that no run of 10 or more words is copied from the book. **Done**; the Tamil and Hindi packs need one read by a native speaker.
+- 3.4 Colourful, photocopy-safe handouts: one colour per section, never per pathway; classes 3-4 also get section icons and a decorated header. **Done.**
+- 3.5 Docs: this plan, `providers.md` and `SKILL.md`. **Done.**
 
-**Done when:** a provider is chosen for each service, with the evidence recorded.
+**Done when:** every demo chapter serves its pack in each of its languages, and each demo photo finds its pack.
 
-### M4: Real extraction and generation
+### M4: Photo flow on ready-made content
 - 4.1 Image upload: type and size checks, rotation fix, resizing. (Done in M2.)
-- 4.2 Extraction provider: text plus unreadable parts; endpoint for the teacher's correction.
-- 4.3 Prompt files: shared base plus one per pathway, plus exit tickets and audio scripts.
-- 4.4 Generator: pathways in parallel, SVG visuals, schema validation, one repair attempt, clear errors.
-- 4.5 Timing log against the 60-second target.
+- 4.2 Extraction from the demo photo library: the matched photo's stored text, with any unreadable parts, for the teacher to review and correct; an unknown photo gets a clear message.
+- 4.3 The lesson made from a matched photo uses that photo's pack.
+- 4.4 Timing log: a ready-made pack is served in well under the 60-second target; record it.
 
-**Done when:** a real photo and a preset chapter each produce a valid draft pack in all three languages, and the time is measured.
+**Done when:** each demo photo and each demo chapter produces a valid draft pack, and the time is measured.
 
 ### M5: Teacher screens
 - 5.1 Start screen: upload or camera, or a preset chapter from dropdowns; browser-side compression.
@@ -204,17 +222,17 @@ Built in M2, ahead of later milestones: photo upload checks (type, size, rotatio
 **Done when:** a teacher goes from photo to an approved pack in the browser.
 
 ### M6: Outputs
-- 6.1 Print templates for handouts, exit tickets and the teacher key; print with part selection.
-- 6.2 Worker process with the job table; PDF rendering in headless Chromium, with fonts bundled.
-- 6.3 Speech generation to MP3 in the worker; the phone's built-in voice as fallback.
-- 6.4 Download choices (PDF, MP3, both) for teachers; teacher-key access restricted to teachers.
+- 6.1 Print templates for handouts, exit tickets and the teacher key, in the app's style (as `build_worksheets.py` makes them); print with part selection. Each handout must fit one A4 page, in Tamil and Hindi too (they run about 20-26% longer than English); the picture may then be shown larger.
+- 6.2 PDF through the browser's print dialog ("Save as PDF"), with fonts bundled in the app.
+- 6.3 Audio: the two scripts read aloud by the browser's built-in voices (Web Speech API), choosing an English, Tamil or Hindi voice; play, pause and replay. If the laptop has no Tamil or Hindi voice, say so on screen and show the script. MP3 download is dropped for the prototype.
+- 6.4 Downloads for teachers: PDF of the chosen parts and the audio scripts as text; teacher-key access restricted to teachers.
 
-**Done when:** every combination of print parts and download formats works; each handout fits one A4 page.
+**Done when:** every combination of print parts works; each handout fits one A4 page; both audio tracks play in each language.
 
 ### M7: Publishing and student screens
 - 7.1 Publish a topic to a class (teacher only).
 - 7.2 Student home: topics published to their class.
-- 7.3 Topic view: any or all of the three versions under student-facing names, audio player, print and download.
+- 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF.
 - 7.4 Exit tickets on screen, with answers stored per username.
 - 7.5 Teacher results view per topic.
 
@@ -222,10 +240,10 @@ Built in M2, ahead of later milestones: photo upload checks (type, size, rotatio
 
 ### M8: End-to-end tests and demo
 - 8.1 Playwright tests of the full teacher and student journeys, using the fake provider.
-- 8.2 Demo script, seeded demo data, and sample photos.
-- 8.3 Timing check and a rehearsal on the laptop (other devices join over local Wi-Fi).
+- 8.2 Demo script that uses only the prepared chapters and photos, with `MYWAY_READY_MADE_ONLY=true`; seeded demo data.
+- 8.3 Rehearsal and recording on the laptop.
 
-**Done when:** the demo runs end to end twice in a row without manual fixes.
+**Done when:** the demo runs end to end twice in a row without manual fixes, and the video is recorded.
 
 If time runs short, M0-M6 is already a complete teacher-only demo, and M7 is added on top.
 
@@ -233,24 +251,25 @@ If time runs short, M0-M6 is already a complete teacher-only demo, and M7 is add
 
 | Risk | Mitigation |
 |---|---|
-| Free-tier limits or terms change before the demo | Fake provider plus a local model as fallback; switching is configuration only. |
-| Tamil and Hindi wording or grade level is off | Native-speaker review in M3 and M4; the teacher edits before approving. |
-| Speech generation is slow on a 6 GB GPU | It runs in the background; the phone's built-in voice as fallback. |
-| Hard-to-read photos | The teacher corrects the text; unreadable parts are flagged. |
-| Licence limits on open models (Bodhan's licence on hosting as a service) | Fine for a local demo; review before any public deployment. |
+| Only prepared chapters and photos work in the demo | The demo script uses only those; `MYWAY_READY_MADE_ONLY=true` gives a clear message for anything else. Say in the video that content was prepared ahead. |
+| The packs live only on the laptop (not in git) | Keep a backup copy of `backend/data`; the generator scripts can rebuild the packs. |
+| Tamil and Hindi wording or grade level is off | Native-speaker read of the six packs before recording; the teacher edits before approving. |
+| The laptop has no Tamil or Hindi browser voice | Check installed voices early (M6); adding a Windows language voice is a software install, so ask first. Fallback: show the script. |
+| A demo photo doesn't match its stored copy | Take the demo photos once and upload the same files; test each in a rehearsal. |
+| Judges ask how this scales without ready-made content | Section 8 and `providers.md`: open-weight models on a server, behind the same interfaces. |
+| Copyright of NCERT text in a public video | Show brief excerpts only, or ask NCERT's Publication Division first. |
 | Scope: M7 is large | M0-M6 is a complete demo on its own. |
-| Missing the 60-second target | Measured from M4; parallel pathway calls; audio finishes in the background. |
 
 ## 7. Data and privacy in the prototype
 
 - Only fictional students and teachers, labelled as demo data. No real children's names, photos or answers.
 - Sample pages are photographed or downloaded by the team; no photos of real children or classrooms.
 - Student names are stored only with recorded parental consent (SKILL.md section 7); the demo shows the consent flag working.
-- Only textbook content goes to the hosted model, never user data.
+- The app sends nothing to any AI service. The ready-made packs were made in Claude Code from textbook text only; no student data was ever involved.
 
 ## 8. Cost plan for a real product
 
-The prototype costs nothing to run because it uses free tiers and the team laptop. A real product
+The prototype costs nothing to run: it serves ready-made content from the team laptop. A real product
 cannot be guaranteed free: hosting, storage, bandwidth and model compute all cost something. The
 aim is a cost close to zero per student, and these choices get there:
 
@@ -260,8 +279,10 @@ aim is a cost close to zero per student, and these choices get there:
 4. **Public infrastructure and grants.** Bodhan's models are free for nonprofit, government and academic users, and AI4Bharat's are open source. Cloud credits for nonprofits and education, CSR funding, or partnership with a state education department (for example Samagra Shiksha) can cover hosting.
 5. **Stay switchable.** Every provider sits behind an interface, so a cheaper or free option can replace another without code changes.
 
-Free hosted tiers (Gemini, Groq) suit the prototype, not production: limits are low, terms can
-change, and Gemini's free tier uses submitted content to improve Google's products.
+Free hosted tiers (Gemini, Groq) would not suit production: limits are low, terms can change, and
+Gemini's free tier uses submitted content to improve Google's products.
 
 The Claude API is not part of the app. Claude Code is the team's development tool, billed through
-the team's own subscription, and the code it writes has no dependency on it.
+the team's own subscription. For the prototype it also wrote the ready-made packs ahead of time
+(point 1 above, done by hand); the app has no dependency on it, and a real product would make the
+packs with open-weight models (point 2).

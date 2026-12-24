@@ -15,9 +15,26 @@ The team laptop has an NVIDIA RTX A1000 laptop GPU (6 GB video memory), an Intel
 on the GPU) and for OCR and speech models. It is too small to run a 20-30B language model fast
 enough for the 60-second target.
 
-## Decision: to be made after the comparison (milestone M3)
+## Decision for the prototype (December 2026)
 
-| Service | Candidates | Current lead |
+The team laptop is an office machine: company policy allows no AI model installs and no calls to
+hosted AI services from it. The comparison below was therefore not run, and the prototype runs no
+AI model of its own:
+
+| Service | Prototype |
+|---|---|
+| Content generation | Ready-made packs, made ahead of time with Claude Code and the `myway` skill from the downloaded textbook text, checked by the app's validator and reviewed by the team. Stored in `backend/data/packs` (git-ignored). |
+| Text extraction from images | A demo photo library: each prepared photo is stored with its extracted text and pack, and an upload is matched by a perceptual hash (Pillow, no AI). |
+| Text-to-speech | The browser's built-in voices (Web Speech API) read the audio scripts. No MP3 files. |
+| Speech-to-text | Not needed before P2. |
+
+The candidates below remain the plan for a real product, run on the team's own server. Every
+provider sits behind an interface, so they can replace the ready-made library without changing
+the screens.
+
+## Candidates for a real product
+
+| Service | Candidates | Lead before the comparison |
 |---|---|---|
 | Content generation (pathways, exit tickets, audio scripts, SVG visuals) | A. Google Gemini Flash, free tier (hosted, not open source)<br>B. Groq free plan, open-weight models (gpt-oss-120b, Qwen3.8-27B)<br>C. Gemma 4 locally through Ollama | A for quality and speed; B as the open-weight option; C as the offline fallback |
 | Text extraction from images | A. Gemini Flash vision, free tier<br>B. Bodhan Indic OCR, open weights, run locally<br>C. Tesseract (printed text only) | A or B, decided by the comparison on our own photos |
@@ -76,7 +93,7 @@ not train on inputs for preset chapters.
 - **Paid APIs:** Sarvam AI hosted APIs, Bodhan AI hosted APIs, the Claude API, Google Cloud Text-to-Speech and Azure Speech all charge for use.
 - **Edge read-aloud voices** (the `edge-tts` package): free but an unofficial use of a Microsoft service, so not reliable for a demo.
 
-## Comparison to run (milestone M3, time-boxed)
+## Comparison to run (for a real product)
 
 On 10 of our own photos (English, Tamil and Hindi; printed pages, blackboard and handwritten notes)
 and 2 preset chapters:
