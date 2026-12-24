@@ -21,6 +21,7 @@ def app(tmp_path: Path) -> FastAPI:
             database_url="sqlite://",
             files_dir=str(tmp_path / "files"),
             textbooks_dir=str(tmp_path / "textbooks"),
+            packs_dir=str(tmp_path / "packs"),
         )
     )
 

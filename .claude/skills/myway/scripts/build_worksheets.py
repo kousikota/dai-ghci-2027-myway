@@ -55,11 +55,15 @@ LEAK = re.compile(
     re.I,
 )
 
+# Colourful but photocopy-safe: colours are light fills behind dark text and black outlines, so
+# a black-and-white copy still reads well. Colour belongs to a section (the same on every
+# handout), never to a pathway, so it cannot tell a child which version they have.
+# Colours follow the app's "Jungle Trail" design (frontend/src/styles/global.css).
 CSS = """
 @page { size: A4; margin: 0; }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 html { background: #fff; }
-body { margin: 0; color: #111; font-size: 13.5pt; line-height: 1.6;
+body { margin: 0; color: #1a2e1f; font-size: 13.5pt; line-height: 1.6;
   font-family: Lexend, "Atkinson Hyperlegible", "Noto Sans", "Noto Sans Tamil",
     "Noto Sans Devanagari", "Nirmala UI", Latha, Mangal, Verdana, Arial, sans-serif; }
 body.latin { letter-spacing: .03em; word-spacing: .12em; }
@@ -67,33 +71,55 @@ body.indic { line-height: 1.85; }
 .page { width: 210mm; min-height: 296mm; padding: 15mm 17mm 11mm; margin: 0 auto;
   display: flex; flex-direction: column; page-break-after: always; }
 .page:last-child { page-break-after: auto; }
-h1 { font-size: 19pt; line-height: 1.3; margin: 0; }
-.sub { font-size: 11pt; margin: 1mm 0 3mm; padding-bottom: 2mm; border-bottom: 1.5pt solid #111; }
-h2 { font-size: 13.5pt; margin: 4mm 0 1mm; }
+.head { background: #d3f9d8; border: 1.2pt solid #2b8a3e; border-radius: 4mm;
+  padding: 3mm 5mm 2.5mm; margin-bottom: 2mm; position: relative; overflow: hidden; }
+.head .decor { position: absolute; right: 3mm; top: 1.5mm; height: 15mm; }
+.h-icon { width: 6.5mm; height: 6.5mm; vertical-align: -1.5mm; margin-right: 2mm; fill: none;
+  stroke: #1a2e1f; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.young .foot { align-items: flex-end; gap: 3mm; }
+.hills { flex: 1; height: 9mm; }
+h1 { font-size: 19pt; line-height: 1.3; margin: 0; position: relative; z-index: 1; }
+.sub { font-size: 11pt; margin: .5mm 0 0; color: #237032; font-weight: 600;
+  position: relative; z-index: 1; }
+h2 { font-size: 13.5pt; margin: 4mm 0 1.5mm; width: fit-content; padding: .3mm 3.5mm .3mm 3mm;
+  border-radius: 2mm; background: #d3f9d8; border-left: 2.2mm solid #2b8a3e; }
+h2.s-big_idea { background: #fff3bf; border-left-color: #f59f00; }
+h2.s-words { background: #d0ebff; border-left-color: #1c7ed6; }
+h2.s-example { background: #d3f9d8; border-left-color: #2b8a3e; }
+h2.s-try_it { background: #ffe8cc; border-left-color: #e8590c; }
+h2.s-think { background: #f3d9fa; border-left-color: #ae3ec9; }
+ol li::marker { color: #2b8a3e; font-weight: 700; }
 p { margin: 0 0 2mm; max-width: 62ch; }
 ol, ul { margin: 0 0 1mm; padding-left: 7mm; }
 li { margin-bottom: 1.5mm; max-width: 60ch; }
 .words { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 2mm 3mm; }
-.words li { border: 1pt solid #111; border-radius: 2mm; padding: 1mm 3mm; margin: 0; }
-.words b { margin-right: 2mm; }
-.pic { text-align: center; }
+.words li { border: 1pt solid #1c7ed6; background: #e7f5ff; border-radius: 2mm;
+  padding: 1mm 3mm; margin: 0; }
+.words b { margin-right: 2mm; color: #1864ab; }
+.pic { text-align: center; background: #fff8e7; border: 1pt solid #f0d9a8; border-radius: 4mm;
+  padding: 2mm 3mm 1mm; }
 .pic svg { max-width: 100%; max-height: 48mm; }
 .pic figcaption, .cap { font-size: 11pt; }
 figure { margin: 1mm 0; }
-.line { border-bottom: 1pt solid #111; height: 9mm; }
+.line { border-bottom: 1.2pt dashed #7e9483; height: 9mm; }
 .foot { margin-top: auto; display: flex; justify-content: flex-end; padding-top: 3mm; }
 .mark { width: 3.6mm; height: 3.6mm; fill: none; stroke: #111; stroke-width: 1.3; }
-.slip { border: 1.5pt solid #111; border-radius: 3mm; padding: 5mm 6mm; position: relative; }
-.slip .tag { position: absolute; top: 3mm; right: 5mm; font-weight: 700; }
+.slip { border: 1.5pt solid #2b8a3e; background: #f1f8f2; border-radius: 3mm; padding: 5mm 6mm;
+  position: relative; }
+.slip .tag { position: absolute; top: 3mm; right: 5mm; font-weight: 700; width: 8mm; height: 8mm;
+  border-radius: 50%; background: #ffd43b; border: 1pt solid #1a2e1f; text-align: center;
+  line-height: 7.5mm; }
 .cut { border-top: 1.5pt dashed #111; margin: 8mm 0; }
 .opts { list-style: none; padding-left: 2mm; }
 .opts li::before { content: ""; display: inline-block; width: 4mm; height: 4mm;
   border: 1.2pt solid #111; border-radius: 50%; margin-right: 3mm; vertical-align: -0.6mm; }
 .faces { display: flex; align-items: center; gap: 6mm; margin-top: 2mm; }
 .faces svg { width: 11mm; height: 11mm; fill: none; stroke: #111; stroke-width: 1.2; }
+.faces svg > circle:first-child { fill: #ffe066; }
 .slip .foot { padding-top: 0; }
 table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 11pt; }
-th, td { border: 1pt solid #111; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th, td { border: 1pt solid #7e9483; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
+th { background: #d3f9d8; }
 .key { font-size: 11.5pt; line-height: 1.5; letter-spacing: 0; word-spacing: 0; }
 .key .page { min-height: 0; page-break-after: auto; }
 .key td svg { vertical-align: -0.6mm; }
@@ -106,6 +132,55 @@ FACES = "".join(
     f'<circle cx="7" cy="8" r=".6"/><circle cx="13" cy="8" r=".6"/><path d="{d}"/></svg>'
     for d in ("M6 12Q10 16 14 12", "M6 13H14", "M6 14.5Q10 10.5 14 14.5")
 )
+
+
+# Classes 3-4 get extra pictures (section icons, a sunny title, hills along the bottom); classes
+# 5-6 keep the colours but only the lesson's own picture, so the page does not feel babyish.
+# The decoration is the same on all three handouts of a lesson.
+YOUNG_MAX_GRADE = 4
+
+SECTION_ICONS = {
+    "big_idea": "<path d='M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z' fill='#ffe066'/>"
+    "<path d='M9.5 18.5h5M10.5 21h3'/>",
+    "words": "<path d='M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1z' fill='#a5d8ff'/>"
+    "<path d='M21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z' fill='#d0ebff'/>",
+    "example": "<circle cx='10' cy='10' r='6' fill='#b2f2bb'/><path d='M14.5 14.5 20.5 20.5'/>",
+    "try_it": "<path d='M4 20l1-4L16 5l3 3L8 19z' fill='#ffc078'/><path d='M14 7l3 3'/>",
+    "think": "<path d='M7.5 16a4 4 0 0 1-.5-8 5 5 0 0 1 9.5-1 4 4 0 0 1 .5 9z' fill='#eebefa'/>"
+    "<circle cx='6' cy='19.5' r='1.4' fill='#eebefa'/><circle cx='3.5' cy='22' r='.8'/>",
+}
+
+HEAD_DECOR = (
+    "<svg class='decor' viewBox='0 0 110 40' aria-hidden='true' fill='none' stroke='#1a2e1f' "
+    "stroke-width='1.4' stroke-linecap='round'>"
+    "<path d='M38 30a7 7 0 0 1 1-14 9 9 0 0 1 17-2 7 7 0 0 1 2 16z' fill='#ffffff'/>"
+    "<circle cx='90' cy='18' r='9' fill='#ffd43b'/>"
+    "<path d='M90 3v4M90 29v4M75 18h4M101 18h4M79.5 7.5l3 3M97.5 25.5l3 3M100.5 7.5l-3 3"
+    "M82.5 25.5l-3 3'/>"
+    "<path d='M10 36c0-9 6-15 14-16-1 9-6 15-14 16z' fill='#8ce99a'/><path d='M10 36l11-13'/>"
+    "</svg>"
+)
+
+HILLS = (
+    "<svg class='hills' viewBox='0 0 400 30' preserveAspectRatio='none' aria-hidden='true'>"
+    "<path d='M0 30V17Q50 3 105 15T210 13T310 11T400 15V30Z' fill='#b2f2bb'/>"
+    "<path d='M0 30V23Q70 13 140 21T285 19T400 23V30Z' fill='#8ce99a'/>"
+    "</svg>"
+)
+
+
+def is_young(meta):
+    grade = meta.get("grade")
+    return isinstance(grade, int) and grade <= YOUNG_MAX_GRADE
+
+
+def heading(section, label, young):
+    icon = (
+        f'<svg class="h-icon" viewBox="0 0 24 24" aria-hidden="true">{SECTION_ICONS[section]}</svg>'
+        if young
+        else ""
+    )
+    return f'<h2 class="s-{section}">{icon}{e(label)}</h2>'
 
 
 def e(text):
@@ -222,12 +297,19 @@ def worksheet(spec, tier, labels):
     sub = " · ".join(
         x for x in (meta.get("subject"), f"{labels['grade']} {meta['grade']}" if meta.get("grade") else "") if x
     )
-    b = [f'<div class="page"><h1>{e(meta["title"])}</h1><div class="sub">{e(sub)}</div>']
+    young = is_young(meta)
+    b = [
+        f'<div class="page"><div class="head">{HEAD_DECOR if young else ""}'
+        f'<h1>{e(meta["title"])}</h1><div class="sub">{e(sub)}</div></div>'
+    ]
     if t.get("big_idea"):
         paras = t["big_idea"] if isinstance(t["big_idea"], list) else [t["big_idea"]]
-        b.append(f"<h2>{e(labels['big_idea'])}</h2>" + "".join(f"<p>{e(p)}</p>" for p in paras))
+        b.append(
+            heading("big_idea", labels["big_idea"], young)
+            + "".join(f"<p>{e(p)}</p>" for p in paras)
+        )
     if t.get("words"):
-        b.append(f"<h2>{e(labels['words'])}</h2><ul class=\"words\">")
+        b.append(heading("words", labels["words"], young) + '<ul class="words">')
         b += [f"<li><b>{e(w['word'])}</b>{e(w.get('help', ''))}</li>" for w in t["words"]]
         b.append("</ul>")
     if t.get("picture"):
@@ -236,15 +318,16 @@ def worksheet(spec, tier, labels):
         b.append(f'<figure class="pic">{pic.get("svg", "")}{cap}</figure>')
     if t.get("example"):
         ex = t["example"]
-        b.append(f"<h2>{e(ex.get('title') or labels['example'])}</h2><ol>")
+        b.append(heading("example", ex.get("title") or labels["example"], young) + "<ol>")
         b += [f"<li>{e(s)}</li>" for s in ex.get("steps", [])]
         b.append("</ol>")
     if t.get("try_it"):
-        b.append(f"<h2>{e(labels['try_it'])}</h2>" + questions_html(t["try_it"]))
+        b.append(heading("try_it", labels["try_it"], young) + questions_html(t["try_it"]))
     if t.get("think"):
-        b.append(f"<h2>{e(labels['think'])}</h2><p>{e(t['think'])}</p>")
-    b.append(f'<div class="foot">{mark(spec["symbols"][tier])}</div></div>')
-    return doc(meta["title"], meta["language"], "".join(b))
+        b.append(heading("think", labels["think"], young) + f"<p>{e(t['think'])}</p>")
+    hills = HILLS if young else ""
+    b.append(f'<div class="foot">{hills}{mark(spec["symbols"][tier])}</div></div>')
+    return doc(meta["title"], meta["language"], "".join(b), "young" if young else "older")
 
 
 def exit_tickets(spec, labels):

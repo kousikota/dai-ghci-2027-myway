@@ -249,7 +249,9 @@ Accessible Learning:
 - Support audio.
 
 All pathways:
-- Include at least one simple visual: a black-and-white line drawing that photocopies well. The teacher can replace or remove it.
+- Include at least one simple, colourful visual: black outlines with light colour fills, so it still reads on a black-and-white photocopy. The teacher can replace or remove it.
+- Handouts are colourful the same way (light colour behind dark text, one colour per section). Colour belongs to a section, never to a pathway, so all three handouts look alike.
+- Classes 3-4 get more pictures (section icons, picture-like drawings); classes 5-6 keep the colours but only the lesson's own clean drawing, so pages do not feel babyish.
 
 ### Audio
 

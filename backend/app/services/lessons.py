@@ -4,6 +4,7 @@ Every function that takes a teacher or a student only ever sees that person's ow
 or topics; anything else is reported as "not found", so ids of other people's data leak nothing.
 """
 
+import time
 from pathlib import Path
 from typing import cast, get_args
 
@@ -31,8 +32,9 @@ from app.schemas.lessons import (
 )
 from app.schemas.pack import Board, ExitQuestion, Language, Pack, PathwayKey
 from app.services.curriculum import Subject, chapter_text, get_chapter, subject_name
-from app.services.generation import generate_pack
+from app.services.generation import generate_pack, symbols_for
 from app.services.ingestion import clean_image, store_image
+from app.services.pack_library import DamagedPack, ready_made_pack
 from app.services.validation import ValidationReport, validate_pack
 from app.storage.db import utcnow
 from app.storage.models import (
@@ -184,18 +186,58 @@ def source_content(lesson: Lesson) -> SourceContent:
     )
 
 
-def generate(db: Session, lesson: Lesson, providers: Providers) -> Lesson:
-    """Generate (or regenerate) the draft pack. A new draft always needs a fresh approval."""
+READY_MADE = "ready-made"
+
+
+def _ready_made(lesson: Lesson, packs_dir: Path) -> Pack | None:
+    if lesson.chapter_id is None:
+        return None
+    try:
+        return ready_made_pack(packs_dir, lesson.chapter_id, cast(Language, lesson.language))
+    except DamagedPack as error:
+        raise Conflict(
+            f"The ready-made pack for this chapter could not be read ({error}). "
+            "Make it again, then try again."
+        ) from error
+
+
+def generate(
+    db: Session,
+    lesson: Lesson,
+    providers: Providers,
+    *,
+    packs_dir: Path,
+    ready_made_only: bool = False,
+) -> Lesson:
+    """Make (or remake) the draft pack. A new draft always needs a fresh approval.
+
+    A chapter's ready-made pack is used when there is one. Otherwise the configured provider
+    writes it, unless the server takes ready-made packs only (the demo).
+    """
     _not_published(lesson, "regenerated")
-    result = generate_pack(
-        providers.generation,
-        source_content(lesson),
-        lesson_id=lesson.id,
-        unsure=lesson.source_unsure,
-    )
-    lesson.pack = result.pack.model_dump(mode="json", exclude_none=True)
-    lesson.generated_by = providers.generation.name
-    lesson.generation_ms = result.elapsed_ms
+    started = time.perf_counter()
+    stored = _ready_made(lesson, packs_dir)
+    if stored is not None:
+        # A new symbol order per lesson, as for generated packs.
+        pack = stored.model_copy(update={"symbols": symbols_for(lesson.id)})
+        generated_by = READY_MADE
+        elapsed_ms = round((time.perf_counter() - started) * 1000)
+    elif ready_made_only:
+        raise Conflict(
+            "There is no ready-made pack for this lesson in this language yet. "
+            "Choose a chapter that has one."
+        )
+    else:
+        result = generate_pack(
+            providers.generation,
+            source_content(lesson),
+            lesson_id=lesson.id,
+            unsure=lesson.source_unsure,
+        )
+        pack, generated_by, elapsed_ms = result.pack, providers.generation.name, result.elapsed_ms
+    lesson.pack = pack.model_dump(mode="json", exclude_none=True)
+    lesson.generated_by = generated_by
+    lesson.generation_ms = elapsed_ms
     lesson.status = "generated"
     lesson.approved_at = None
     db.commit()

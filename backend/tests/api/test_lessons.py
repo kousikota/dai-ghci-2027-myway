@@ -10,9 +10,10 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy.orm import Session
 
+from app.schemas.pack import Pack
 from app.services.accounts import create_class, create_student, create_teacher
 from app.storage.models import SchoolClass, Student, Teacher
-from tests.helpers import sign_in_student, sign_in_teacher
+from tests.helpers import example_spec, sign_in_student, sign_in_teacher
 
 CHAPTER = "sk-4-maths-2"
 
@@ -116,6 +117,52 @@ def test_an_ncert_chapter_needs_its_text_downloaded(
     assert lesson["subject_name"] == "Mathematics"
     chapters = client.get("/api/teacher/chapters", params={"board": "NCERT", "grade": 3}).json()
     assert next(c for c in chapters if c["id"] == "ncert-cemm101")["text_available"]
+
+
+# --- ready-made packs -----------------------------------------------------------------------
+
+
+def test_a_chapter_with_a_ready_made_pack_uses_it(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    sign_in_teacher(client)
+    stored = example_spec()
+    stored["meta"]["title"] = "Made ahead of time"
+    packs_dir = tmp_path / "packs"
+    packs_dir.mkdir()
+    (packs_dir / f"{CHAPTER}.ta.json").write_text(json.dumps(stored), encoding="utf-8")
+
+    chapters = client.get(
+        "/api/teacher/chapters", params={"board": "Samacheer Kalvi", "grade": 4}
+    ).json()
+    assert next(c for c in chapters if c["id"] == CHAPTER)["ready_made"] == ["ta"]
+
+    lesson_id = create_lesson(client, language="ta")
+    lesson = client.post(f"/api/teacher/lessons/{lesson_id}/generate").json()
+
+    assert lesson["status"] == "generated"
+    assert lesson["generated_by"] == "ready-made"
+    assert lesson["pack"]["meta"]["title"] == "Made ahead of time"
+    assert Pack.model_validate(lesson["pack"]).tiers == Pack.model_validate(stored).tiers
+    assert lesson["report"]["errors"] == []
+
+    # The same chapter in English has no ready-made pack, so the fake provider writes one.
+    english = client.post(f"/api/teacher/lessons/{create_lesson(client)}/generate").json()
+    assert english["generated_by"] == "fake"
+
+
+def test_a_damaged_ready_made_pack_is_reported(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    sign_in_teacher(client)
+    packs_dir = tmp_path / "packs"
+    packs_dir.mkdir()
+    (packs_dir / f"{CHAPTER}.en.json").write_text("{ not a pack", encoding="utf-8")
+
+    response = client.post(f"/api/teacher/lessons/{create_lesson(client)}/generate")
+
+    assert response.status_code == 409
+    assert "could not be read" in response.json()["detail"]
 
 
 # --- the whole journey ----------------------------------------------------------------------

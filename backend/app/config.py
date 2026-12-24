@@ -28,7 +28,15 @@ class Settings(BaseSettings):
     # the books are copyright, so they stay on the team's own machines.
     textbooks_dir: str = "./data/textbooks"
 
-    # AI providers. Only "fake" exists until the provider comparison (M3) adds real ones.
+    # Packs made ahead of time with Claude Code and the myway skill, one file per chapter and
+    # language. Never committed: they are adapted from copyright textbooks.
+    packs_dir: str = "./data/packs"
+    # True for the demo: a lesson without a ready-made pack is refused, instead of getting the
+    # fake provider's placeholder pack.
+    ready_made_only: bool = False
+
+    # AI providers. The prototype runs no AI model of its own (it uses ready-made packs), so
+    # only the fake providers exist, for tests and for lessons without a ready-made pack.
     extraction_provider: Literal["fake"] = "fake"
     generation_provider: Literal["fake"] = "fake"
 

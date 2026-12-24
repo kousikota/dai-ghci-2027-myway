@@ -30,6 +30,8 @@ class ChapterOut(BaseModel):
     placeholder: bool
     # False until the chapter's text is downloaded on this server (`npm run textbooks`).
     text_available: bool
+    # Languages with a pack made ahead of time (app/services/pack_library.py).
+    ready_made: list[Language] = []
 
 
 class PresetLessonCreate(BaseModel):

@@ -18,6 +18,7 @@ from app.schemas.lessons import (
 from app.schemas.pack import Board, Language, Pack
 from app.services import lessons
 from app.services.curriculum import Subject, list_chapters, text_available
+from app.services.pack_library import ready_made_languages
 
 router = APIRouter(prefix="/teacher", tags=["lessons"])
 
@@ -33,7 +34,7 @@ def get_chapters(
     subject: Subject | None = None,
 ) -> list[ChapterOut]:
     """Preset chapters in book order, filtered by any of board, grade and subject."""
-    textbooks_dir = Path(settings.textbooks_dir)
+    textbooks_dir, packs_dir = Path(settings.textbooks_dir), Path(settings.packs_dir)
     return [
         ChapterOut(
             id=chapter.id,
@@ -47,6 +48,7 @@ def get_chapters(
             source_url=chapter.source_url,
             placeholder=chapter.placeholder,
             text_available=text_available(chapter, textbooks_dir),
+            ready_made=ready_made_languages(packs_dir, chapter.id),
         )
         for chapter in list_chapters(board, grade, subject)
     ]
@@ -115,10 +117,21 @@ def update_lesson_source(
 
 @router.post("/lessons/{lesson_id}/generate")
 def generate_lesson(
-    lesson_id: int, teacher: CurrentTeacher, db: DbSession, providers: AppProviders
+    lesson_id: int,
+    teacher: CurrentTeacher,
+    db: DbSession,
+    providers: AppProviders,
+    settings: AppSettings,
 ) -> LessonOut:
     lesson = lessons.get_lesson(db, teacher, lesson_id)
-    return lessons.to_out(lessons.generate(db, lesson, providers))
+    generated = lessons.generate(
+        db,
+        lesson,
+        providers,
+        packs_dir=Path(settings.packs_dir),
+        ready_made_only=settings.ready_made_only,
+    )
+    return lessons.to_out(generated)
 
 
 @router.put("/lessons/{lesson_id}/pack")

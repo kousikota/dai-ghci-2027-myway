@@ -214,6 +214,17 @@ TITLE_FIXES: dict[str, str] = {
     "ceev107": "Water — A Precious Gift",
     "ceev109": "Staying Healthy and Happy",  # letter spacing splits the word
     "ceev110": "This World of Things",
+    # The World Around Us 4 and 5: the same unit opening pages.
+    "deev101": "Living Together",
+    "deev103": "Nature Trail",
+    "deev105": "Food for Health",
+    "deev107": "How Things Work",
+    "deev109": "Different Lands, Different Lives",
+    "eeev101": "Water — The Essence of Life",
+    "eeev103": "The Mystery of Food",
+    "eeev105": "Our Vibrant Country",
+    "eeev107": "Energy — How Things Work",
+    "eeev109": "Rhythms of Nature",
     # Santoor 4: titles in a display font, with some letters set as larger capitals.
     "desa101": "Together We Can",
     "desa104": "One Thing at a Time",

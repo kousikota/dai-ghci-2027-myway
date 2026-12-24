@@ -71,9 +71,18 @@ prompt carries everything in this file that must match across the three (section
 length, grounding, language); the pathway prompt carries only what differs.
 
 The look is deliberately the accessible (dyslexia-friendly) one for everybody: large clear sans-serif type, wide
-spacing, short lines, left-aligned, bold instead of italics, black on white. That layout helps every
-reader and costs the others nothing, and it is the reason the three sheets can be truly identical in
-appearance. So the difference between tiers lives in the words, not the design.
+spacing, short lines, left-aligned, bold instead of italics, dark text on a light background. That
+layout helps every reader and costs the others nothing, and it is the reason the three sheets can be
+truly identical in appearance. So the difference between tiers lives in the words, not the design.
+
+Handouts are colourful, to draw children in, but still photocopy well: light colour fills behind
+dark text and black outlines (the builder's colours follow the app's "Jungle Trail" design). Each
+section has its own colour, the same on all three handouts; colour never marks a pathway.
+
+Pictures by class: Classes 3-4 get more of them. The builder adds an icon to each section heading,
+a sun and cloud in the title band and hills along the bottom, and the lesson's drawing should be
+picture-like (cupcakes that look like cupcakes, not circles). Classes 5-6 keep the colours but
+only the lesson's own drawing, kept clean and diagram-like, so the page does not feel babyish.
 
 **Curiosity** - for children who finish early and want more.
 The same core idea stated precisely, then pushed outward: a real-world link, a "why" or "what if",
@@ -106,8 +115,10 @@ undoes the whole point. The corner shapes are neutral (circle, triangle, square,
 carry no order. Pick a different symbol-to-tier mapping from the last pack if you know it.
 
 **Picture.** Every handout has one: pictures draw children in and carry the idea for those who
-struggle with print. Use one simple inline SVG line drawing, black stroke, no fill colours (it will
-be photocopied), with no text inside it except numbers or single labels. Use the same picture on
+struggle with print. Use one simple inline SVG line drawing with a black stroke and light, cheerful
+fill colours (pale pink, yellow, sky blue, grass green, cardboard brown), so it is colourful on
+screen and still clear on a black-and-white photocopy. Never let a colour carry meaning a grey copy
+would lose. No text inside it except numbers or single labels. Use the same picture on
 all three sheets unless a pathway clearly needs a different one, and keep the size the same. If a
 drawing would be confusing, draw something simpler, such as objects to count or a labelled shape,
 and note it for the teacher, who can replace or remove it.

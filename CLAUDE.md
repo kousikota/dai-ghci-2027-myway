@@ -29,7 +29,8 @@ Backend only: `cd backend` then `.venv/Scripts/python -m pytest` (Windows) or `.
   - Tests get a fresh in-memory database per test via the `app`, `client` and `db` fixtures in `tests/conftest.py`.
   - Sign-in: `app/auth/` (usernames, Argon2 passwords, cookie sessions); route guards `CurrentTeacher` / `CurrentStudent` in `app/api/deps.py`.
   - Lessons: the pack schema is `app/schemas/pack.py` (same JSON shape as the skill's `example-spec.json`); checks in `app/services/validation.py`; the journey (create, generate, edit, approve, publish, answer, results) in `app/services/lessons.py`.
-  - AI providers: interfaces in `app/providers/base.py`, chosen by settings in `app/providers/__init__.py`. Only the fake provider exists until M3.
+  - AI providers: interfaces in `app/providers/base.py`, chosen by settings in `app/providers/__init__.py`. Only the fake providers exist: the prototype runs no AI model of its own (the team laptop is an office machine).
+  - Ready-made packs: the demo's AI content is made ahead of time with Claude Code and the `myway` skill, saved as `backend/data/packs/<chapter id>.<language>.json` (gitignored, adapted from copyright books), and used by Generate (`app/services/pack_library.py`). `MYWAY_READY_MADE_ONLY=true` refuses lessons without one.
   - Preset chapters: `app/library/ncert_chapters.json` (real NCERT class 3-6 chapters, English editions: titles and links only) and `app/library/samacheer_placeholders.json` (made-up placeholders until the Tamil Nadu books are added). Subjects follow each board: NCERT classes 3-5 have "The World Around Us" (`evs`).
   - Textbook text is downloaded by `npm run textbooks` (`app/library/ncert.py`) into `backend/data/textbooks`, which git ignores. Never commit textbook text or PDFs: the books are copyright ("all rights reserved").
 - `frontend/`: React, TypeScript and Vite. All backend calls go through `src/api/`. Teacher and student screens live under `src/features/`.
