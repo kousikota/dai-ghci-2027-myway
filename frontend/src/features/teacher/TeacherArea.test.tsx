@@ -58,6 +58,7 @@ describe("Teacher area", () => {
       ...SIGNED_OUT,
       "POST /api/auth/teacher/login": [200, TEACHER],
       "GET /api/teacher/classes": [200, CLASSES],
+      "GET /api/teacher/lessons": [200, []],
     });
     renderWithProviders(<TeacherArea />);
     await screen.findByRole("heading", { name: "Teacher sign in" });
@@ -83,6 +84,7 @@ describe("Teacher area", () => {
       ...SIGNED_OUT,
       "GET /api/auth/me": [200, TEACHER],
       "GET /api/teacher/classes": [200, CLASSES],
+      "GET /api/teacher/lessons": [200, []],
       "POST /api/auth/logout": [204],
     });
     renderWithProviders(<TeacherArea />);

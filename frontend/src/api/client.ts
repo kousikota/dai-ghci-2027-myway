@@ -50,6 +50,11 @@ export function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   return request<T>(path, { method: "GET", signal });
 }
 
+/** Send a form with files. The browser sets the multipart Content-Type and its boundary. */
+export function apiUpload<T>(path: string, form: FormData) {
+  return request<T>(path, { method: "POST", body: form });
+}
+
 export function apiSend<T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) {
   return request<T>(path, {
     method,
