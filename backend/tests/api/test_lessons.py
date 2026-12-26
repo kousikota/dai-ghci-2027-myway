@@ -436,7 +436,7 @@ def test_teachers_list_their_lessons_newest_first(client: TestClient, teacher: T
 # --- order of steps -------------------------------------------------------------------------
 
 
-def test_a_lesson_must_be_generated_and_approved_before_publishing(
+def test_publishing_needs_content_and_approves_the_lesson(
     client: TestClient, class_4a: SchoolClass
 ) -> None:
     sign_in_teacher(client)
@@ -444,9 +444,31 @@ def test_a_lesson_must_be_generated_and_approved_before_publishing(
     publish = {"class_id": class_4a.id}
 
     assert client.post(f"/api/teacher/lessons/{lesson_id}/approve").status_code == 409
-    assert client.post(f"/api/teacher/lessons/{lesson_id}/publish", json=publish).status_code == 409
+    refused = client.post(f"/api/teacher/lessons/{lesson_id}/publish", json=publish)
+    assert refused.status_code == 409
+    assert "Make the lesson's content" in refused.json()["detail"]
+
     client.post(f"/api/teacher/lessons/{lesson_id}/generate")
-    assert client.post(f"/api/teacher/lessons/{lesson_id}/publish", json=publish).status_code == 409
+    lesson = client.post(f"/api/teacher/lessons/{lesson_id}/publish", json=publish).json()
+
+    assert lesson["status"] == "published"
+    assert lesson["approved_at"] is not None
+    assert [p["label"] for p in lesson["published_to"]] == ["4A"]
+
+
+def test_a_pack_with_errors_cannot_be_published(client: TestClient, class_4a: SchoolClass) -> None:
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)
+    pack = client.post(f"/api/teacher/lessons/{lesson_id}/generate").json()["pack"]
+    del pack["tiers"]["accessible"]["think"]
+    client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack)
+
+    response = client.post(
+        f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_4a.id}
+    )
+
+    assert response.status_code == 422
+    assert client.get(f"/api/teacher/lessons/{lesson_id}").json()["published_to"] == []
 
 
 def test_editing_an_approved_lesson_needs_approval_again(

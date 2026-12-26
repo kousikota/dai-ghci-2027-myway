@@ -1789,3 +1789,64 @@ button:disabled {
   padding: 0 0.2rem;
   border-radius: 3px;
 }
+
+/* --- Publishing a lesson to classes -------------------------------------------------------- */
+
+.publish-panel {
+  margin-bottom: 1.25rem;
+}
+
+.publish-panel h2 {
+  margin-top: 0;
+}
+
+.published-list {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+.publish-classes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.5rem 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.publish-classes legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.publish-class {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--grass-deep);
+  border-radius: 12px;
+  background: var(--mint);
+  cursor: pointer;
+}
+
+.publish-class:has(input:checked) {
+  border-color: var(--leaf-dark);
+  background: #d3f9d8;
+}
+
+.publish-class:has(input:focus-visible) {
+  outline: 3px solid var(--leaf-dark);
+  outline-offset: 2px;
+}
+
+.publish-class input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--leaf-dark);
+}
+
+.publish-class-note {
+  color: var(--ink-soft);
+}

@@ -212,6 +212,28 @@ export function useGenerateLesson(lessonId: number) {
   });
 }
 
+/**
+ * Publish a lesson to one or more of the teacher's classes. Publishing approves the lesson too,
+ * after the same checks; a class it is already published to is left as it is.
+ */
+export function usePublishLesson(lessonId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (classIds: number[]) => {
+      let lesson: LessonDetail | undefined;
+      for (const class_id of classIds) {
+        lesson = await apiSend<LessonDetail>("POST", `/teacher/lessons/${lessonId}/publish`, {
+          class_id,
+        });
+        queryClient.setQueryData([...LESSONS, lessonId], lesson);
+      }
+      if (!lesson) throw new Error("Choose at least one class.");
+      return lesson;
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LESSONS, exact: true }),
+  });
+}
+
 /** Save the teacher's corrections to a lesson's title and the text read from its photo. */
 export function useUpdateLessonSource(lessonId: number) {
   const queryClient = useQueryClient();

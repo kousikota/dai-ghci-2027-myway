@@ -333,11 +333,14 @@ def approve(db: Session, lesson: Lesson) -> Lesson:
 
 
 def publish(db: Session, teacher: Teacher, lesson: Lesson, class_id: int) -> Lesson:
+    """Give the lesson to a class. Publishing approves it too, after the same checks: the teacher
+    has reviewed it on the lesson page, and Publish is their approval (plan, 5.4)."""
     school_class = db.get(SchoolClass, class_id)
     if school_class is None or school_class.teacher_id != teacher.id:
         raise NotFound("Class not found.")
-    if lesson.status not in ("approved", "published"):
-        raise Conflict("Approve the lesson before publishing it.")
+    if lesson.status == "draft":
+        raise Conflict("Make the lesson's content before publishing it.")
+    approve(db, lesson)
     if not any(p.class_id == class_id for p in lesson.publications):
         lesson.publications.append(Publication(class_id=class_id))
     lesson.status = "published"

@@ -230,7 +230,7 @@ services (section 1).
 **Done when:** every combination of print parts works; each handout fits one A4 page; each version's audio plays in each language.
 
 ### M7: Publishing and student screens
-- 7.1 Publish a topic to a class (teacher only).
+- 7.1 Publish a topic to a class (teacher only). On the lesson page, once its content is made: the teacher ticks their classes (those of the lesson's board and grade are ticked to start with) and publishes; publishing approves the lesson after the same checks, and a published lesson can no longer be changed.
 - 7.2 Student home: topics published to their class.
 - 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF.
 - 7.4 Exit tickets on screen, with answers stored per username.
