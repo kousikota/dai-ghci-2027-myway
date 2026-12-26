@@ -4,7 +4,8 @@ import type { LessonDetail, Pack, ValidationReport } from "../../api/lessons";
 import { PATHWAYS, useGenerateLesson } from "../../api/lessons";
 import { ShapeMark } from "../../components/ShapeMark";
 import { TabPanel, Tabs } from "../../components/Tabs";
-import { PATHWAY_FOR, PATHWAY_NAMES, SHEETS, scriptLines, type SheetKey } from "./packText";
+import { AudioScripts } from "./AudioScripts";
+import { PATHWAY_FOR, PATHWAY_NAMES, SHEETS, type SheetKey } from "./packText";
 import { Worksheets } from "./Worksheets";
 
 type View = "summary" | "worksheets" | "audio";
@@ -52,7 +53,7 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
         {view === "worksheets" && (
           <Worksheets pack={pack} sheet={sheet} onSheet={(key) => show({ view: "worksheets", sheet: key })} />
         )}
-        {view === "audio" && <Audio pack={pack} />}
+        {view === "audio" && <AudioScripts pack={pack} />}
       </TabPanel>
     </>
   );
@@ -175,55 +176,6 @@ function Summary({
           the answers.
         </p>
       </section>
-    </div>
-  );
-}
-
-function Audio({ pack }: { pack: Pack }) {
-  const scripts = [
-    {
-      key: "walkthrough",
-      title: "Walkthrough",
-      about: "Slow and warm. It explains the idea without the handout, for children who find reading hard.",
-      text: pack.audio.walkthrough,
-    },
-    {
-      key: "explore",
-      title: "Explore more",
-      about: "A short story or puzzle that takes the idea further, for curious children.",
-      text: pack.audio.explore,
-    },
-  ].filter((script) => script.text.trim());
-
-  if (scripts.length === 0) return <p>This lesson has no audio scripts.</p>;
-  return (
-    <div className="audio">
-      <p className="sheet-intro">
-        The scripts to read aloud or play. Playing them with the browser’s voice comes in the next
-        step.
-      </p>
-      {scripts.map((script) => (
-        <section key={script.key} className="panel audio-script" aria-labelledby={`audio-${script.key}`}>
-          <h2 id={`audio-${script.key}`}>{script.title}</h2>
-          <p className="lesson-meta">{script.about}</p>
-          <div lang={pack.meta.language} className="script-text">
-            {scriptLines(script.text).map((parts, index) => (
-              <p key={index}>
-                {parts.map((part, partIndex) => (
-                  <span key={partIndex}>
-                    {part.text}{part.pause && " "}
-                    {part.pause && (
-                      <span className={`pause-mark${part.pause === "long pause" ? " pause-long" : ""}`}>
-                        {part.pause}
-                      </span>
-                    )}{" "}
-                  </span>
-                ))}
-              </p>
-            ))}
-          </div>
-        </section>
-      ))}
     </div>
   );
 }

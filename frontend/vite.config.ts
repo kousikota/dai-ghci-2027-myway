@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
+    // More workers time out while starting on a busy laptop.
+    maxWorkers: 2,
   },
 });

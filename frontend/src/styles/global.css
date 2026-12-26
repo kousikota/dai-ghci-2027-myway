@@ -1114,3 +1114,45 @@ button:disabled {
 .pause-long {
   background: var(--step-tint);
 }
+
+.audio-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.audio-settings .notice,
+.audio-settings .lesson-meta {
+  flex: 1 1 20rem;
+  margin: 0;
+}
+
+.audio-settings .field {
+  flex: 0 0 10rem;
+  margin: 0;
+}
+
+.audio-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.audio-status {
+  color: var(--ink-soft);
+}
+
+.script-text p {
+  padding: 0.1rem 0.4rem;
+  border-radius: var(--radius-sm);
+  transition: background 0.2s;
+}
+
+.script-text p.script-line-current {
+  background: var(--sun);
+}
