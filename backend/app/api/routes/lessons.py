@@ -3,7 +3,8 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import APIRouter, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.api.deps import AppProviders, AppSettings, CurrentTeacher, DbSession
 from app.schemas.lessons import (
@@ -18,6 +19,7 @@ from app.schemas.lessons import (
 from app.schemas.pack import Board, Language, Pack
 from app.services import lessons
 from app.services.curriculum import Subject, list_chapters, text_available
+from app.services.ingestion import stored_image
 from app.services.pack_library import ready_made_languages
 
 router = APIRouter(prefix="/teacher", tags=["lessons"])
@@ -64,7 +66,12 @@ def create_preset_lesson(
     body: PresetLessonCreate, teacher: CurrentTeacher, db: DbSession, settings: AppSettings
 ) -> LessonOut:
     lesson = lessons.create_from_chapter(
-        db, teacher, body.chapter_id, body.language, Path(settings.textbooks_dir)
+        db,
+        teacher,
+        body.chapter_id,
+        body.language,
+        Path(settings.textbooks_dir),
+        ready_made_in=Path(settings.packs_dir) if settings.ready_made_only else None,
     )
     return lessons.to_out(lesson)
 
@@ -105,6 +112,18 @@ def create_image_lesson(
 @router.get("/lessons/{lesson_id}")
 def get_lesson(lesson_id: int, teacher: CurrentTeacher, db: DbSession) -> LessonOut:
     return lessons.to_out(lessons.get_lesson(db, teacher, lesson_id))
+
+
+@router.get("/lessons/{lesson_id}/image", response_class=FileResponse)
+def get_lesson_image(
+    lesson_id: int, teacher: CurrentTeacher, db: DbSession, settings: AppSettings
+) -> FileResponse:
+    """The photo a lesson was made from, for the teacher to compare with the text read from it."""
+    lesson = lessons.get_lesson(db, teacher, lesson_id)
+    path = stored_image(lesson.image_file, Path(settings.files_dir)) if lesson.image_file else None
+    if path is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "This lesson has no photo.")
+    return FileResponse(path, media_type="image/jpeg", headers={"Cache-Control": "private"})
 
 
 @router.patch("/lessons/{lesson_id}")

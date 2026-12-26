@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy.orm import Session
@@ -278,6 +279,64 @@ def test_a_lesson_from_a_photo_returns_the_text_read_from_it(
     lesson = client.post(f"/api/teacher/lessons/{lesson['id']}/generate").json()
     kinds = [item["kind"] for item in lesson["report"]["please_check"]]
     assert "unsure" in kinds
+
+
+def test_the_demo_refuses_a_chapter_without_prepared_content_and_keeps_no_draft(
+    app: FastAPI, client: TestClient, teacher: Teacher
+) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"ready_made_only": True})
+    sign_in_teacher(client)
+
+    response = client.post(
+        "/api/teacher/lessons/preset", json={"chapter_id": CHAPTER, "language": "ta"}
+    )
+
+    assert response.status_code == 409
+    assert "no content prepared for this chapter in Tamil" in response.json()["detail"]
+    assert client.get("/api/teacher/lessons").json() == []
+
+
+def test_the_teacher_sees_the_photo_a_lesson_came_from(
+    client: TestClient, db: Session, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+    lesson = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("page.png", photo(), "image/png")},
+        data={"board": "NCERT", "grade": "4", "subject": "maths"},
+    ).json()
+
+    response = client.get(f"/api/teacher/lessons/{lesson['id']}/image")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
+    assert response.content.startswith(b"\xff\xd8")  # stored as JPEG
+
+    chapter_lesson = create_lesson(client)
+    assert client.get(f"/api/teacher/lessons/{chapter_lesson}/image").status_code == 404
+
+    other = create_teacher(db, "ravi@school.test", "other-pass", "Ravi (test)")
+    assert other.id != teacher.id
+    client.cookies.clear()
+    sign_in_teacher(client, "ravi@school.test", "other-pass")
+    assert client.get(f"/api/teacher/lessons/{lesson['id']}/image").status_code == 404
+
+
+def test_a_photo_without_prepared_content_says_so_in_the_demo(
+    app: FastAPI, client: TestClient, teacher: Teacher
+) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"ready_made_only": True})
+    sign_in_teacher(client)
+    lesson = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("page.png", photo(), "image/png")},
+        data={"board": "NCERT", "grade": "4", "subject": "maths"},
+    ).json()
+
+    response = client.post(f"/api/teacher/lessons/{lesson['id']}/generate")
+
+    assert response.status_code == 409
+    assert "prepared ahead of time" in response.json()["detail"]
 
 
 def test_a_file_that_is_not_a_photo_is_refused(client: TestClient, teacher: Teacher) -> None:

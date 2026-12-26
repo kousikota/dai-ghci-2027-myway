@@ -34,7 +34,7 @@ from app.schemas.pack import Board, ExitQuestion, Language, Pack, PathwayKey
 from app.services.curriculum import Subject, chapter_text, get_chapter, subject_name
 from app.services.generation import generate_pack, symbols_for
 from app.services.ingestion import clean_image, store_image
-from app.services.pack_library import DamagedPack, ready_made_pack
+from app.services.pack_library import DamagedPack, ready_made_languages, ready_made_pack
 from app.services.validation import ValidationReport, validate_pack
 from app.storage.db import utcnow
 from app.storage.models import (
@@ -77,12 +77,33 @@ class Invalid(LessonError):
 # --- creating ------------------------------------------------------------------------------
 
 
+LANGUAGE_NAMES: dict[Language, str] = {"en": "English", "ta": "Tamil", "hi": "Hindi"}
+
+
 def create_from_chapter(
-    db: Session, teacher: Teacher, chapter_id: str, language: Language, textbooks_dir: Path
+    db: Session,
+    teacher: Teacher,
+    chapter_id: str,
+    language: Language,
+    textbooks_dir: Path,
+    *,
+    ready_made_in: Path | None = None,
 ) -> Lesson:
+    """A draft lesson from a library chapter.
+
+    With ready_made_in (the demo, which serves ready-made packs only), a chapter without a pack
+    in that language is refused here, so no draft is left behind that could never be made.
+    """
     chapter = get_chapter(chapter_id)
     if chapter is None:
         raise NotFound("That chapter is not in the library.")
+    if ready_made_in is not None and language not in ready_made_languages(
+        ready_made_in, chapter.id
+    ):
+        raise Conflict(
+            f"There is no content prepared for this chapter in {LANGUAGE_NAMES[language]} yet. "
+            "For the demo, choose a chapter marked (ready), in a language it is ready in."
+        )
     text = chapter_text(chapter, textbooks_dir)
     if text is None:
         raise Conflict(
@@ -222,6 +243,11 @@ def generate(
         pack = stored.model_copy(update={"symbols": symbols_for(lesson.id)})
         generated_by = READY_MADE
         elapsed_ms = round((time.perf_counter() - started) * 1000)
+    elif ready_made_only and lesson.source == "image":
+        raise Conflict(
+            "Content for photos is prepared ahead of time for the demo, "
+            "and there is none for this photo yet."
+        )
     elif ready_made_only:
         raise Conflict(
             "There is no ready-made pack for this lesson in this language yet. "

@@ -212,6 +212,22 @@ export function useGenerateLesson(lessonId: number) {
   });
 }
 
+/** Save the teacher's corrections to a lesson's title and the text read from its photo. */
+export function useUpdateLessonSource(lessonId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: { title: string; source_text: string }) =>
+      apiSend<LessonDetail>("PATCH", `/teacher/lessons/${lessonId}`, body),
+    onSuccess: (lesson) => queryClient.setQueryData([...LESSONS, lessonId], lesson),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: LESSONS, exact: true }),
+  });
+}
+
+/** Where the photo a lesson was made from is served (to its teacher only). */
+export function lessonImageUrl(lessonId: number) {
+  return `/api/teacher/lessons/${lessonId}/image`;
+}
+
 export function useLesson(lessonId: number) {
   return useQuery({
     queryKey: [...LESSONS, lessonId],

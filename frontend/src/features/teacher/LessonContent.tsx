@@ -15,6 +15,7 @@ import {
   handoutLabels,
   type SheetKey,
 } from "./packText";
+import { PhotoDraft } from "./PhotoDraft";
 import { PrintSheets } from "./PrintSheets";
 import { ExitTickets, Handout, TeacherKey } from "./Worksheets";
 
@@ -41,7 +42,13 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
   const [printing, setPrinting] = useState<SheetKey[] | null>(null);
   const donePrinting = useCallback(() => setPrinting(null), []);
 
-  if (!lesson.pack) return <NotMadeYet lessonId={lesson.id} />;
+  if (!lesson.pack) {
+    return lesson.source === "image" ? (
+      <PhotoDraft lesson={lesson} />
+    ) : (
+      <NotMadeYet lessonId={lesson.id} />
+    );
+  }
   const pack = lesson.pack;
 
   function show(next: SheetKey, nextView: View = "summary") {

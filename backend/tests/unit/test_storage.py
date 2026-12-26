@@ -1,0 +1,25 @@
+from pathlib import Path
+
+from sqlalchemy import inspect, text
+
+from app.storage.db import create_tables, make_engine
+
+
+def test_an_older_database_gains_the_class_board(tmp_path: Path) -> None:
+    engine = make_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE TABLE classes (id INTEGER PRIMARY KEY, teacher_id INTEGER, grade INTEGER,"
+                " section VARCHAR(1), created_at DATETIME)"
+            )
+        )
+        connection.execute(text("INSERT INTO classes (id, grade, section) VALUES (1, 4, 'A')"))
+
+    create_tables(engine)
+    create_tables(engine)  # a second start-up changes nothing
+
+    assert "board" in {c["name"] for c in inspect(engine).get_columns("classes")}
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT board FROM classes")).scalar_one() == "NCERT"
+    engine.dispose()

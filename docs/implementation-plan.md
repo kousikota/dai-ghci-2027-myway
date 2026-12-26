@@ -214,8 +214,8 @@ services (section 1).
 **Done when:** each demo photo and each demo chapter produces a valid draft pack, and the time is measured.
 
 ### M5: Teacher screens
-- 5.1 Start screen: upload or camera, or a preset chapter from dropdowns; browser-side compression.
-- 5.2 Review-text screen with unreadable parts highlighted.
+- 5.1 Start screen: upload or camera, or a preset chapter from dropdowns; browser-side compression. One form for both: a chapter by board, class, subject and chapter; a photo by the teacher's own class (which gives the board and grade) and subject. In the demo, a chapter without a ready-made pack in the chosen language is refused before a draft is saved.
+- 5.2 Review-text screen with unreadable parts highlighted: the photo beside the text read from it, a title, and one button that saves the corrections and makes the content.
 - 5.3 Generation progress, with error and retry states.
 - ~~5.4 Pack editor and approve button~~: dropped (the user's decision, 2026-12-26). Teachers view the three versions, the "please check" list, the exit tickets and the key, but do not edit them in the app; publishing (7.1) stands in for approval.
 

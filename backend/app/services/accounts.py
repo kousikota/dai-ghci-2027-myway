@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.auth.passwords import hash_password, verify_password
 from app.auth.usernames import InvalidStudentDetails, make_username, normalise_section
 from app.auth.usernames import normalise_username as _normalise_username
+from app.schemas.pack import Board
 from app.storage.models import SchoolClass, Student, Teacher
 
 MIN_PASSWORD_LENGTH = 6
@@ -39,7 +40,9 @@ def create_teacher(db: Session, email: str, password: str, display_name: str) ->
     return teacher
 
 
-def create_class(db: Session, teacher: Teacher, grade: int, section: str) -> SchoolClass:
+def create_class(
+    db: Session, teacher: Teacher, grade: int, section: str, board: Board = "NCERT"
+) -> SchoolClass:
     try:
         section = normalise_section(section)
         make_username(grade, section, 1)  # validates the grade
@@ -50,7 +53,7 @@ def create_class(db: Session, teacher: Teacher, grade: int, section: str) -> Sch
     )
     if existing:
         raise AccountError(f"Class {grade}{section} already exists.")
-    school_class = SchoolClass(teacher=teacher, grade=grade, section=section)
+    school_class = SchoolClass(teacher=teacher, grade=grade, section=section, board=board)
     db.add(school_class)
     db.commit()
     return school_class

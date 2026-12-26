@@ -46,6 +46,15 @@ def clean_image(data: bytes, max_bytes: int) -> bytes:
     return out.getvalue()
 
 
+def stored_image(name: str, files_dir: Path) -> Path | None:
+    """The saved photo by its stored name, or None when it is missing."""
+    uploads = (files_dir / "uploads").resolve()
+    path = (uploads / name).resolve()
+    if path.parent != uploads or not path.is_file():
+        return None
+    return path
+
+
 def store_image(jpeg: bytes, files_dir: Path) -> str:
     """Save under a random name and return the name (never the uploaded file name)."""
     uploads = files_dir / "uploads"

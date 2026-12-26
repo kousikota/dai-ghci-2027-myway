@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -14,47 +14,68 @@ import {
   type Chapter,
   type Language,
 } from "../../api/lessons";
+import { useMyClasses } from "../../api/teacher";
 import { BookIcon, CameraIcon } from "../../components/icons";
 import { SelectField, type Choice } from "../../components/SelectField";
 import { compressImage } from "./compressImage";
 
-/** The teacher's two ways to start a lesson: a chapter from the library, or a photo. */
-export function StartLesson() {
-  return (
-    <div className="start-grid">
-      <ChapterStart />
-      <PhotoStart />
-    </div>
-  );
-}
+const BOARD_CHOICES: Choice[] = BOARDS.map((board) => ({
+  value: board,
+  label: board,
+}));
+const GRADE_CHOICES: Choice[] = GRADES.map((grade) => ({
+  value: String(grade),
+  label: `Class ${grade}`,
+}));
 
-const BOARD_CHOICES: Choice[] = BOARDS.map((board) => ({ value: board, label: board }));
-const GRADE_CHOICES: Choice[] = GRADES.map((grade) => ({ value: String(grade), label: `Class ${grade}` }));
+/**
+ * The board and grade pick the chapter list; the subjects come from that list.
+ *
+ * For a chapter the teacher picks a board and a grade, as the library is arranged. For a photo
+ * they pick one of their own classes (4A, 6B), which gives the board and the grade, and a teacher
+ * with a single class has it picked already. A teacher with no classes yet picks a board and a
+ * grade for a photo too. The subject is kept when it is still offered after a switch.
+ */
+function useClassChapters(source: Source) {
+  const myClasses = useMyClasses();
+  const own = myClasses.data ?? [];
+  const byClass = source === "photo" && own.length > 0;
+  const [chosenBoard, setBoard] = useState<Board>("NCERT");
+  const [chosenGrade, setGrade] = useState("");
+  const [picked, setPicked] = useState("");
+  const [chosenSubject, setSubject] = useState("");
 
-/** Board and class pick the chapter list; the subjects come from that list. */
-function useClassChapters() {
-  const [board, setBoard] = useState<Board>("NCERT");
-  const [grade, setGrade] = useState("");
-  const [subject, setSubject] = useState("");
-  const chapters = useChapters(board, grade ? Number(grade) : null);
+  const onlyClass = own.length === 1 ? own[0] : undefined;
+  const classValue = picked || (onlyClass ? String(onlyClass.id) : "");
+  const ownClass = own.find((c) => String(c.id) === classValue);
+  const classChoices: Choice[] = byClass
+    ? own.map((c) => ({ value: String(c.id), label: `Class ${c.label} (${c.board})` }))
+    : GRADE_CHOICES;
+  const board = byClass ? (ownClass?.board ?? null) : chosenBoard;
+  const grade = byClass ? (ownClass?.grade ?? null) : chosenGrade ? Number(chosenGrade) : null;
+  const chapters = useChapters(board ?? "NCERT", board ? grade : null);
 
   const subjects = new Map<string, string>();
   for (const chapter of chapters.data ?? []) subjects.set(chapter.subject, chapter.subject_name);
   const subjectChoices: Choice[] = [...subjects].map(([value, label]) => ({ value, label }));
+  const subject = subjects.has(chosenSubject) ? chosenSubject : "";
 
   return {
     board,
+    byClass,
+    classValue: byClass ? classValue : chosenGrade,
+    classChoices,
+    classesLoading: byClass && myClasses.isPending,
     grade,
     subject,
     chapters,
     subjectChoices,
     chooseBoard(value: string) {
       setBoard(value as Board);
-      setSubject("");
     },
-    chooseGrade(value: string) {
-      setGrade(value);
-      setSubject("");
+    chooseClass(value: string) {
+      if (byClass) setPicked(value);
+      else setGrade(value);
     },
     chooseSubject: setSubject,
   };
@@ -77,13 +98,26 @@ function chapterLabel(chapter: Chapter) {
   return name;
 }
 
-function ChapterStart() {
+type Source = "chapter" | "photo";
+
+const MAX_PHOTO_MB = 10;
+
+/**
+ * One form for both ways to start a lesson: a chapter from the library, or a photo of a page.
+ * A chapter is found by board, grade, subject and chapter. A photo needs only the teacher's class
+ * (which gives the board and grade), the subject and the language.
+ */
+export function StartLesson() {
   const navigate = useNavigate();
-  const pick = useClassChapters();
+  const [source, setSource] = useState<Source>("chapter");
+  const pick = useClassChapters(source);
   const [chapterId, setChapterId] = useState("");
+  const [photo, setPhoto] = useState<File | null>(null);
   const [language, setLanguage] = useState<Language>("en");
   const [problem, setProblem] = useState("");
-  const start = useStartChapterLesson();
+  const startChapter = useStartChapterLesson();
+  const startPhoto = useStartPhotoLesson();
+  const start = source === "chapter" ? startChapter : startPhoto;
 
   const subjectChapters = (pick.chapters.data ?? []).filter((c) => c.subject === pick.subject);
   const chapter = subjectChapters.find((c) => c.id === chapterId);
@@ -92,77 +126,133 @@ function ChapterStart() {
     label: chapterLabel(c),
     disabled: !c.text_available,
   }));
+  const readyIn = chapter?.ready_made.map((l) => LANGUAGE_NAMES[l]).join(", ");
+  const opened = {
+    onSuccess: (lesson: { id: number }) => navigate(`/teacher/lessons/${lesson.id}`),
+  };
 
-  function submit(event: FormEvent) {
+  function chooseSource(next: Source) {
+    setSource(next);
+    setProblem("");
+  }
+
+  async function submit(event: FormEvent) {
     event.preventDefault();
-    if (!chapter) {
-      setProblem("Choose a class, a subject and a chapter first.");
+    if (source === "chapter") {
+      if (!chapter) {
+        setProblem("Choose a board, a class, a subject and a chapter first.");
+        return;
+      }
+      setProblem("");
+      startChapter.mutate({ chapter_id: chapter.id, language }, opened);
+      return;
+    }
+    if (!photo || !pick.board || !pick.grade || !pick.subject) {
+      setProblem("Choose a photo, a class and a subject first.");
+      return;
+    }
+    const upload = await compressImage(photo);
+    if (upload.size > MAX_PHOTO_MB * 1_000_000) {
+      setProblem(`The photo is too large. Use one under ${MAX_PHOTO_MB} MB.`);
       return;
     }
     setProblem("");
-    start.mutate(
-      { chapter_id: chapter.id, language },
-      { onSuccess: (lesson) => navigate(`/teacher/lessons/${lesson.id}`) },
-    );
+    const form = new FormData();
+    form.append("image", upload);
+    form.append("board", pick.board);
+    form.append("grade", String(pick.grade));
+    form.append("subject", pick.subject);
+    form.append("language", language);
+    startPhoto.mutate(form, opened);
   }
 
-  const readyIn = chapter?.ready_made.map((l) => LANGUAGE_NAMES[l]).join(", ");
   return (
-    <section className="panel start-card" aria-labelledby="start-chapter">
-      <div className="start-card-title">
-        <span className="start-icon start-icon-book">
-          <BookIcon size={26} />
-        </span>
-        <h2 id="start-chapter">Choose a chapter</h2>
-      </div>
-      <p className="field-hint">Pick a chapter from the textbook library.</p>
+    <section className="panel start-panel" aria-labelledby="start-title">
+      <h2 id="start-title">Make a new lesson</h2>
       <form className="form" onSubmit={submit} noValidate>
-        <SelectField
-          label="Board"
-          choices={BOARD_CHOICES}
-          value={pick.board}
-          onChange={(e) => {
-            pick.chooseBoard(e.target.value);
-            setChapterId("");
-          }}
-        />
-        <SelectField
-          label="Class"
-          choices={GRADE_CHOICES}
-          placeholder="Choose a class"
-          value={pick.grade}
-          onChange={(e) => {
-            pick.chooseGrade(e.target.value);
-            setChapterId("");
-          }}
-        />
-        <SelectField
-          label="Subject"
-          choices={pick.subjectChoices}
-          placeholder={pick.chapters.isFetching ? "Loading subjects…" : "Choose a subject"}
-          value={pick.subject}
-          disabled={!pick.grade}
-          onChange={(e) => {
-            pick.chooseSubject(e.target.value);
-            setChapterId("");
-          }}
-        />
-        <SelectField
-          label="Chapter"
-          choices={chapterChoices}
-          placeholder="Choose a chapter"
-          value={chapterId}
-          disabled={!pick.subject}
-          hint="Chapters marked (ready) have content prepared for the demo."
-          onChange={(e) => setChapterId(e.target.value)}
-        />
-        <SelectField
-          label="Language"
-          choices={languageChoices(chapter)}
-          value={language}
-          hint={chapter && (readyIn ? `Ready in ${readyIn}.` : "Not prepared yet in any language.")}
-          onChange={(e) => setLanguage(e.target.value as Language)}
-        />
+        <fieldset className="source-switch">
+          <legend>Start from</legend>
+          <SourceOption
+            value="chapter"
+            current={source}
+            onChoose={chooseSource}
+            icon={<BookIcon size={26} />}
+            title="A textbook chapter"
+            note="Pick one from the library."
+          />
+          <SourceOption
+            value="photo"
+            current={source}
+            onChoose={chooseSource}
+            icon={<CameraIcon size={26} />}
+            title="A photo"
+            note="A page, the blackboard or your notes."
+          />
+        </fieldset>
+
+        {source === "photo" && <PhotoDrop photo={photo} onPhoto={setPhoto} />}
+
+        <div className="start-fields">
+          {!pick.byClass && (
+            <SelectField
+              label="Board"
+              choices={BOARD_CHOICES}
+              value={pick.board ?? "NCERT"}
+              onChange={(e) => {
+                pick.chooseBoard(e.target.value);
+                setChapterId("");
+              }}
+            />
+          )}
+          <SelectField
+            label="Class"
+            choices={pick.classChoices}
+            placeholder={pick.classesLoading ? "Loading classes…" : "Choose a class"}
+            value={pick.classValue}
+            onChange={(e) => {
+              pick.chooseClass(e.target.value);
+              setChapterId("");
+            }}
+          />
+          <SelectField
+            label="Subject"
+            choices={pick.subjectChoices}
+            placeholder={pick.chapters.isFetching ? "Loading subjects…" : "Choose a subject"}
+            value={pick.subject}
+            disabled={!pick.grade}
+            onChange={(e) => {
+              pick.chooseSubject(e.target.value);
+              setChapterId("");
+            }}
+          />
+          <SelectField
+            label="Language"
+            choices={languageChoices(source === "chapter" ? chapter : undefined)}
+            value={language}
+            hint={
+              source === "chapter" && chapter
+                ? readyIn
+                  ? `Ready in ${readyIn}.`
+                  : "Not prepared yet in any language."
+                : undefined
+            }
+            onChange={(e) => setLanguage(e.target.value as Language)}
+          />
+          {source === "chapter" && (
+            <div className="start-field-wide">
+              <SelectField
+                label="Chapter"
+                choices={chapterChoices}
+                placeholder="Choose a chapter"
+                value={chapterId}
+                disabled={!pick.subject}
+                hint="Chapters marked (ready) have content prepared for the demo."
+                onChange={(e) => setChapterId(e.target.value)}
+              />
+            </div>
+          )}
+        </div>
+
         {pick.chapters.isError && (
           <p role="alert" className="form-error">
             {pick.chapters.error.message}
@@ -184,8 +274,10 @@ function ChapterStart() {
             )}
           </div>
         )}
-        {start.isPending && <p role="status">Making your lesson…</p>}
-        <button type="submit" className="btn btn-primary" disabled={start.isPending}>
+        {start.isPending && (
+          <p role="status">{source === "chapter" ? "Making your lesson…" : "Reading the photo…"}</p>
+        )}
+        <button type="submit" className="btn btn-primary start-submit" disabled={start.isPending}>
           Make the lesson
         </button>
       </form>
@@ -193,102 +285,95 @@ function ChapterStart() {
   );
 }
 
-const MAX_PHOTO_MB = 10;
+function SourceOption({
+  value,
+  current,
+  onChoose,
+  icon,
+  title,
+  note,
+}: {
+  value: Source;
+  current: Source;
+  onChoose: (value: Source) => void;
+  icon: ReactNode;
+  title: string;
+  note: string;
+}) {
+  return (
+    <label className={`source-option source-${value}`}>
+      <input
+        type="radio"
+        name="start-source"
+        value={value}
+        checked={current === value}
+        onChange={() => onChoose(value)}
+      />
+      <span className="source-icon" aria-hidden="true">
+        {icon}
+      </span>
+      <span className="source-text">
+        <span className="source-title">{title}</span>
+        <span className="source-note">{note}</span>
+      </span>
+    </label>
+  );
+}
 
-function PhotoStart() {
-  const navigate = useNavigate();
-  const pick = useClassChapters();
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [language, setLanguage] = useState<Language>("en");
-  const [problem, setProblem] = useState("");
-  const start = useStartPhotoLesson();
+/** A large drop area for the photo, with a preview once one is chosen. */
+function PhotoDrop({
+  photo,
+  onPhoto,
+}: {
+  photo: File | null;
+  onPhoto: (file: File | null) => void;
+}) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const shown = useRef<string | null>(null);
 
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (!photo || !pick.grade || !pick.subject) {
-      setProblem("Choose a photo, a class and a subject first.");
-      return;
-    }
-    const upload = await compressImage(photo);
-    if (upload.size > MAX_PHOTO_MB * 1_000_000) {
-      setProblem(`The photo is too large. Use one under ${MAX_PHOTO_MB} MB.`);
-      return;
-    }
-    setProblem("");
-    const form = new FormData();
-    form.append("image", upload);
-    form.append("board", pick.board);
-    form.append("grade", pick.grade);
-    form.append("subject", pick.subject);
-    form.append("language", language);
-    start.mutate(form, { onSuccess: (lesson) => navigate(`/teacher/lessons/${lesson.id}`) });
+  // Free the last preview when the form goes away.
+  useEffect(
+    () => () => {
+      if (shown.current) URL.revokeObjectURL(shown.current);
+    },
+    [],
+  );
+
+  function choose(file: File | null) {
+    if (shown.current) URL.revokeObjectURL(shown.current);
+    shown.current =
+      file && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : null;
+    setPreview(shown.current);
+    onPhoto(file);
   }
 
   return (
-    <section className="panel start-card" aria-labelledby="start-photo">
-      <div className="start-card-title">
-        <span className="start-icon start-icon-camera">
-          <CameraIcon size={26} />
+    <div className="photo-drop">
+      <input
+        id="start-photo-file"
+        className="visually-hidden"
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        aria-describedby="start-photo-hint"
+        onChange={(e) => choose(e.target.files?.[0] ?? null)}
+      />
+      <label htmlFor="start-photo-file" className="photo-drop-area">
+        {preview ? (
+          <img src={preview} alt="" className="photo-drop-preview" />
+        ) : (
+          <span className="photo-drop-icon" aria-hidden="true">
+            <CameraIcon size={34} />
+          </span>
+        )}
+        <span className="photo-drop-title">
+          {photo ? "Change the photo" : "Upload textbook page"}
         </span>
-        <h2 id="start-photo">Upload a photo</h2>
-      </div>
-      <p className="field-hint">A clear photo of a textbook page, the blackboard or your notes.</p>
-      <form className="form" onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="start-photo-file">Photo</label>
-          <p id="start-photo-hint" className="field-hint">
-            JPEG, PNG or WebP. On a phone you can take the photo now.
-          </p>
-          <input
-            id="start-photo-file"
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            aria-describedby="start-photo-hint"
-            onChange={(e) => setPhoto(e.target.files?.[0] ?? null)}
-          />
-        </div>
-        <SelectField
-          label="Board"
-          choices={BOARD_CHOICES}
-          value={pick.board}
-          onChange={(e) => pick.chooseBoard(e.target.value)}
-        />
-        <SelectField
-          label="Class"
-          choices={GRADE_CHOICES}
-          placeholder="Choose a class"
-          value={pick.grade}
-          onChange={(e) => pick.chooseGrade(e.target.value)}
-        />
-        <SelectField
-          label="Subject"
-          choices={pick.subjectChoices}
-          placeholder={pick.chapters.isFetching ? "Loading subjects…" : "Choose a subject"}
-          value={pick.subject}
-          disabled={!pick.grade}
-          onChange={(e) => pick.chooseSubject(e.target.value)}
-        />
-        <SelectField
-          label="Language"
-          choices={languageChoices(undefined)}
-          value={language}
-          onChange={(e) => setLanguage(e.target.value as Language)}
-        />
-        {problem && (
-          <p role="alert" className="form-error">
-            {problem}
-          </p>
-        )}
-        {start.isError && (
-          <p role="alert" className="form-error">
-            {start.error.message}
-          </p>
-        )}
-        {start.isPending && <p role="status">Reading the photo…</p>}
-        <button type="submit" className="btn btn-primary" disabled={start.isPending}>
-          Upload and read
-        </button>
-      </form>
-    </section>
+      </label>
+      <p id="start-photo-hint" className="photo-drop-hint">
+        {photo
+          ? `Chosen: ${photo.name}`
+          : "Take a photo or choose a file: JPEG, PNG or WebP. On a phone you can take it now."}
+      </p>
+    </div>
   );
 }

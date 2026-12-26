@@ -34,6 +34,18 @@ def test_duplicate_class_is_rejected(db: Session, teacher: Teacher, class_4a: Sc
         create_class(db, teacher, 4, "a")
 
 
+def test_class_records_its_board(db: Session, teacher: Teacher) -> None:
+    assert create_class(db, teacher, 5, "C").board == "NCERT"
+    assert create_class(db, teacher, 5, "D", board="Samacheer Kalvi").board == "Samacheer Kalvi"
+
+
+def test_unknown_board_is_refused_by_the_database(db: Session, teacher: Teacher) -> None:
+    db.add(SchoolClass(teacher=teacher, grade=5, section="E", board="CBSE"))
+
+    with pytest.raises(IntegrityError):
+        db.commit()
+
+
 def test_invalid_grade_is_rejected(db: Session, teacher: Teacher) -> None:
     with pytest.raises(AccountError, match="Grade"):
         create_class(db, teacher, 9, "A")

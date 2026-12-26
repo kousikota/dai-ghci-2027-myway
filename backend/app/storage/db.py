@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -54,3 +54,17 @@ def create_tables(engine: Engine) -> None:
     from app.storage import models  # noqa: F401  (registers the tables on Base.metadata)
 
     Base.metadata.create_all(engine)
+    _add_missing_columns(engine)
+
+
+def _add_missing_columns(engine: Engine) -> None:
+    """Bring an older database up to date, for columns added since it was made.
+
+    create_all makes missing tables but never changes existing ones. Until Alembic arrives, each
+    new column is added here with a default, so a demo database keeps its data.
+    """
+    if "board" not in {c["name"] for c in inspect(engine).get_columns("classes")}:
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE classes ADD COLUMN board VARCHAR(40) NOT NULL DEFAULT 'NCERT'")
+            )

@@ -1,7 +1,10 @@
+from typing import cast
+
 from fastapi import APIRouter
 
 from app.api.deps import CurrentTeacher
 from app.schemas.accounts import ClassOut, StudentSummary
+from app.schemas.pack import Board
 
 router = APIRouter(prefix="/teacher", tags=["teacher"])
 
@@ -14,6 +17,7 @@ def list_my_classes(teacher: CurrentTeacher) -> list[ClassOut]:
             id=school_class.id,
             grade=school_class.grade,
             section=school_class.section,
+            board=cast(Board, school_class.board),
             label=school_class.label,
             students=[
                 StudentSummary(

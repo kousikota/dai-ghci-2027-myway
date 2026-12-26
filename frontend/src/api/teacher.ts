@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { apiGet } from "./client";
+import type { Board } from "./lessons";
 
 export interface StudentSummary {
   id: number;
@@ -14,6 +15,7 @@ export interface ClassSummary {
   id: number;
   grade: number;
   section: string;
+  board: Board;
   label: string;
   students: StudentSummary[];
 }

@@ -2,6 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.pack import Board
+
 Password = Annotated[str, Field(min_length=1, max_length=128)]
 
 
@@ -48,6 +50,7 @@ class ClassOut(BaseModel):
     id: int
     grade: int
     section: str
+    board: Board
     label: str
     students: list[StudentSummary]
 

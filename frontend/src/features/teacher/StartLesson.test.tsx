@@ -5,7 +5,12 @@ import { describe, expect, it } from "vitest";
 import { App } from "../../App";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 
-const TEACHER = { role: "teacher", id: 1, email: "teacher@myway.demo", display_name: "Demo Teacher" };
+const TEACHER = {
+  role: "teacher",
+  id: 1,
+  email: "teacher@myway.demo",
+  display_name: "Demo Teacher",
+};
 
 function chapter(overrides: Record<string, unknown>) {
   return {
@@ -26,7 +31,12 @@ function chapter(overrides: Record<string, unknown>) {
 }
 
 const CLASS_4 = [
-  chapter({ id: "ncert-demm108", number: 8, title: "Fun with Numbers", ready_made: [] }),
+  chapter({
+    id: "ncert-demm108",
+    number: 8,
+    title: "Fun with Numbers",
+    ready_made: [],
+  }),
   chapter({}),
   chapter({
     id: "ncert-deev104",
@@ -73,30 +83,86 @@ function lessonOut(id: number, status: string) {
   };
 }
 
+const MY_CLASSES = [
+  { id: 1, grade: 4, section: "A", board: "NCERT", label: "4A", students: [] },
+  { id: 2, grade: 6, section: "B", board: "Samacheer Kalvi", label: "6B", students: [] },
+];
+
 const HOME: Parameters<typeof mockApi>[0] = {
   ...SIGNED_OUT,
   "GET /api/auth/me": [200, TEACHER],
-  "GET /api/teacher/classes": [200, []],
+  "GET /api/teacher/classes": [200, MY_CLASSES],
   "GET /api/teacher/lessons": [200, []],
   "GET /api/teacher/chapters?board=NCERT&grade=4": [200, CLASS_4],
 };
 
-function chapterForm() {
-  return screen.getByRole("region", { name: "Choose a chapter" });
+function startForm() {
+  return screen.getByRole("region", { name: "Make a new lesson" });
 }
 
-function photoForm() {
-  return screen.getByRole("region", { name: "Upload a photo" });
+async function choosePhoto() {
+  await userEvent.click(within(startForm()).getByRole("radio", { name: /A photo/ }));
 }
 
 describe("Starting a lesson from the teacher home", () => {
-  it("shows both ways to start as soon as the teacher signs in", async () => {
+  it("shows one form with both ways to start as soon as the teacher signs in", async () => {
     mockApi(HOME);
     renderWithProviders(<App />, { route: "/teacher" });
 
-    expect(await screen.findByRole("heading", { name: "Choose a chapter" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Upload a photo" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Make a new lesson" })).toBeInTheDocument();
+    const form = within(startForm());
+    expect(form.getByRole("radio", { name: /A textbook chapter/ })).toBeChecked();
+    expect(form.getByRole("radio", { name: /A photo/ })).not.toBeChecked();
+    expect(form.getByLabelText("Chapter")).toBeInTheDocument();
+    expect(form.queryByLabelText(/Upload textbook page/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Recent lessons" })).toBeInTheDocument();
+  });
+
+  it("asks for board and class for a chapter, and the teacher's own class for a photo", async () => {
+    mockApi(HOME);
+    renderWithProviders(<App />, { route: "/teacher" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+
+    expect(form.getByLabelText("Board")).toHaveValue("NCERT");
+    expect(form.getByRole("option", { name: "Class 4" })).toBeInTheDocument();
+    expect(form.queryByRole("option", { name: /Class 4A/ })).not.toBeInTheDocument();
+
+    await choosePhoto();
+
+    expect(form.queryByLabelText("Board")).not.toBeInTheDocument();
+    expect(await form.findByRole("option", { name: "Class 4A (NCERT)" })).toBeInTheDocument();
+    expect(form.getByRole("option", { name: "Class 6B (Samacheer Kalvi)" })).toBeInTheDocument();
+    expect(form.queryByRole("option", { name: "Class 4" })).not.toBeInTheDocument();
+    expect(form.getByLabelText("Class")).toHaveValue("");
+  });
+
+  it("keeps the subject when the photo's class has it", async () => {
+    mockApi(HOME);
+    renderWithProviders(<App />, { route: "/teacher" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+
+    await userEvent.selectOptions(form.getByLabelText("Class"), "4");
+    await userEvent.selectOptions(
+      form.getByLabelText("Subject"),
+      await form.findByRole("option", { name: "Mathematics" }),
+    );
+    await choosePhoto();
+    expect(form.getByLabelText(/Upload textbook page/)).toBeInTheDocument();
+    expect(form.queryByLabelText("Chapter")).not.toBeInTheDocument();
+
+    await userEvent.selectOptions(
+      form.getByLabelText("Class"),
+      await form.findByRole("option", { name: "Class 4A (NCERT)" }),
+    );
+    expect(await form.findByRole("option", { name: "Mathematics" })).toBeInTheDocument();
+    expect(form.getByLabelText("Subject")).toHaveValue("maths");
+
+    await userEvent.click(form.getByRole("radio", { name: /A textbook chapter/ }));
+    expect(form.getByLabelText("Board")).toHaveValue("NCERT");
+    expect(form.getByLabelText("Class")).toHaveValue("4");
+    expect(form.getByLabelText("Subject")).toHaveValue("maths");
   });
 
   it("picks class, subject, chapter and language, then makes the lesson and opens it", async () => {
@@ -107,8 +173,8 @@ describe("Starting a lesson from the teacher home", () => {
       "GET /api/teacher/lessons/7": [200, lessonOut(7, "generated")],
     });
     renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Choose a chapter" });
-    const form = within(chapterForm());
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
 
     await userEvent.selectOptions(form.getByLabelText("Class"), "4");
     await userEvent.selectOptions(
@@ -133,11 +199,64 @@ describe("Starting a lesson from the teacher home", () => {
     );
   });
 
+  it("picks a teacher's only class for a photo", async () => {
+    mockApi({ ...HOME, "GET /api/teacher/classes": [200, [MY_CLASSES[0]]] });
+    renderWithProviders(<App />, { route: "/teacher" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+    await choosePhoto();
+
+    await form.findByRole("option", { name: "Mathematics" });
+    expect(form.getByLabelText("Class")).toHaveValue("1");
+  });
+
+  it("asks a teacher with no classes yet for a board and grade for a photo", async () => {
+    mockApi({ ...HOME, "GET /api/teacher/classes": [200, []] });
+    renderWithProviders(<App />, { route: "/teacher" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+    await choosePhoto();
+
+    expect(form.getByLabelText("Board")).toHaveValue("NCERT");
+    await userEvent.selectOptions(form.getByLabelText("Class"), "4");
+    expect(await form.findByRole("option", { name: "Mathematics" })).toBeInTheDocument();
+  });
+
+  it("takes a photo's board from the class", async () => {
+    mockApi({
+      ...HOME,
+      "GET /api/teacher/chapters?board=Samacheer%20Kalvi&grade=6": [
+        200,
+        [
+          chapter({
+            id: "tn-6-sci-1",
+            board: "Samacheer Kalvi",
+            grade: 6,
+            subject: "science",
+            subject_name: "Science",
+            title: "Matter Around Us",
+          }),
+        ],
+      ],
+    });
+    renderWithProviders(<App />, { route: "/teacher" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+    await choosePhoto();
+
+    await userEvent.selectOptions(
+      form.getByLabelText("Class"),
+      await form.findByRole("option", { name: "Class 6B (Samacheer Kalvi)" }),
+    );
+
+    expect(await form.findByRole("option", { name: "Science" })).toBeInTheDocument();
+  });
+
   it("lists only the chosen subject's chapters and disables those without text", async () => {
     mockApi(HOME);
     renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Choose a chapter" });
-    const form = within(chapterForm());
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
 
     await userEvent.selectOptions(form.getByLabelText("Class"), "4");
     await userEvent.selectOptions(
@@ -147,18 +266,22 @@ describe("Starting a lesson from the teacher home", () => {
 
     expect(form.queryByRole("option", { name: /Equal Groups/ })).not.toBeInTheDocument();
     expect(form.getByRole("option", { name: "4. Harvest Time (ready)" })).toBeEnabled();
-    expect(form.getByRole("option", { name: "5. Food for Health (text not downloaded)" })).toBeDisabled();
+    expect(
+      form.getByRole("option", {
+        name: "5. Food for Health (text not downloaded)",
+      }),
+    ).toBeDisabled();
   });
 
   it("asks for a chapter before contacting the server", async () => {
     const fetchMock = mockApi(HOME);
     renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Choose a chapter" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
 
-    await userEvent.click(within(chapterForm()).getByRole("button", { name: "Make the lesson" }));
+    await userEvent.click(within(startForm()).getByRole("button", { name: "Make the lesson" }));
 
-    expect(within(chapterForm()).getByRole("alert")).toHaveTextContent(
-      "Choose a class, a subject and a chapter first.",
+    expect(within(startForm()).getByRole("alert")).toHaveTextContent(
+      "Choose a board, a class, a subject and a chapter first.",
     );
     expect(fetchMock).not.toHaveBeenCalledWith("/api/teacher/lessons/preset", expect.anything());
   });
@@ -169,12 +292,14 @@ describe("Starting a lesson from the teacher home", () => {
       "POST /api/teacher/lessons/preset": [201, lessonOut(8, "draft")],
       "POST /api/teacher/lessons/8/generate": [
         409,
-        { detail: "There is no ready-made pack for this lesson in this language yet." },
+        {
+          detail: "There is no ready-made pack for this lesson in this language yet.",
+        },
       ],
     });
     renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Choose a chapter" });
-    const form = within(chapterForm());
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
 
     await userEvent.selectOptions(form.getByLabelText("Class"), "4");
     await userEvent.selectOptions(
@@ -185,7 +310,9 @@ describe("Starting a lesson from the teacher home", () => {
     await userEvent.click(form.getByRole("button", { name: "Make the lesson" }));
 
     const alert = await form.findByRole("alert");
-    expect(alert).toHaveTextContent("There is no ready-made pack for this lesson in this language yet.");
+    expect(alert).toHaveTextContent(
+      "There is no ready-made pack for this lesson in this language yet.",
+    );
     expect(within(alert).getByRole("link", { name: "open it" })).toHaveAttribute(
       "href",
       "/teacher/lessons/8",
@@ -199,18 +326,25 @@ describe("Starting a lesson from the teacher home", () => {
       "GET /api/teacher/lessons/9": [200, { ...lessonOut(9, "draft"), source: "image" }],
     });
     renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Upload a photo" });
-    const form = within(photoForm());
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+    await choosePhoto();
 
-    const photo = new File(["fake image bytes"], "page.jpg", { type: "image/jpeg" });
-    await userEvent.upload(form.getByLabelText("Photo"), photo);
-    await userEvent.selectOptions(form.getByLabelText("Class"), "4");
+    const photo = new File(["fake image bytes"], "page.jpg", {
+      type: "image/jpeg",
+    });
+    await userEvent.upload(form.getByLabelText(/Upload textbook page/), photo);
+    expect(form.getByText("Chosen: page.jpg")).toBeInTheDocument();
+    await userEvent.selectOptions(
+      form.getByLabelText("Class"),
+      await form.findByRole("option", { name: "Class 4A (NCERT)" }),
+    );
     await userEvent.selectOptions(
       form.getByLabelText("Subject"),
       await form.findByRole("option", { name: "Mathematics" }),
     );
     await userEvent.selectOptions(form.getByLabelText("Language"), "hi");
-    await userEvent.click(form.getByRole("button", { name: "Upload and read" }));
+    await userEvent.click(form.getByRole("button", { name: "Make the lesson" }));
 
     expect(await screen.findByText(/From a photo/)).toBeInTheDocument();
     const call = fetchMock.mock.calls.find(([url]) => url === "/api/teacher/lessons/image");
@@ -225,22 +359,25 @@ describe("Starting a lesson from the teacher home", () => {
   it("asks for a photo, class and subject before uploading", async () => {
     const fetchMock = mockApi(HOME);
     renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Upload a photo" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
 
-    await userEvent.click(within(photoForm()).getByRole("button", { name: "Upload and read" }));
+    await choosePhoto();
+    await userEvent.click(within(startForm()).getByRole("button", { name: "Make the lesson" }));
 
-    expect(within(photoForm()).getByRole("alert")).toHaveTextContent(
+    expect(within(startForm()).getByRole("alert")).toHaveTextContent(
       "Choose a photo, a class and a subject first.",
     );
     expect(fetchMock).not.toHaveBeenCalledWith("/api/teacher/lessons/image", expect.anything());
   });
 
-  it("has no detectable accessibility violations on the start forms", async () => {
+  it("has no detectable accessibility violations on the start form", async () => {
     mockApi(HOME);
     const { container } = renderWithProviders(<App />, { route: "/teacher" });
-    await screen.findByRole("heading", { name: "Choose a chapter" });
-    await userEvent.click(within(chapterForm()).getByRole("button", { name: "Make the lesson" }));
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    await userEvent.click(within(startForm()).getByRole("button", { name: "Make the lesson" }));
+    expect(await axeViolations(container)).toEqual([]);
 
+    await choosePhoto();
     expect(await axeViolations(container)).toEqual([]);
   });
 });

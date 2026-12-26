@@ -184,6 +184,7 @@ def test_teacher_sees_only_their_own_classes(
     classes = client.get("/api/teacher/classes").json()
 
     assert [c["label"] for c in classes] == ["4A"]
+    assert classes[0]["board"] == "NCERT"
     assert [s["username"] for s in classes[0]["students"]] == ["4A24"]
 
 

@@ -28,19 +28,24 @@ class Teacher(Base):
 
 
 class SchoolClass(Base):
-    """A grade and section, such as 4A. One school in the prototype, so 4A is unique."""
+    """A grade and section, such as 4A, and the board it follows.
+
+    One school in the prototype, so 4A is unique.
+    """
 
     __tablename__ = "classes"
     __table_args__ = (
         UniqueConstraint("grade", "section"),
         CheckConstraint("grade BETWEEN 3 AND 6", name="grade_in_range"),
         CheckConstraint("length(section) = 1", name="section_one_letter"),
+        CheckConstraint("board IN ('NCERT', 'Samacheer Kalvi')", name="board_known"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id", ondelete="CASCADE"))
     grade: Mapped[int]
     section: Mapped[str] = mapped_column(String(1))
+    board: Mapped[str] = mapped_column(String(40), default="NCERT", server_default="NCERT")
     created_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     teacher: Mapped[Teacher] = relationship(back_populates="classes")
