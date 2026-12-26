@@ -17,6 +17,8 @@ def app(tmp_path: Path) -> FastAPI:
     """A fresh app with its own in-memory database and files folder for each test."""
     return create_app(
         Settings(
+            # Ignore the developer's backend/.env: tests set everything they rely on.
+            _env_file=None,
             environment="test",
             database_url="sqlite://",
             files_dir=str(tmp_path / "files"),

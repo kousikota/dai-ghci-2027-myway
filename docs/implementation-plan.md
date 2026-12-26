@@ -217,17 +217,17 @@ services (section 1).
 - 5.1 Start screen: upload or camera, or a preset chapter from dropdowns; browser-side compression.
 - 5.2 Review-text screen with unreadable parts highlighted.
 - 5.3 Generation progress, with error and retry states.
-- 5.4 Pack editor: three tabs, validation messages and the "please check" list; approve button.
+- ~~5.4 Pack editor and approve button~~: dropped (the user's decision, 2026-12-26). Teachers view the three versions, the "please check" list, the exit tickets and the key, but do not edit them in the app; publishing (7.1) stands in for approval.
 
-**Done when:** a teacher goes from photo to an approved pack in the browser.
+**Done when:** a teacher goes from a photo or a chapter to a pack to review in the browser.
 
 ### M6: Outputs
 - 6.1 Print templates for handouts, exit tickets and the teacher key, in the app's style (as `build_worksheets.py` makes them); print with part selection. Each handout must fit one A4 page, in Tamil and Hindi too (they run about 20-26% longer than English); the picture may then be shown larger.
 - 6.2 PDF through the browser's print dialog ("Save as PDF"), with fonts bundled in the app.
-- 6.3 Audio: the two scripts read aloud by the browser's built-in voices (Web Speech API), choosing an English, Tamil or Hindi voice; play, pause and replay. If the laptop has no Tamil or Hindi voice, say so on screen and show the script. MP3 download is dropped for the prototype.
+- 6.3 Audio: each version's own script read aloud by the browser's built-in voices (Web Speech API), choosing an English, Tamil or Hindi voice; play, pause and replay. If the laptop has no Tamil or Hindi voice, say so on screen and show the script. MP3 download is dropped for the prototype.
 - 6.4 Downloads for teachers: PDF of the chosen parts and the audio scripts as text; teacher-key access restricted to teachers.
 
-**Done when:** every combination of print parts works; each handout fits one A4 page; both audio tracks play in each language.
+**Done when:** every combination of print parts works; each handout fits one A4 page; each version's audio plays in each language.
 
 ### M7: Publishing and student screens
 - 7.1 Publish a topic to a class (teacher only).

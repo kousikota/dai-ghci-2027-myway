@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import type { Pack } from "../../api/lessons";
+import type { Pack, PathwayKey } from "../../api/lessons";
 import { LANGUAGE_VOICE_NAMES, toSegments } from "../../audio/speech";
 import { useSpeech } from "../../audio/useSpeech";
 import { SelectField } from "../../components/SelectField";
@@ -12,42 +12,33 @@ const SPEEDS = [
   { value: "1.1", label: "Quick" },
 ];
 
-/** The two audio scripts, with play, pause and stop using the computer's own voice. */
-export function AudioScripts({ pack }: { pack: Pack }) {
+const AUDIO_ABOUT: Record<PathwayKey, string> = {
+  curiosity: "A short story or puzzle that takes the idea further.",
+  scaffolded: "A warm, slow walk through the idea and the worked example, step by step.",
+  accessible: "A narration of the sheet that makes sense without the page, for listening along.",
+};
+
+/** One version's audio script, with play, pause and stop using the computer's own voice. */
+export function AudioScript({ pack, pathway }: { pack: Pack; pathway: PathwayKey }) {
   const language = pack.meta.language;
   const [speed, setSpeed] = useState("0.9");
   const speech = useSpeech(language, Number(speed));
   const { state } = speech;
+  const text = pack.tiers[pathway].audio ?? "";
 
-  const scripts = [
-    {
-      key: "walkthrough",
-      title: "Walkthrough",
-      about:
-        "Slow and warm. It explains the idea without the handout, for children who find reading hard.",
-      text: pack.audio.walkthrough,
-    },
-    {
-      key: "explore",
-      title: "Explore more",
-      about: "A short story or puzzle that takes the idea further, for curious children.",
-      text: pack.audio.explore,
-    },
-  ]
-    .filter((script) => script.text.trim())
-    .map((script) => ({ ...script, lines: scriptLines(script.text) }));
+  if (!text.trim()) return <p>This version has no audio script.</p>;
 
-  if (scripts.length === 0) return <p>This lesson has no audio scripts.</p>;
-
-  const languageName = LANGUAGE_VOICE_NAMES[language];
+  const lines = scriptLines(text);
+  const playing = state.playing === pathway;
   const canPlay = speech.supported && speech.voice !== null;
 
   return (
     <div className="audio">
+      <p className="sheet-intro">{AUDIO_ABOUT[pathway]}</p>
       <div className="audio-settings">
         {!speech.supported ? (
           <p className="notice" role="note">
-            This browser cannot read aloud. Use Chrome or Edge, or read the scripts to the class.
+            This browser cannot read aloud. Use Chrome or Edge, or read the script to the class.
           </p>
         ) : speech.voice ? (
           <p className="lesson-meta">
@@ -55,9 +46,9 @@ export function AudioScripts({ pack }: { pack: Pack }) {
           </p>
         ) : (
           <p className="notice" role="note">
-            This computer has no {languageName} voice installed. Add one in Windows Settings, under
-            Time and language, then Speech, and reload the page. Meanwhile, read the script to the
-            class.
+            This computer has no {LANGUAGE_VOICE_NAMES[language]} voice installed. Add one in
+            Windows Settings, under Time and language, then Speech, and reload the page. Meanwhile,
+            read the script to the class.
           </p>
         )}
         {canPlay && (
@@ -66,7 +57,7 @@ export function AudioScripts({ pack }: { pack: Pack }) {
             choices={SPEEDS}
             value={speed}
             onChange={(event) => setSpeed(event.target.value)}
-            disabled={state.playing !== null && !state.paused}
+            disabled={playing && !state.paused}
           />
         )}
       </div>
@@ -75,70 +66,59 @@ export function AudioScripts({ pack }: { pack: Pack }) {
           {state.error}
         </p>
       )}
-      {scripts.map((script) => {
-        const active = state.playing === script.key;
-        return (
-          <section
-            key={script.key}
-            className="panel audio-script"
-            aria-labelledby={`audio-${script.key}`}
-          >
-            <h2 id={`audio-${script.key}`}>{script.title}</h2>
-            <p className="lesson-meta">{script.about}</p>
-            {canPlay && (
-              <div className="audio-controls">
-                {!active ? (
-                  <button
-                    type="button"
-                    className="btn btn-primary"
-                    onClick={() => speech.play(script.key, toSegments(script.lines))}
-                  >
-                    Play {script.title.toLowerCase()}
-                  </button>
-                ) : state.paused ? (
-                  <button type="button" className="btn btn-primary" onClick={speech.resume}>
-                    Resume
-                  </button>
-                ) : (
-                  <button type="button" className="btn btn-primary" onClick={speech.pause}>
-                    Pause
-                  </button>
-                )}
-                {active && (
-                  <button type="button" className="btn btn-quiet" onClick={speech.stop}>
-                    Stop
-                  </button>
-                )}
-                <span role="status" className="audio-status">
-                  {active ? (state.paused ? "Paused" : "Playing…") : ""}
-                </span>
-              </div>
+      <section className="panel audio-script" aria-label="Audio script">
+        {canPlay && (
+          <div className="audio-controls">
+            {!playing ? (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => speech.play(pathway, toSegments(lines))}
+              >
+                Play
+              </button>
+            ) : state.paused ? (
+              <button type="button" className="btn btn-primary" onClick={speech.resume}>
+                Resume
+              </button>
+            ) : (
+              <button type="button" className="btn btn-primary" onClick={speech.pause}>
+                Pause
+              </button>
             )}
-            <div lang={language} className="script-text">
-              {script.lines.map((parts, index) => (
-                <p
-                  key={index}
-                  className={active && state.line === index ? "script-line-current" : undefined}
-                >
-                  {parts.map((part, partIndex) => (
-                    <span key={partIndex}>
-                      {part.text}
-                      {part.pause && " "}
-                      {part.pause && (
-                        <span
-                          className={`pause-mark${part.pause === "long pause" ? " pause-long" : ""}`}
-                        >
-                          {part.pause}
-                        </span>
-                      )}{" "}
+            {playing && (
+              <button type="button" className="btn btn-quiet" onClick={speech.stop}>
+                Stop
+              </button>
+            )}
+            <span role="status" className="audio-status">
+              {playing ? (state.paused ? "Paused" : "Playing…") : ""}
+            </span>
+          </div>
+        )}
+        <div lang={language} className="script-text">
+          {lines.map((parts, index) => (
+            <p
+              key={index}
+              className={playing && state.line === index ? "script-line-current" : undefined}
+            >
+              {parts.map((part, partIndex) => (
+                <span key={partIndex}>
+                  {part.text}
+                  {part.pause && " "}
+                  {part.pause && (
+                    <span
+                      className={`pause-mark${part.pause === "long pause" ? " pause-long" : ""}`}
+                    >
+                      {part.pause}
                     </span>
-                  ))}
-                </p>
+                  )}{" "}
+                </span>
               ))}
-            </div>
-          </section>
-        );
-      })}
+            </p>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

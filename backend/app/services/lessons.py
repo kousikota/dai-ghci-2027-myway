@@ -403,6 +403,7 @@ def get_topic(db: Session, student: Student, lesson_id: int) -> TopicOut:
         content = pathway.model_dump(exclude_none=True)
         for question in content.get("try_it", []):
             question.pop("answer", None)
+            question.pop("explanation", None)
         versions.append(
             StudentVersion(
                 key=version_key, name=name, content=StudentPathway.model_validate(content)
@@ -416,7 +417,6 @@ def get_topic(db: Session, student: Student, lesson_id: int) -> TopicOut:
             "exit_ticket": StudentExitTicket(
                 a=_without_answers(pack.exit_ticket.a), b=_without_answers(pack.exit_ticket.b)
             ),
-            "audio": pack.audio,
         }
     )
 

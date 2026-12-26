@@ -9,7 +9,6 @@ import re
 
 from app.providers.base import ExtractedText, SharedContent, SourceContent
 from app.schemas.pack import (
-    AudioScripts,
     Example,
     ExitQuestion,
     ExitTicket,
@@ -71,6 +70,8 @@ class FakeTextExtractor:
 
 
 class FakeContentGenerator:
+    """Placeholder pathways shaped like each pathway's brief (see the myway-* skills)."""
+
     name = "fake"
 
     def generate_pathway(self, source: SourceContent, pathway: PathwayKey) -> Pathway:
@@ -78,58 +79,126 @@ class FakeContentGenerator:
         words = key_words(source.text)
         first = lines[0]
         topic = source.title
+        picture = Picture(svg=BOOK_SVG, caption=f"A book open at {topic}.")
         if pathway == "curiosity":
             return Pathway(
-                big_idea=lines,
+                summary=[first, f"Where do you meet {topic} outside school?"],
+                big_idea=[f"You can meet {topic} outside school too.", *lines],
                 words=[Word(word=w, help="a key word in this lesson") for w in words],
-                picture=Picture(svg=BOOK_SVG, caption=f"A book open at {topic}."),
+                picture=picture,
                 example=Example(
-                    title="Let's see how",
-                    steps=[first, "Think of a place where you have seen this outside school."],
+                    title="",
+                    steps=[
+                        "Find one thing in the classroom that links to this lesson.",
+                        first,
+                        "Tell a partner what you noticed.",
+                    ],
                 ),
                 try_it=[
-                    Question(q=f"Why is {topic} useful? Give one reason.", answer="Open answer."),
-                    Question(q=f"Where do you see {topic} at home?", answer="Open answer."),
-                    Question(q=f"What else do you want to know about {topic}?", answer="Open."),
+                    Question(
+                        q=f"Why is {topic} useful? Give one reason.",
+                        answer="Open answer.",
+                        explanation="Any reason that uses the lesson.",
+                    ),
+                    Question(
+                        q=f"Where do you see {topic} at home?",
+                        answer="Open answer.",
+                        explanation="Any fitting example from home.",
+                    ),
+                    Question(
+                        q=f"How could you use {topic} to help a friend?",
+                        answer="Open answer.",
+                        explanation="Any use that fits the lesson.",
+                    ),
                 ],
-                think=f"What would change if there were no {topic} in the world?",
+                think=[
+                    f"What would change if there were no {topic} in the world?",
+                    f"What else would you like to find out about {topic}?",
+                ],
+                audio=f"Here is a puzzle about {topic}. [pause]\nWhere else could you see "
+                "this idea? [long pause]\nTry to find one example at home.",
             )
         if pathway == "scaffolded":
             return Pathway(
+                summary=[first, "We will learn it one small step at a time."],
                 big_idea=[*lines, "Let us go one step at a time."],
                 words=[Word(word=w, help="a key word in this lesson") for w in words],
-                picture=Picture(svg=BOOK_SVG, caption=f"A book open at {topic}."),
+                picture=picture,
                 example=Example(
-                    title="Let's see how",
-                    steps=["Read the first sentence slowly.", first, "Now say it in your words."],
+                    title="",
+                    steps=[
+                        "Step 1: Read the first sentence slowly.",
+                        f"Step 2: Find the key word in it: {words[0]}.",
+                        "Step 3: Say the sentence in your own words.",
+                    ],
                 ),
                 try_it=[
-                    Question(q=f"What is this lesson about? Hint: {topic}.", answer=topic),
-                    Question(q=f"Say one fact from the lesson. Hint: read: {first}", answer=first),
-                    Question(q=f"Tell a friend one thing about {topic}.", answer="Open answer."),
+                    Question(
+                        q="What is this lesson about?",
+                        hints=["Look at the title.", f"The title is {topic}."],
+                        answer=topic,
+                        explanation="The title names the lesson.",
+                    ),
+                    Question(
+                        q="Say one fact from the lesson.",
+                        hints=["Read the big idea again.", f"Start with: {first}"],
+                        answer=first,
+                        explanation="The first sentence of the big idea is a fact from the lesson.",
+                    ),
+                    Question(
+                        q=f"Tell a friend one thing about {topic}.",
+                        hints=["Pick one key word.", "Make a sentence with it."],
+                        answer="Open answer.",
+                        explanation="Any true sentence about the lesson.",
+                    ),
                 ],
-                think=f"Which part of {topic} was new for you today?",
+                think=[f"Which part of {topic} was new for you today?"],
+                audio=f"Hello! Today we will learn about {topic}. [pause]\n{first} "
+                "[pause]\nSay it with me. [long pause]\nWell done!",
             )
         return Pathway(
-            big_idea=[*lines, "Read it slowly. Look at the picture."],
+            summary=[first, "Look at the picture."],
+            big_idea=[
+                *lines,
+                "Read it slowly. Look at the picture.",
+                f"The key words help you read about {topic}.",
+            ],
             words=[Word(word=syllables(w), help="a key word in this lesson") for w in words],
-            picture=Picture(svg=BOOK_SVG, caption=f"A book open at {topic}."),
+            picture=picture,
             example=Example(
-                title="Let's see how",
-                steps=["Look at the picture.", first, "Point to the key words."],
+                title="",
+                steps=[
+                    "Look at the picture.",
+                    first,
+                    "Point to the key words. Say each one aloud.",
+                    "Read the big idea once more, slowly.",
+                ],
             ),
             try_it=[
-                Question(q=f"This lesson is about ______. Hint: {topic}.", answer=topic),
-                Question(q="Circle one key word in the lesson.", answer="Any key word."),
-                Question(q=f"Draw one thing about {topic}.", answer="Any fitting drawing."),
+                Question(
+                    q="This lesson is about ______.",
+                    answer=topic,
+                    explanation="The title names the lesson.",
+                ),
+                Question(
+                    q="Circle one key word in the lesson.",
+                    answer="Any key word.",
+                    explanation="Any word from the key words list.",
+                ),
+                Question(
+                    q=f"Draw one thing about {topic}.",
+                    answer="Any fitting drawing.",
+                    explanation="Any drawing that matches the lesson.",
+                ),
             ],
-            think=f"Draw what {topic} means to you.",
+            think=[f"Draw what {topic} means to you."],
+            audio=f"Hello! Today we will learn about {topic}. [pause]\n{first} "
+            "[pause]\nLook at the picture. [long pause]\nWell done!",
         )
 
     def generate_shared(self, source: SourceContent) -> SharedContent:
         topic = source.title
         options = [topic, "A story about a king", "How to cook rice"]
-        first = sentences(source.text)[0]
         return SharedContent(
             exit_ticket=ExitTicket(
                 a=[
@@ -146,12 +215,6 @@ class FakeContentGenerator:
                         q="Did the lesson have a picture?", options=["Yes", "No"], answer="Yes"
                     ),
                 ],
-            ),
-            audio=AudioScripts(
-                walkthrough=f"Hello! Today we will learn about {topic}. [pause]\n{first} "
-                "[pause]\nSay it with me. [long pause]\nWell done!",
-                explore=f"Here is a puzzle about {topic}. [pause]\nWhere else could you see "
-                "this idea? [long pause]\nTry to find one example at home.",
             ),
             source_summary=f"{topic}, class {source.grade} {source.subject}. {FAKE_NOTE}",
             notes=[FAKE_NOTE],

@@ -72,7 +72,8 @@ def test_answers_and_drawings_do_not_count_as_student_text() -> None:
 
     assert "One half" not in texts  # an answer, for the teacher key only
     assert not any("<svg" in text for text in texts)
-    assert pack.tiers.scaffolded.think in texts
+    assert pack.tiers.scaffolded.think is not None
+    assert pack.tiers.scaffolded.think[0] in texts
 
 
 def test_different_question_counts_are_a_warning() -> None:
@@ -86,7 +87,9 @@ def test_different_question_counts_are_a_warning() -> None:
 
 def test_a_word_that_reveals_the_pathway_is_a_warning() -> None:
     def leak(spec: Spec) -> None:
-        spec["tiers"]["accessible"]["think"] = "This is the remedial sheet."
+        spec["tiers"]["accessible"]["think"] = [
+            "This is the remedial sheet. Draw a roti and shade it."
+        ]
 
     report = report_for(leak)
 
@@ -124,18 +127,80 @@ def test_an_exit_ticket_answer_must_be_one_of_its_options() -> None:
 
 def test_missing_audio_is_a_warning() -> None:
     def no_audio(spec: Spec) -> None:
-        spec["audio"]["explore"] = ""
+        spec["tiers"]["curiosity"]["audio"] = ""
 
     report = report_for(no_audio)
 
     assert rules(report.warnings) == ["audio_missing"]
-    assert "Explore More" in report.warnings[0].message
+    assert report.warnings[0].message.startswith("curiosity:")
+
+
+def test_a_missing_summary_is_a_warning() -> None:
+    def no_summary(spec: Spec) -> None:
+        del spec["tiers"]["accessible"]["summary"]
+
+    report = report_for(no_summary)
+
+    assert rules(report.warnings) == ["summary_missing"]
+    assert report.ok
+
+
+def test_a_question_without_an_explanation_is_a_warning() -> None:
+    def no_explanation(spec: Spec) -> None:
+        spec["tiers"]["accessible"]["try_it"][1]["explanation"] = ""
+
+    report = report_for(no_explanation)
+
+    assert rules(report.warnings) == ["explanation_missing"]
+    assert "question 2" in report.warnings[0].message
+
+
+def test_scaffolded_questions_need_hints() -> None:
+    def no_hints(spec: Spec) -> None:
+        for question in spec["tiers"]["scaffolded"]["try_it"]:
+            question.pop("hints")
+
+    assert rules(report_for(no_hints).warnings) == ["hints_missing"]
+
+
+def test_the_summary_and_audio_do_not_count_towards_handout_length() -> None:
+    def long_audio(spec: Spec) -> None:
+        spec["tiers"]["curiosity"]["audio"] = "A long story. " * 200
+        spec["tiers"]["curiosity"]["summary"] = ["A long summary. " * 40]
+
+    assert report_for(long_audio).warnings == []
+
+
+def test_explanations_are_not_student_text() -> None:
+    pack = Pack.model_validate(example_spec())
+
+    text = list(student_text(pack.tiers.curiosity))
+
+    assert "Half of 8 equal parts is 4 parts." not in text
+    assert "Why do the parts get smaller when we cut more of them?" in text
+
+
+def test_older_packs_with_two_shared_audio_scripts_still_load() -> None:
+    spec = example_spec()
+    for pathway in spec["tiers"].values():
+        del pathway["audio"]
+        pathway["think"] = pathway["think"][0]
+    spec["audio"] = {"walkthrough": "Slow walk.", "explore": "A puzzle."}
+
+    pack = Pack.model_validate(spec)
+
+    assert pack.tiers.curiosity.audio == "A puzzle."
+    assert pack.tiers.scaffolded.audio == "Slow walk."
+    assert pack.tiers.accessible.audio == "Slow walk."
+    assert pack.tiers.accessible.think == [
+        "Draw a roti. Cut it into 4 equal parts. Shade one quarter."
+    ]
 
 
 def test_please_check_lists_unreadable_parts_warnings_and_additions() -> None:
     def notes(spec: Spec) -> None:
         spec["teacher"]["unsure"] = ["The second number in line 3 is unclear."]
-        spec["audio"]["walkthrough"] = ""
+        spec["tiers"]["scaffolded"]["audio"] = ""
 
     report = report_for(notes)
 

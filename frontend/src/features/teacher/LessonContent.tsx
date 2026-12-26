@@ -1,34 +1,79 @@
+import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import type { LessonDetail, Pack, ValidationReport } from "../../api/lessons";
+import type { LessonDetail, Pack, PathwayKey, ValidationReport } from "../../api/lessons";
 import { PATHWAYS, useGenerateLesson } from "../../api/lessons";
+import { PrinterIcon } from "../../components/icons";
 import { ShapeMark } from "../../components/ShapeMark";
 import { TabPanel, Tabs } from "../../components/Tabs";
-import { AudioScripts } from "./AudioScripts";
-import { PATHWAY_FOR, PATHWAY_NAMES, SHEETS, type SheetKey } from "./packText";
-import { Worksheets } from "./Worksheets";
+import { AudioScript } from "./AudioScripts";
+import {
+  PATHWAY_CODES,
+  PATHWAY_FOR,
+  PATHWAY_NAMES,
+  SHEETS,
+  handoutLabels,
+  type SheetKey,
+} from "./packText";
+import { PrintSheets } from "./PrintSheets";
+import { ExitTickets, Handout, TeacherKey } from "./Worksheets";
 
-type View = "summary" | "worksheets" | "audio";
+type View = "summary" | "worksheet" | "audio";
 const VIEWS: { key: View; label: string }[] = [
   { key: "summary", label: "Summary" },
-  { key: "worksheets", label: "Worksheets" },
+  { key: "worksheet", label: "Worksheet" },
   { key: "audio", label: "Audio" },
 ];
 
-/** The lesson's content in three views. The view and handout are kept in the address. */
+function isPathway(key: SheetKey | null): key is PathwayKey {
+  return key !== null && (PATHWAYS as string[]).includes(key);
+}
+
+/**
+ * The lesson's content. First the teacher picks a version (or the exit tickets, or the teacher
+ * key); each version then has its own summary, worksheet and audio. The choice is kept in the
+ * address, so the back button and a shared link return to it.
+ */
 export function LessonContent({ lesson }: { lesson: LessonDetail }) {
   const [params, setParams] = useSearchParams();
+  const version = SHEETS.find((item) => item === params.get("version")) ?? null;
   const view = VIEWS.find((item) => item.key === params.get("view"))?.key ?? "summary";
-  const sheet = SHEETS.find((item) => item === params.get("sheet")) ?? "curiosity";
+  const [printing, setPrinting] = useState<SheetKey[] | null>(null);
+  const donePrinting = useCallback(() => setPrinting(null), []);
 
   if (!lesson.pack) return <NotMadeYet lessonId={lesson.id} />;
   const pack = lesson.pack;
 
-  function show(next: { view: View; sheet?: SheetKey }) {
-    const search = new URLSearchParams({ view: next.view });
-    if (next.view === "worksheets") search.set("sheet", next.sheet ?? sheet);
+  function show(next: SheetKey, nextView: View = "summary") {
+    const search = new URLSearchParams({ version: next });
+    if (isPathway(next)) search.set("view", nextView);
     setParams(search, { replace: true });
   }
+
+  const versionTabs = SHEETS.map((key) => ({
+    key,
+    label: isPathway(key) ? (
+      <>
+        <span className="version-name">
+          <ShapeMark shape={pack.symbols[key]} size={20} />
+          {PATHWAY_NAMES[key]}
+          {" "}
+          <span className="version-code">{PATHWAY_CODES[key]}</span>
+        </span>
+        <span className="version-for">{PATHWAY_FOR[key]}</span>
+      </>
+    ) : key === "exit" ? (
+      <>
+        <span className="version-name">Exit tickets</span>
+        <span className="version-for">The same two slips for every version.</span>
+      </>
+    ) : (
+      <>
+        <span className="version-name">Teacher key</span>
+        <span className="version-for">Answers with explanations, for you only.</span>
+      </>
+    ),
+  }));
 
   return (
     <>
@@ -39,23 +84,211 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
           “(ready)”.
         </div>
       )}
+      <LessonOverview pack={pack} report={lesson.report} />
+      <div className="section-title-row versions-title">
+        <h2>Choose a version</h2>
+        <button type="button" className="btn btn-quiet" onClick={() => setPrinting(SHEETS)}>
+          <PrinterIcon size={20} />
+          Print everything
+        </button>
+      </div>
       <Tabs
-        label="Lesson content"
-        idBase="lesson"
+        label="Versions"
+        idBase="version"
+        tabs={versionTabs}
+        selected={version}
+        onSelect={(key) => show(key)}
+        className="tabs version-tabs"
+      />
+      {version === null ? (
+        <p className="sheet-intro">
+          Each version has its own summary, worksheet and audio. Choose one to see it.
+        </p>
+      ) : (
+        <TabPanel
+          idBase="version"
+          selected={version}
+          className={`lesson-panel version-panel version-panel-${version}`}
+        >
+          {isPathway(version) ? (
+            <VersionContent
+              pack={pack}
+              pathway={version}
+              view={view}
+              onView={(next) => show(version, next)}
+              onPrint={() => setPrinting([version])}
+            />
+          ) : version === "exit" ? (
+            <>
+              <PrintBar
+                onPrint={() => setPrinting(["exit"])}
+                hint="Prints one page per version, with slips A and B to cut apart."
+              />
+              <p className="sheet-intro">
+                Slip A is answered before the handout and slip B after it. Every version gets the
+                same slips; each printed copy carries its handout’s shape at the top.
+              </p>
+              <ExitTickets pack={pack} />
+            </>
+          ) : (
+            <>
+              <PrintBar onPrint={() => setPrinting(["key"])} />
+              <TeacherKey pack={pack} />
+            </>
+          )}
+        </TabPanel>
+      )}
+      {printing && <PrintSheets pack={pack} sheets={printing} onDone={donePrinting} />}
+    </>
+  );
+}
+
+/** What the whole lesson covers, and anything to check before using it. */
+function LessonOverview({ pack, report }: { pack: Pack; report: ValidationReport | null }) {
+  const checks = report?.please_check ?? [];
+  return (
+    <>
+      {checks.length > 0 && (
+        <section className="panel please-check" aria-labelledby="please-check-title">
+          <h2 id="please-check-title">Please check before using</h2>
+          <ul>
+            {checks.map((item, index) => (
+              <li key={index}>{item.message}</li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {pack.teacher.source_summary && (
+        <section className="lesson-covers">
+          <h2>What this lesson covers</h2>
+          <p>{pack.teacher.source_summary}</p>
+        </section>
+      )}
+    </>
+  );
+}
+
+function VersionContent({
+  pack,
+  pathway,
+  view,
+  onView,
+  onPrint,
+}: {
+  pack: Pack;
+  pathway: PathwayKey;
+  view: View;
+  onView: (view: View) => void;
+  onPrint: () => void;
+}) {
+  return (
+    <>
+      <Tabs
+        label={`${PATHWAY_NAMES[pathway]} parts`}
+        idBase="view"
         tabs={VIEWS}
         selected={view}
-        onSelect={(key) => show({ view: key })}
+        onSelect={onView}
+        className="tabs tabs-small"
       />
-      <TabPanel idBase="lesson" selected={view} className="lesson-panel">
-        {view === "summary" && (
-          <Summary pack={pack} report={lesson.report} onOpen={(key) => show({ view: "worksheets", sheet: key })} />
+      <TabPanel idBase="view" selected={view}>
+        {view === "summary" && <VersionSummary pack={pack} pathway={pathway} onView={onView} />}
+        {view === "worksheet" && (
+          <>
+            <PrintBar onPrint={onPrint} />
+            <Handout pack={pack} pathway={pathway} />
+          </>
         )}
-        {view === "worksheets" && (
-          <Worksheets pack={pack} sheet={sheet} onSheet={(key) => show({ view: "worksheets", sheet: key })} />
-        )}
-        {view === "audio" && <AudioScripts pack={pack} />}
+        {view === "audio" && <AudioScript pack={pack} pathway={pathway} />}
       </TabPanel>
     </>
+  );
+}
+
+function count(n: number, one: string, many: string) {
+  return `${n} ${n === 1 ? one : many}`;
+}
+
+/** One version in short: its summary, its key words and what is on its worksheet. */
+function VersionSummary({
+  pack,
+  pathway,
+  onView,
+}: {
+  pack: Pack;
+  pathway: PathwayKey;
+  onView: (view: View) => void;
+}) {
+  const tier = pack.tiers[pathway];
+  const labels = handoutLabels(pack);
+  const questions = tier.try_it ?? [];
+  const hinted = questions.some((question) => (question.hints ?? []).length > 0);
+  const onSheet: string[] = [];
+  if (tier.example) {
+    onSheet.push(`${labels.example}: ${count(tier.example.steps.length, "step", "steps")}`);
+  }
+  if (questions.length > 0) {
+    const withHints = hinted ? ", with hints" : "";
+    onSheet.push(`${labels.try_it}: ${count(questions.length, "question", "questions")}${withHints}`);
+  }
+  if (tier.think && tier.think.length > 0) {
+    onSheet.push(`${labels.think}: ${count(tier.think.length, "question", "questions")}`);
+  }
+
+  return (
+    <div className="summary">
+      <section>
+        <h2>In short</h2>
+        <div lang={pack.meta.language}>
+          {(tier.summary ?? tier.big_idea ?? []).map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
+      </section>
+      {tier.words && tier.words.length > 0 && (
+        <section>
+          <h2>Key words</h2>
+          <dl className="summary-words" lang={pack.meta.language}>
+            {tier.words.map(({ word, help }) => (
+              <div key={word}>
+                <dt>{word}</dt>
+                <dd>{help}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      <section>
+        <h2>On the worksheet</h2>
+        <ul lang={pack.meta.language}>
+          {onSheet.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <div className="summary-actions">
+          <button type="button" className="btn btn-quiet" onClick={() => onView("worksheet")}>
+            See the worksheet
+          </button>
+          <button type="button" className="btn btn-quiet" onClick={() => onView("audio")}>
+            Listen to the audio
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function PrintBar({ onPrint, hint }: { onPrint: () => void; hint?: string }) {
+  return (
+    <div className="print-bar">
+      <button type="button" className="btn btn-primary" onClick={onPrint}>
+        <PrinterIcon size={20} />
+        Print or save as PDF
+      </button>
+      <p className="field-hint">
+        {hint ?? "Opens the print window: choose a printer, or “Save as PDF” to get a file."}
+      </p>
+    </div>
   );
 }
 
@@ -79,103 +312,6 @@ function NotMadeYet({ lessonId }: { lessonId: number }) {
           {generate.error.message}
         </p>
       )}
-    </div>
-  );
-}
-
-function Summary({
-  pack,
-  report,
-  onOpen,
-}: {
-  pack: Pack;
-  report: ValidationReport | null;
-  onOpen: (sheet: SheetKey) => void;
-}) {
-  // The middle pathway carries the lesson's idea in plain words.
-  const bigIdea = pack.tiers.scaffolded.big_idea ?? pack.tiers.curiosity.big_idea ?? [];
-  const words = new Map<string, { word: string; help: string }>();
-  for (const pathway of ["scaffolded", "curiosity", "accessible"] as const) {
-    for (const word of pack.tiers[pathway].words ?? []) {
-      const key = word.word.toLowerCase();
-      if (!words.has(key)) words.set(key, word);
-    }
-  }
-  const checks = report?.please_check ?? [];
-
-  return (
-    <div className="summary">
-      {checks.length > 0 && (
-        <section className="panel please-check" aria-labelledby="please-check-title">
-          <h2 id="please-check-title">Please check before using</h2>
-          <ul>
-            {checks.map((item, index) => (
-              <li key={index}>{item.message}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {pack.teacher.source_summary && (
-        <section>
-          <h2>What this lesson covers</h2>
-          <p>{pack.teacher.source_summary}</p>
-        </section>
-      )}
-      {bigIdea.length > 0 && (
-        <section>
-          <h2>The big idea</h2>
-          <div lang={pack.meta.language}>
-            {bigIdea.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
-          </div>
-        </section>
-      )}
-      {words.size > 0 && (
-        <section>
-          <h2>Key words</h2>
-          <dl className="summary-words" lang={pack.meta.language}>
-            {[...words.values()].map(({ word, help }) => (
-              <div key={word}>
-                <dt>{word}</dt>
-                <dd>{help}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
-      <section>
-        <h2>The three worksheets</h2>
-        <p>They look alike. Children tell them apart only by the small shape in the corner.</p>
-        <ul className="pathway-cards">
-          {PATHWAYS.map((pathway) => {
-            const tier = pack.tiers[pathway];
-            const count = tier.try_it?.length ?? 0;
-            return (
-              <li key={pathway} className="panel pathway-card">
-                <h3>
-                  <ShapeMark shape={pack.symbols[pathway]} size={22} />
-                  {PATHWAY_NAMES[pathway]}
-                </h3>
-                <p>{PATHWAY_FOR[pathway]}</p>
-                <p className="lesson-meta">
-                  {count} practice {count === 1 ? "question" : "questions"}
-                  {tier.think ? " and a question to think about" : ""}
-                </p>
-                <button type="button" className="btn btn-quiet" onClick={() => onOpen(pathway)}>
-                  See the worksheet
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <p>
-          Also ready: <button type="button" className="link-button" onClick={() => onOpen("exit")}>two exit tickets</button>{" "}
-          (before and after) and the{" "}
-          <button type="button" className="link-button" onClick={() => onOpen("key")}>teacher key</button> with
-          the answers.
-        </p>
-      </section>
     </div>
   );
 }

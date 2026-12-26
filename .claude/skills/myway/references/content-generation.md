@@ -21,10 +21,13 @@ dyslexic or a slow learner, and never diagnose.
 
 | File | For | What it is |
 |---|---|---|
-| `worksheet-<symbol>.html` x3 | students | Same layout, different content. Only a small corner shape differs. |
+| `worksheet-<CODE>.html` x3 | students | Same layout, different content. Only the small shape at the top differs. CODE is CB, SL or AL (in the file name only, never on the sheet). |
 | `exit-tickets.html` | students | Slip A (before) and slip B (after), 2 questions each, one page per symbol. |
-| `teacher-key.html` | teacher only | Which symbol is which handout, answers, a counts-only tally sheet, both audio scripts. |
-| `audio-walkthrough.txt`, `audio-explore.txt` | any text-to-speech tool | Spoken-style scripts, 60-90 seconds each. |
+| `teacher-key.html` | teacher only | Which symbol is which handout, each version's summary, answers with explanations, a counts-only tally sheet, the three audio scripts. |
+| `audio-<CODE>.txt` x3 | any text-to-speech tool | One spoken-style script per version, 60-90 seconds each. |
+
+Each version also has a short **summary** for the screen (the teacher's lesson page and, later, the
+student's): every version is complete on its own, with its own summary, handout and audio.
 
 You write the content as one JSON spec; `scripts/build_worksheets.py` turns it into the files. Use
 the script every time instead of hand-writing HTML: one shared template is what guarantees the three
@@ -63,12 +66,31 @@ The textbook page is the ground truth. This is what keeps the pack free of inven
 ### 3. Write the three versions
 
 All three use the same sections in the same order, with about the same amount of text and the same
-number of questions. The sections are fixed: `big_idea`, `words`, `picture`, `example`, `try_it`,
-`think`. Leave a section out of all three or none.
+number of "Your turn" questions (three). The sections are fixed: `big_idea`, `words`, `picture`,
+`example`, `try_it`, `think`. Leave a section out of all three or none. Each version also has a
+`summary` and an `audio` script, which are not printed on the handout.
 
-In the app, each pathway is written by its own prompt on top of a shared base prompt. The base
-prompt carries everything in this file that must match across the three (sections, question count,
-length, grounding, language); the pathway prompt carries only what differs.
+Each pathway is written from its own brief, kept in its own skill: **`myway-curiosity-booster`**,
+**`myway-scaffolded-learning`** and **`myway-accessible-learning`**. Read all three before writing a
+pack. Each skill holds the team's prompt for that pathway word for word and says which shared
+heading each part of it goes under, so the briefs differ while the handouts still look alike:
+
+| Heading | Curiosity Booster | Scaffolded Learning | Accessible Learning |
+|---|---|---|---|
+| `summary` (screen) | the idea and why it is interesting | the idea in plain words | the idea in very short sentences |
+| Big idea | a real-world connection | a simple explanation | short sentences in small sections |
+| Key words | key terms | key terms | every unfamiliar word explained, split into syllables |
+| Let's see how | a hands-on activity | three small steps through one worked example | simple instructions |
+| Your turn (3) | application questions | guided practice with progressive `hints` | comprehension questions |
+| Think about it | two curiosity questions | one question a step further | one simple reflection |
+| `audio` | a story or puzzle | a step-by-step walkthrough | a narration of the sheet |
+
+Every question has an `answer` and an `explanation` (one or two lines on why), both for the teacher
+key only. Only the scaffolded questions carry `hints`; they print under the question.
+
+In the app, each pathway's skill is the pathway prompt, on top of a shared base prompt that carries
+everything in this file that must match across the three (sections, question count, length,
+grounding, language).
 
 The look is deliberately the accessible (dyslexia-friendly) one for everybody: large clear sans-serif type, wide
 spacing, short lines, left-aligned, bold instead of italics, dark text on a light background. That
@@ -84,6 +106,8 @@ a sun and cloud in the title band and hills along the bottom, and the lesson's d
 picture-like (cupcakes that look like cupcakes, not circles). Classes 5-6 keep the colours but
 only the lesson's own drawing, kept clean and diagram-like, so the page does not feel babyish.
 
+The paragraphs below are the short form; each pathway's skill has the full brief.
+
 **Curiosity** - for children who finish early and want more.
 The same core idea stated precisely, then pushed outward: a real-world link, a "why" or "what if",
 a pattern to find. Questions ask for reasons, comparisons or the next case, not harder arithmetic or
@@ -94,7 +118,7 @@ One idea at a time. A worked example with every step shown, built on something f
 day: sharing rotis, coins at the market, bus tickets, a cricket score, water pots. Check that the
 analogy is actually correct for the concept. The first question should be one nearly every child
 can answer, then build. Give a hint before the answer where a child may get stuck (put it in the
-question as "Hint: ..."; the answer stays in the teacher key). Keep analogies neutral across region, religion, diet and income, and mix
+`hints` list of the question, one or two that get stronger; the answer stays in the teacher key). Keep analogies neutral across region, religion, diet and income, and mix
 girls' and boys' names in stories.
 
 **Accessible Learning** (spec key `accessible`) - for children who understand the idea but struggle
@@ -111,7 +135,7 @@ On screen, students can open any of the three versions and see activity names su
 step" (SKILL.md section 1). Printed handouts carry no name at all. Nothing on a printed student page
 may hint at the tier: no "easy", "advanced", "level", no tier names, no
 reference to the symbol. Children decode labels fast, and one overheard "you got the slow sheet"
-undoes the whole point. The corner shapes are neutral (circle, triangle, square, diamond, plus) and
+undoes the whole point. The shapes are neutral (circle, triangle, square, diamond, plus) and
 carry no order. Pick a different symbol-to-tier mapping from the last pack if you know it.
 
 **Picture.** Every handout has one: pictures draw children in and carry the idea for those who
@@ -123,15 +147,18 @@ all three sheets unless a pathway clearly needs a different one, and keep the si
 drawing would be confusing, draw something simpler, such as objects to count or a labelled shape,
 and note it for the teacher, who can replace or remove it.
 
-### 4. Write the two audio scripts
+### 4. Write the three audio scripts
 
-These are read aloud by a text-to-speech engine, or by the teacher, so write for the ear.
+Each version has its own `audio` script. They are read aloud by a text-to-speech engine, or by the
+teacher, so write for the ear.
 
-- **Walkthrough**: warm and slow, for children who struggle with the page or cannot see it well. It
-  must make sense with no handout in front of the listener: describe the picture in words. One idea
-  per sentence, repeat the key term, invite the child to say it, end with one question and its answer.
-- **Explore More**: a short story or puzzle that carries the idea somewhere new, ending on a question
+- **Curiosity**: a short story or puzzle that carries the idea somewhere new, ending on a question
   to try at home. Same grounding rule as the curiosity handout.
+- **Scaffolded**: a warm, slow walkthrough of the idea and the worked example, step by step, ending
+  with one question and its answer.
+- **Accessible**: a narration of the sheet. It must make sense with no handout in front of the
+  listener: describe the picture in words. One idea per sentence, repeat the key term, invite the
+  child to say it, end with one question and its answer.
 - About 120-180 words each. Mark pauses as `[pause]` and `[long pause]` on their own beat. No
   symbols, brackets, abbreviations or digits-with-units a voice would stumble on; write "one half",
   not "1/2".
@@ -143,8 +170,8 @@ Language: English, Tamil and Hindi are all in P0. The builder has headings for a
 - **Hindi**: everyday Hindustani, not heavily Sanskritised. Keep the NCERT term for key concepts.
 - Write Tamil and Hindi in their own scripts, never transliterated. Split words for the syllable
   guide by whole syllable units (a consonant with its vowel sign stays together).
-- If the teacher wants audio in a different language from the handout, put that in the `audio`
-  fields; the handout language is set by `meta.language`.
+- If the teacher wants audio in a different language from the handout, write the `audio` scripts
+  in that language; the handout language is set by `meta.language`.
 
 ### 5. Write the exit tickets
 
@@ -190,16 +217,17 @@ See `assets/example-spec.json` for a complete working example; copy its shape.
 ```
 meta        title, subject, grade, board, language ("en" | "ta" | "hi"), slug
 symbols     curiosity / scaffolded / accessible -> circle | triangle | square | diamond | plus
-labels      optional: override section headings (big_idea, words, example, try_it, think, feel)
+labels      optional: override section headings (big_idea, words, example, try_it, think, hint, feel)
 tiers       curiosity / scaffolded / accessible, each with:
+              summary   list of 2-3 short sentences (screen only)
               big_idea  list of short paragraphs
               words     list of {word, help}
               picture   {svg, caption}
-              example   {title, steps[]}
-              try_it    list of {q, answer, lines?, options?}
-              think     one closing prompt
+              example   {title, steps[]}   (leave title empty for the shared heading)
+              try_it    3 x {q, answer, explanation, hints?, lines?, options?}
+              think     list of closing prompts (curiosity 2, the others 1)
+              audio     the version's script (plain text with [pause] marks)
 exit_ticket a: [2 questions], b: [2 questions]   each {q, options?, answer}
-audio       walkthrough, explore   (plain text with [pause] marks)
 teacher     source_summary, unsure[], enrichment[], notes[]
 ```
 

@@ -7,36 +7,70 @@
     "language": "en",
     "slug": "fractions-halves-quarters"
   },
-  "symbols": { "curiosity": "triangle", "scaffolded": "circle", "accessible": "square" },
+  "symbols": {
+    "curiosity": "triangle",
+    "scaffolded": "circle",
+    "accessible": "square"
+  },
   "tiers": {
     "curiosity": {
       "big_idea": [
-        "A fraction names equal parts of a whole. Cut one whole into 2 equal parts and each part is one half. Cut it into 4 equal parts and each part is one quarter.",
-        "The more equal parts you cut, the smaller each part becomes."
+        "At lunch you split a roti with a friend so that both pieces are the same size. Those two equal parts are halves.",
+        "A fraction names equal parts of a whole. Cut one whole into 2 equal parts and each part is one half. Cut it into 4 equal parts and each part is one quarter."
       ],
       "words": [
-        { "word": "half", "help": "1 of 2 equal parts" },
-        { "word": "quarter", "help": "1 of 4 equal parts" },
-        { "word": "whole", "help": "all the parts together" }
+        {
+          "word": "half",
+          "help": "1 of 2 equal parts"
+        },
+        {
+          "word": "quarter",
+          "help": "1 of 4 equal parts"
+        },
+        {
+          "word": "whole",
+          "help": "all the parts together"
+        }
       ],
       "picture": {
         "svg": "<svg viewBox='0 0 240 90' fill='none' stroke='#111' stroke-width='2'><circle cx='60' cy='45' r='38'/><path d='M60 7V83'/><circle cx='180' cy='45' r='38'/><path d='M180 7V83M142 45H218'/></svg>",
         "caption": "One roti cut in 2 equal parts, and one cut in 4 equal parts."
       },
       "example": {
-        "title": "Let's see how",
+        "title": "",
         "steps": [
-          "A shopkeeper cuts a 1 metre ribbon into 4 equal pieces.",
-          "Each piece is one quarter of a metre.",
-          "Two quarters placed end to end are as long as one half."
+          "Take a square sheet of paper.",
+          "Fold it in half and open it. Count the equal parts: 2.",
+          "Fold it in half, then in half again, and open it. Count the equal parts: 4.",
+          "Notice: the more equal parts, the smaller each part."
         ]
       },
       "try_it": [
-        { "q": "How many quarters make one whole?", "answer": "4" },
-        { "q": "Which is bigger, one half or one quarter of the same roti? Say why.", "answer": "One half; fewer equal parts means bigger parts." },
-        { "q": "A rope is cut into 8 equal parts. How many parts make one half?", "answer": "4" }
+        {
+          "q": "Four friends share one chikki bar equally. What part does each friend get?",
+          "answer": "One quarter",
+          "explanation": "One whole shared into 4 equal parts gives quarters."
+        },
+        {
+          "q": "Which is bigger, one half or one quarter of the same roti? Say why.",
+          "answer": "One half",
+          "explanation": "Fewer equal parts of the same whole means bigger parts."
+        },
+        {
+          "q": "A rope is cut into 8 equal parts. How many parts make one half of the rope?",
+          "answer": "4",
+          "explanation": "Half of 8 equal parts is 4 parts."
+        }
       ],
-      "think": "If you fold a paper in half, then in half again, then once more, how many equal parts do you get?"
+      "think": [
+        "Why do the parts get smaller when we cut more of them?",
+        "If the two pieces of a roti are not the same size, can we still call one of them a half?"
+      ],
+      "summary": [
+        "A fraction names the equal parts of a whole.",
+        "You share things into equal parts every day - and the more parts you cut, the smaller each one gets."
+      ],
+      "audio": "Here is a puzzle for curious minds. [pause]\nA shopkeeper has a ribbon one metre long. She cuts it into four equal pieces. Each piece is a quarter of a metre. [pause]\nShe puts two of the pieces end to end. How long is that? [long pause]\nIt is as long as half the ribbon. Two quarters make one half. [pause]\nNow imagine she folds a paper in half, then in half again, and then once more. How many equal parts will the paper have? Try it at home and count."
     },
     "scaffolded": {
       "big_idea": [
@@ -44,78 +78,182 @@
         "Now 4 friends share one roti. You cut it into 4 equal parts. Each part is one quarter."
       ],
       "words": [
-        { "word": "half", "help": "1 of 2 equal parts" },
-        { "word": "quarter", "help": "1 of 4 equal parts" },
-        { "word": "equal", "help": "the same size" }
+        {
+          "word": "half",
+          "help": "1 of 2 equal parts"
+        },
+        {
+          "word": "quarter",
+          "help": "1 of 4 equal parts"
+        },
+        {
+          "word": "equal",
+          "help": "the same size"
+        }
       ],
       "picture": {
         "svg": "<svg viewBox='0 0 240 90' fill='none' stroke='#111' stroke-width='2'><circle cx='60' cy='45' r='38'/><path d='M60 7V83'/><circle cx='180' cy='45' r='38'/><path d='M180 7V83M142 45H218'/></svg>",
         "caption": "One roti cut in 2 equal parts, and one cut in 4 equal parts."
       },
       "example": {
-        "title": "Let's see how",
+        "title": "",
         "steps": [
-          "Start with 1 whole roti.",
-          "Cut it down the middle. Now there are 2 equal parts.",
-          "Take 1 part. You have one half of the roti."
+          "Step 1: Start with 1 whole roti.",
+          "Step 2: Cut it down the middle. Now there are 2 equal parts.",
+          "Step 3: Take 1 part. It is one of 2 equal parts, so it is one half of the roti."
         ]
       },
       "try_it": [
-        { "q": "One roti is cut into 2 equal parts. What is each part called?", "answer": "One half" },
-        { "q": "One roti is cut into 4 equal parts. What is each part called?", "answer": "One quarter" },
-        { "q": "How many halves make one whole roti?", "answer": "2" }
+        {
+          "q": "One roti is cut into 2 equal parts. What is each part called?",
+          "hints": [
+            "Count the parts.",
+            "2 equal parts are called halves."
+          ],
+          "answer": "One half",
+          "explanation": "2 equal parts of one whole are halves, so each part is one half."
+        },
+        {
+          "q": "One roti is cut into 4 equal parts. What is each part called?",
+          "hints": [
+            "Count the parts: 1, 2, 3, 4.",
+            "4 equal parts are called quarters."
+          ],
+          "answer": "One quarter",
+          "explanation": "4 equal parts of one whole are quarters, so each part is one quarter."
+        },
+        {
+          "q": "How many halves make one whole roti?",
+          "hints": [
+            "Look at the roti cut in 2 parts.",
+            "Count the halves."
+          ],
+          "answer": "2",
+          "explanation": "The whole was cut into 2 equal parts, and both parts together make the whole."
+        }
       ],
-      "think": "You have half a roti. Your friend has a quarter of the same roti. Who has more?"
+      "think": [
+        "You have half a roti. Your friend has a quarter of the same roti. Who has more?"
+      ],
+      "summary": [
+        "When we cut a whole into equal parts, each part has a name.",
+        "Two equal parts are halves. Four equal parts are quarters."
+      ],
+      "audio": "Hello! Today we will share a roti. [pause]\nThink of one round roti. You and your friend want to share it. [pause]\nYou cut it in the middle. Now there are two parts. Both parts are the same size. [pause]\nEach part is called one half. Say it with me: one half. [pause]\nNow four friends come. You cut the roti into four equal parts. [pause]\nEach part is called one quarter. Say it with me: one quarter. [pause]\nWhich part is bigger, a half or a quarter? [long pause]\nYes, a half is bigger. Well done!"
     },
     "accessible": {
       "big_idea": [
         "Cut one roti into 2 equal parts. Each part is one half.",
         "Cut one roti into 4 equal parts. Each part is one quarter.",
-        "Equal means every part is the same size."
+        "Equal means every part is the same size.",
+        "A whole is all the parts put back together."
       ],
       "words": [
-        { "word": "half", "help": "1 of 2 equal parts" },
-        { "word": "quar·ter", "help": "1 of 4 equal parts" },
-        { "word": "e·qual", "help": "the same size" }
+        {
+          "word": "half",
+          "help": "1 of 2 equal parts"
+        },
+        {
+          "word": "quar·ter",
+          "help": "1 of 4 equal parts"
+        },
+        {
+          "word": "e·qual",
+          "help": "the same size"
+        },
+        {
+          "word": "whole",
+          "help": "all the parts together"
+        }
       ],
       "picture": {
         "svg": "<svg viewBox='0 0 240 90' fill='none' stroke='#111' stroke-width='2'><circle cx='60' cy='45' r='38'/><path d='M60 7V83'/><circle cx='180' cy='45' r='38'/><path d='M180 7V83M142 45H218'/></svg>",
         "caption": "One roti cut in 2 equal parts, and one cut in 4 equal parts."
       },
       "example": {
-        "title": "Let's see how",
+        "title": "",
         "steps": [
-          "Look at the first roti. Count the parts: 1, 2.",
-          "The parts are equal. Each part is one half.",
-          "Look at the next roti. Count the parts: 1, 2, 3, 4. Each is one quarter."
+          "Look at the first roti.",
+          "Count the parts: 1, 2. The parts are the same size.",
+          "Each part is one half.",
+          "Look at the next roti. Count the parts: 1, 2, 3, 4. Each part is one quarter."
         ]
       },
       "try_it": [
-        { "q": "A roti has 2 equal parts. Each part is one ______.", "answer": "half" },
-        { "q": "A roti has 4 equal parts. Each part is one ______.", "answer": "quarter" },
-        { "q": "Which is bigger: one half or one quarter?", "answer": "One half" }
+        {
+          "q": "A roti has 2 equal parts. Each part is one ______.",
+          "answer": "half",
+          "explanation": "2 equal parts of one whole are halves."
+        },
+        {
+          "q": "A roti has 4 equal parts. Each part is one ______.",
+          "answer": "quarter",
+          "explanation": "4 equal parts of one whole are quarters."
+        },
+        {
+          "q": "Which is bigger: one half or one quarter?",
+          "answer": "One half",
+          "explanation": "Fewer equal parts of the same whole means bigger parts."
+        }
       ],
-      "think": "Draw a roti. Cut it into 4 equal parts. Shade one quarter."
+      "think": [
+        "Draw a roti. Cut it into 4 equal parts. Shade one quarter."
+      ],
+      "summary": [
+        "A whole can be cut into equal parts.",
+        "Two equal parts are halves. Four equal parts are quarters."
+      ],
+      "audio": "Hello! Let us learn about equal parts. [pause]\nThink of one round roti. [pause]\nWe cut it in the middle. Now it has two parts. [pause]\nThe two parts are the same size. We say they are equal. [pause]\nEach part is one half. Say it with me: one half. [pause]\nNow we cut the roti into four equal parts. [pause]\nEach part is one quarter. Say it with me: one quarter. [pause]\nThe picture on your page shows two rotis. One is cut into two parts. One is cut into four parts. [pause]\nHere is a question. Which part is bigger, a half or a quarter? [long pause]\nA half is bigger. Well done!"
     }
   },
   "exit_ticket": {
     "a": [
-      { "q": "A whole is cut into 2 equal parts. Each part is:", "options": ["one half", "one quarter", "one whole"], "answer": "one half" },
-      { "q": "How many quarters make one whole?", "options": ["2", "3", "4"], "answer": "4" }
+      {
+        "q": "A whole is cut into 2 equal parts. Each part is:",
+        "options": [
+          "one half",
+          "one quarter",
+          "one whole"
+        ],
+        "answer": "one half"
+      },
+      {
+        "q": "How many quarters make one whole?",
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": "4"
+      }
     ],
     "b": [
-      { "q": "A whole is cut into 4 equal parts. Each part is:", "options": ["one half", "one quarter", "one whole"], "answer": "one quarter" },
-      { "q": "How many halves make one whole?", "options": ["2", "3", "4"], "answer": "2" }
+      {
+        "q": "A whole is cut into 4 equal parts. Each part is:",
+        "options": [
+          "one half",
+          "one quarter",
+          "one whole"
+        ],
+        "answer": "one quarter"
+      },
+      {
+        "q": "How many halves make one whole?",
+        "options": [
+          "2",
+          "3",
+          "4"
+        ],
+        "answer": "2"
+      }
     ]
-  },
-  "audio": {
-    "walkthrough": "Hello! Today we will share a roti. [pause]\nThink of one round roti. You and your friend want to share it. [pause]\nYou cut it in the middle. Now there are two parts. Both parts are the same size. [pause]\nEach part is called one half. Say it with me: one half. [pause]\nNow four friends come. You cut the roti into four equal parts. [pause]\nEach part is called one quarter. Say it with me: one quarter. [pause]\nWhich part is bigger, a half or a quarter? [long pause]\nYes, a half is bigger. Well done!",
-    "explore": "Here is a puzzle for curious minds. [pause]\nA shopkeeper has a ribbon one metre long. She cuts it into four equal pieces. Each piece is a quarter of a metre. [pause]\nShe puts two of the pieces end to end. How long is that? [long pause]\nIt is as long as half the ribbon. Two quarters make one half. [pause]\nNow imagine she folds a paper in half, then in half again, and then once more. How many equal parts will the paper have? Try it at home and count."
   },
   "teacher": {
     "source_summary": "Example data bundled with the skill, not taken from a real textbook page.",
     "unsure": [],
-    "enrichment": ["Ribbon and paper-folding examples in the triangle handout and Explore More audio are not on the source page."],
+    "enrichment": [
+      "The paper-folding activity and the chikki and rope questions in the triangle handout, and the ribbon puzzle in its audio, are not on the source page."
+    ],
     "notes": []
   }
 }

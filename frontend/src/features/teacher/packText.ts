@@ -7,7 +7,14 @@ export const PATHWAY_NAMES: Record<PathwayKey, string> = {
   accessible: "Accessible Learning",
 };
 
-/** The parts of the Worksheets view: the three handouts, the exit tickets and the teacher key. */
+/** Short codes for the versions, used in file names the teacher saves (never on the sheet). */
+export const PATHWAY_CODES: Record<PathwayKey, string> = {
+  curiosity: "CB",
+  scaffolded: "SL",
+  accessible: "AL",
+};
+
+/** The printable sheets: the three handouts, the exit tickets and the teacher key. */
 export type SheetKey = PathwayKey | "exit" | "key";
 export const SHEETS: SheetKey[] = [...PATHWAYS, "exit", "key"];
 
@@ -24,6 +31,7 @@ export interface HandoutLabels {
   picture: string;
   try_it: string;
   think: string;
+  hint: string;
   grade: string;
   feel: string;
 }
@@ -38,6 +46,7 @@ const LABELS: Record<Language, HandoutLabels> = {
     picture: "Look",
     try_it: "Your turn",
     think: "Think about it",
+    hint: "Hint",
     grade: "Class",
     feel: "How did this feel?",
   },
@@ -48,6 +57,7 @@ const LABELS: Record<Language, HandoutLabels> = {
     picture: "பார்",
     try_it: "இப்போது நீ செய்",
     think: "யோசித்துப் பார்",
+    hint: "குறிப்பு",
     grade: "வகுப்பு",
     feel: "இது எப்படி இருந்தது?",
   },
@@ -58,6 +68,7 @@ const LABELS: Record<Language, HandoutLabels> = {
     picture: "देखो",
     try_it: "अब तुम्हारी बारी",
     think: "सोचो ज़रा",
+    hint: "संकेत",
     grade: "कक्षा",
     feel: "यह कैसा लगा?",
   },

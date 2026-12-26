@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { Shape } from "../api/lessons";
 
-// The neutral corner shapes printed on handouts (the same drawings as build_worksheets.py).
+// The neutral shapes printed on handouts (the same drawings as build_worksheets.py).
 const PATHS: Record<Shape, ReactNode> = {
   circle: <circle cx="8" cy="8" r="5" />,
   triangle: <path d="M8 2.5 13.5 12.5H2.5Z" />,
@@ -11,7 +11,7 @@ const PATHS: Record<Shape, ReactNode> = {
   plus: <path d="M8 2.5V13.5M2.5 8H13.5" />,
 };
 
-/** A handout's corner shape. Give a label where the shape is the only clue on screen. */
+/** A handout's shape. Give a label where the shape is the only clue on screen. */
 export function ShapeMark({ shape, size = 20, label }: { shape: Shape; size?: number; label?: string }) {
   return (
     <svg

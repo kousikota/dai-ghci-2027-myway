@@ -56,7 +56,7 @@ Never diagnose dyslexia or label a student as a slow learner. These are learning
 | Pitch (explaining the idea only) | Curiosity-Booster, Slow-Learner Scaffolded, Dyslexia-Friendly |
 | Teacher screens, teacher key, code | Curiosity Booster, Scaffolded Learning, Accessible Learning |
 | Student screens | Names that describe the activity, not the child: "Explore more", "Step by step", "Read and listen" (final wording and Tamil and Hindi versions to be agreed) |
-| Printed handouts | No name: only the neutral corner symbol |
+| Printed handouts | No name: only the neutral symbol at the top |
 
 Never show the pitch names in the product.
 
@@ -68,7 +68,7 @@ Always follow these principles:
 - No student device required: content reaches children on paper, on a classroom screen, or on a parent's phone at home.
 - Students choose: on screen a student can open any or all of the three versions of a topic.
 - Print-first design for classrooms with limited devices.
-- Look-alike printed handouts: the three pathways share one layout (the accessible, dyslexia-friendly one, for everybody) and differ only in content and a small neutral corner symbol, so a teacher can hand out different versions without singling anyone out.
+- Look-alike printed handouts: the three pathways share one layout (the accessible, dyslexia-friendly one, for everybody) and differ only in content and a small neutral symbol at the top, so a teacher can hand out different versions without singling anyone out.
 - Mobile-friendly and responsive interface.
 - Minimal, pseudonymous student data: see section 7.
 - Teacher review before generated content is printed or published.
@@ -114,9 +114,9 @@ The prototype has at most 3-5 users, seeded by a script. Roster management is no
 - Image upload (textbook, blackboard, notes or other material), with compression on the device.
 - Preset chapter library, selected from dropdowns (board, grade, subject, chapter): the real NCERT Class 3-6 chapters, with their text downloaded once and kept off git (the books are copyright); Samacheer Kalvi placeholders until its books are added.
 - Text extraction with unreadable parts flagged, and teacher correction.
-- Three differentiated pathways, each with visuals.
+- Three differentiated pathways, each complete on its own: a summary, a handout with visuals, and an audio script.
 - Exit tickets: two questions before and two after, the same for every version.
-- Two audio tracks per topic: a warm, slow walkthrough and an "Explore More" story, as scripts and MP3 files. (Prototype: scripts read aloud by the browser's voice; no MP3.)
+- One audio track per pathway: a story or puzzle (curiosity), a step-by-step walkthrough (scaffolded) and a narration of the sheet (accessible), as scripts and MP3 files. (Prototype: scripts read aloud by the browser's voice; no MP3.)
 - Content validation, with a "please check" list for the teacher.
 - Generated content preview, editing and approval.
 - Print, choosing parts: handouts, exit tickets, teacher key.
@@ -228,6 +228,7 @@ Do not silently invent missing textbook content.
 ### Prompts
 
 - Each pathway has its own prompt, built on a shared base prompt holding the common rules: grounding, language and register, the fixed section structure, question count, length range and the look-alike rule.
+- The pathway prompts are the team's briefs, kept word for word in the skills `myway-curiosity-booster`, `myway-scaffolded-learning` and `myway-accessible-learning`, with the mapping of each brief onto the shared sections. Use those skills when writing packs by hand, and as the source of the prompt files.
 - Generate the pathways in parallel where the provider's rate limit allows. Exit tickets are generated once, from the shared content, so they are the same for every version.
 - ContentValidationService checks the three results against each other after generation: same sections, same number of questions, similar text length, and no words that reveal the pathway.
 - Keep prompts in versioned files, not inline in code.
@@ -264,9 +265,10 @@ All pathways:
 
 ### Audio
 
-Each topic has two tracks, in the topic's language:
-- **Walkthrough**: warm and slow, for children who struggle with the page or cannot see it well. It makes sense without the handout and describes the picture in words.
-- **Explore More**: a short story or puzzle that takes the idea further, for curious children.
+Each pathway has its own track, in the topic's language:
+- **Curiosity**: a short story or puzzle that takes the idea further.
+- **Scaffolded**: a warm, slow walkthrough of the idea and the worked example.
+- **Accessible**: a narration of the sheet, warm and slow, for children who struggle with the page or cannot see it well. It makes sense without the handout and describes the picture in words.
 
 The detailed content standard (reading levels, local analogies, look-alike handouts, audio scripts, exit tickets, Tamil and Hindi register) is in `references/content-generation.md`. Read it before working on generation prompts, the output schema, validation, visuals, export or audio.
 

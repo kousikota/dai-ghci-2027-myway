@@ -75,17 +75,24 @@ export interface PackQuestion {
   q: string;
   /** For the teacher key only. */
   answer: string;
+  /** Why the answer is right: for the teacher key only. Absent on exit-ticket questions. */
+  explanation?: string;
+  /** Printed under the question (scaffolded questions). */
+  hints?: string[];
   lines?: number | null;
   options?: string[] | null;
 }
 
+/** One version: its summary, its handout sections and its audio script. */
 export interface Pathway {
+  summary?: string[] | null;
   big_idea?: string[] | null;
   words?: { word: string; help: string }[] | null;
   picture?: { svg: string; caption: string } | null;
   example?: { title: string; steps: string[] } | null;
   try_it?: PackQuestion[] | null;
-  think?: string | null;
+  think?: string[] | null;
+  audio?: string | null;
 }
 
 export interface Pack {
@@ -101,7 +108,6 @@ export interface Pack {
   labels?: Record<string, string> | null;
   tiers: Record<PathwayKey, Pathway>;
   exit_ticket: { a: PackQuestion[]; b: PackQuestion[] };
-  audio: { walkthrough: string; explore: string };
   teacher: { source_summary: string; unsure: string[]; enrichment: string[]; notes: string[] };
 }
 

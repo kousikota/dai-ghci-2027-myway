@@ -32,6 +32,10 @@
   --read: #862e9c;
   --read-tint: #f3d9fa;
 
+  /* Jungle drawings used as backgrounds: faint leaves and the low hills. */
+  --leaves: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%232b8a3e' fill-opacity='0.07'%3E%3Cpath d='M30 50c18-22 44-22 50-20-4 22-26 40-50 20z'/%3E%3Cpath d='M110 120c14-18 36-18 42-16-4 18-22 32-42 16z'/%3E%3Cpath d='M118 30c-8 14-4 30-2 34 12-6 18-22 2-34z'/%3E%3C/g%3E%3C/svg%3E");
+  --hills: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V17Q50 3 105 15T210 13T310 11T400 15V30Z' fill='%23b2f2bb'/%3E%3Cpath d='M0 30V23Q70 13 140 21T285 19T400 23V30Z' fill='%238ce99a'/%3E%3C/svg%3E");
+
   /* Type */
   --font-display: "Baloo 2", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
   --font-body: Lexend, "Noto Sans Tamil", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
@@ -110,7 +114,7 @@ a:hover {
 .app-header {
   padding: 0.75rem clamp(1rem, 4vw, 3.5rem);
   background: var(--white);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 4px solid var(--grass-deep);
 }
 
 .app-main {
@@ -172,7 +176,18 @@ a:hover {
 }
 
 .area-teacher {
-  background: var(--mint);
+  background:
+    var(--leaves),
+    linear-gradient(to bottom, var(--sky) 0, #eef9f0 22rem, var(--mint) 100%);
+}
+
+.area-teacher .panel {
+  border-top: 5px solid var(--leaf);
+  box-shadow: 0 3px 12px rgb(26 46 31 / 0.07);
+}
+
+.area-teacher h1 {
+  color: var(--leaf-dark);
 }
 
 .area-student {
@@ -912,19 +927,30 @@ button:disabled {
   position: relative;
   max-width: 46rem;
   padding: 1.5rem 1.75rem 3rem;
-  border: 1px solid var(--line);
+  border: 2px solid var(--grass-deep);
   border-radius: var(--radius-sm);
-  background: var(--white);
+  background: var(--hills) bottom / 100% 2.25rem no-repeat, #fffdf6;
   box-shadow: 0 2px 10px rgb(26 46 31 / 0.08);
   line-height: 1.65;
 }
 
+/* The title band. The shape sits at its right, the same on every version. */
 .handout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
   border: 1.5px solid var(--leaf);
   border-radius: var(--radius-sm);
   background: #d3f9d8;
+}
+
+.handout-head .shape-mark {
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--white);
 }
 
 .handout-head h2 {
@@ -994,20 +1020,16 @@ button:disabled {
   content: "○ ";
 }
 
+/* Ruled lines to write on: --lines of them, --pitch apart. */
 .handout-lines {
+  --pitch: 1.7em;
+  height: calc(var(--lines, 1) * var(--pitch));
   background: repeating-linear-gradient(
     to bottom,
-    transparent 0 calc(1.8rem - 1px),
-    var(--field-border) calc(1.8rem - 1px) 1.8rem
+    transparent 0 calc(var(--pitch) - 1px),
+    var(--field-border) calc(var(--pitch) - 1px) var(--pitch)
   );
   opacity: 0.6;
-}
-
-.handout-foot {
-  position: absolute;
-  right: 1rem;
-  bottom: 0.75rem;
-  color: var(--ink);
 }
 
 .slip-grid {
@@ -1017,9 +1039,11 @@ button:disabled {
 }
 
 .slip .handout-head {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  justify-content: flex-start;
+}
+
+.slip .handout-head h2 {
+  flex: 1;
 }
 
 .slip-tag {
@@ -1155,4 +1179,349 @@ button:disabled {
 
 .script-text p.script-line-current {
   background: var(--sun);
+}
+
+/* Printing: A4 pages for the handouts, exit slips and teacher key */
+
+.print-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.print-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.print-bar .field-hint {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+/* On screen the pages are laid out out of sight, so they can be measured and fitted to A4. */
+.print-root {
+  position: fixed;
+  top: 0;
+  left: -10000px;
+  visibility: hidden;
+  color: var(--ink);
+  font-size: 12.5pt;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+@media print {
+  /* Zero margins: the browser then prints no header or footer with the title or address. */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  body > :not(.print-root) {
+    display: none !important;
+  }
+
+  .print-root {
+    position: static;
+    visibility: visible;
+  }
+
+  /* Print the title band and hills in colour even when background printing is off. */
+  .print-page {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* The A4 pages, laid out the same whether printed or previewed. */
+.print-page {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 296mm;
+  padding: 11mm 14mm 8mm;
+  break-after: page;
+  /* The hills sit inside the bottom margin, so they never take room from the text. */
+  background: var(--hills) bottom / 100% 7mm no-repeat, #fff;
+}
+
+.print-key {
+  background: #fff;
+}
+
+.print-page:last-child {
+  break-after: auto;
+}
+
+.print-page > .handout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  line-height: 1.5;
+}
+
+.print-page .handout:lang(ta),
+.print-page .handout:lang(hi) {
+  line-height: 1.6;
+}
+
+/* Spacing in em, so it shrinks with the text when a page is fitted to A4. */
+.print-page .handout p {
+  margin: 0.25em 0;
+}
+
+.print-page .handout ol,
+.print-page .handout ul {
+  margin-top: 0.2em;
+  margin-bottom: 0.2em;
+}
+
+.print-page .handout-words {
+  columns: 2;
+  column-gap: 2em;
+}
+
+.print-page .handout-words li {
+  break-inside: avoid;
+}
+
+.print-page .handout-lines {
+  --pitch: 1.5em;
+}
+
+.print-page .handout-head {
+  margin-bottom: 0.4em;
+  padding: 2mm 4mm;
+}
+
+.print-page .handout-head h2 {
+  font-size: 1.5em;
+}
+
+.print-page .handout h3 {
+  margin: 0.7em 0 0.15em;
+  font-size: 1.08em;
+  break-after: avoid;
+}
+
+.print-page .handout-picture {
+  margin: 0.4em 0;
+  break-inside: avoid;
+}
+
+.print-page .handout-picture figcaption {
+  font-size: 0.9em;
+}
+
+.print-page .handout-picture img {
+  max-width: 150mm;
+  max-height: 62mm;
+}
+
+.print-page .handout-questions > li {
+  break-inside: avoid;
+}
+
+.print-page .handout-questions > li + li {
+  margin-top: 0.35em;
+}
+
+/* Exit slips: two per page with a dashed line to cut along. */
+.print-slips > .slip {
+  flex: 1;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding-bottom: 8mm;
+}
+
+.print-slips > .slip + .slip {
+  padding-top: 8mm;
+  border-top: 1.5px dashed var(--ink-soft);
+}
+
+.print-key h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5em;
+}
+
+.print-key .panel {
+  padding: 4mm 5mm;
+}
+
+.print-key h2,
+.print-key h3 {
+  break-after: avoid;
+}
+
+.print-key li {
+  break-inside: avoid;
+}
+
+.print-key .sheet-intro {
+  margin: 0 0 0.5rem;
+}
+
+/* Lesson page: choosing a version */
+
+.lesson-covers {
+  margin-top: 1.25rem;
+}
+
+.lesson-covers h2,
+.versions-title h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.versions-title {
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.versions-title .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.version-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  border-bottom: 0;
+}
+
+.version-tabs [role="tab"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  color: var(--ink);
+  text-align: left;
+}
+
+/* Each version has its own colour on the teacher's screens (never on the children's sheets). */
+#version-tab-curiosity,
+.version-panel-curiosity {
+  --version: var(--explore);
+  --version-tint: var(--explore-tint);
+}
+
+#version-tab-scaffolded,
+.version-panel-scaffolded {
+  --version: var(--step);
+  --version-tint: var(--step-tint);
+}
+
+#version-tab-accessible,
+.version-panel-accessible {
+  --version: var(--read);
+  --version-tint: var(--read-tint);
+}
+
+#version-tab-exit,
+#version-tab-key,
+.version-panel-exit,
+.version-panel-key {
+  --version: var(--leaf-dark);
+  --version-tint: var(--grass);
+}
+
+.version-tabs [role="tab"] {
+  border-left: 8px solid var(--version, var(--line));
+}
+
+.version-tabs [role="tab"]:hover {
+  border-color: var(--version, var(--leaf));
+  background: color-mix(in srgb, var(--version-tint, var(--grass)) 45%, var(--white));
+}
+
+.version-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--version, var(--leaf-dark));
+  background: var(--version-tint, var(--grass));
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--version, var(--leaf-dark));
+}
+
+.version-code {
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  background: var(--version, var(--leaf));
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.version-panel {
+  border-color: var(--version, var(--line));
+  border-top: 6px solid var(--version, var(--line));
+  background: linear-gradient(to bottom, var(--version-tint) 0, var(--white) 9rem);
+}
+
+.version-panel .tabs-small [role="tab"][aria-selected="true"] {
+  border-color: var(--version);
+  background: var(--version);
+  color: var(--white);
+}
+
+.version-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.05rem;
+}
+
+.version-for {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+}
+
+.version-tabs + .lesson-panel {
+  border-radius: var(--radius);
+}
+
+.summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.handout-hint {
+  font-size: 0.92em;
+  color: var(--ink-soft);
+}
+
+.handout-hint b {
+  color: var(--leaf-dark);
+}
+
+.key-explanation {
+  color: var(--ink-soft);
 }

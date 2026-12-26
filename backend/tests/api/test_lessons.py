@@ -194,9 +194,9 @@ def test_the_whole_journey_from_preset_chapter_to_results(
 
     # Edit: change one sentence and save the whole pack.
     pack = lesson["pack"]
-    pack["tiers"]["scaffolded"]["think"] = "Which is bigger, a half or a quarter of a roti?"
+    pack["tiers"]["scaffolded"]["think"] = ["Which is bigger, a half or a quarter of a roti?"]
     lesson = client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack).json()
-    assert lesson["pack"]["tiers"]["scaffolded"]["think"].startswith("Which is bigger")
+    assert lesson["pack"]["tiers"]["scaffolded"]["think"][0].startswith("Which is bigger")
 
     # Approve, then publish to class 4A.
     lesson = client.post(f"/api/teacher/lessons/{lesson_id}/approve").json()
@@ -490,10 +490,16 @@ def test_students_never_receive_answers_teacher_notes_or_pathway_names(
 
     topic = client.get(f"/api/student/topics/{lesson_id}").json()
 
-    assert not _keys(topic) & {"answer", "teacher", "symbols", "tiers"}
+    assert not _keys(topic) & {"answer", "explanation", "teacher", "symbols", "tiers"}
     text = json.dumps(topic).lower()
     for hidden in ("curiosity", "scaffolded", "accessible", "fake provider"):
         assert hidden not in text
+    # Each version is complete on its own: its summary, its audio and, where given, hints.
+    for version in topic["versions"]:
+        assert version["content"]["summary"]
+        assert version["content"]["audio"]
+    step = next(v for v in topic["versions"] if v["key"] == "step_by_step")
+    assert all(question["hints"] for question in step["content"]["try_it"])
 
 
 def test_exit_ticket_answers_are_checked_and_saved_once(

@@ -16,7 +16,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel
 
-from app.schemas.pack import PATHWAYS, SECTIONS, Pack, Pathway
+from app.schemas.pack import EXTRAS, PATHWAYS, SECTIONS, Pack, Pathway
 
 # Words that would give the pathway away if a child saw them on their handout.
 LEAK = re.compile(
@@ -50,19 +50,20 @@ class ValidationReport(BaseModel):
         return not self.errors
 
 
-def student_text(node: Any) -> Iterator[str]:
-    """Every piece of student-facing text, skipping drawings and teacher-only answers."""
+def student_text(node: Any, skip: tuple[str, ...] = ()) -> Iterator[str]:
+    """Every piece of student-facing text, skipping drawings, teacher-only answers and
+    explanations, and any keys in `skip`."""
     if isinstance(node, BaseModel):
         node = node.model_dump(exclude_none=True)
     if isinstance(node, str):
         yield node
     elif isinstance(node, list):
         for item in node:
-            yield from student_text(item)
+            yield from student_text(item, skip)
     elif isinstance(node, dict):
         for key, value in node.items():
-            if key not in ("svg", "answer", "lines"):
-                yield from student_text(value)
+            if key not in ("svg", "answer", "explanation", "lines", *skip):
+                yield from student_text(value, skip)
 
 
 def used_sections(pathway: Pathway) -> tuple[str, ...]:
@@ -89,7 +90,10 @@ def validate_pack(pack: Pack) -> ValidationReport:
             )
         )
 
-    sizes = {key: sum(len(s) for s in student_text(pathway)) for key, pathway in pathways.items()}
+    # Compare the printed handouts only: the summary and audio are not on the page.
+    sizes = {
+        key: sum(len(s) for s in student_text(pathway, EXTRAS)) for key, pathway in pathways.items()
+    }
     shortest, longest = min(sizes.values()), max(sizes.values())
     if shortest and longest / shortest > MAX_LENGTH_RATIO:
         warnings.append(
@@ -143,9 +147,29 @@ def validate_pack(pack: Pack) -> ValidationReport:
                     )
                 )
 
-    for track, label in (("walkthrough", "walkthrough"), ("explore", "Explore More")):
-        if not getattr(pack.audio, track).strip():
-            warnings.append(Issue(rule="audio_missing", message=f"The {label} audio is empty."))
+    for key, pathway in pathways.items():
+        if not pathway.summary:
+            warnings.append(Issue(rule="summary_missing", message=f"{key}: the summary is empty."))
+        if not (pathway.audio or "").strip():
+            warnings.append(Issue(rule="audio_missing", message=f"{key}: the audio is empty."))
+        unexplained = [
+            str(number)
+            for number, question in enumerate(pathway.try_it or [], 1)
+            if not question.explanation.strip()
+        ]
+        if unexplained:
+            warnings.append(
+                Issue(
+                    rule="explanation_missing",
+                    message=f"{key}: question {', '.join(unexplained)} has no explanation for "
+                    "the teacher key.",
+                )
+            )
+    scaffolded = pack.tiers.scaffolded.try_it or []
+    if scaffolded and not any(question.hints for question in scaffolded):
+        warnings.append(
+            Issue(rule="hints_missing", message="scaffolded: the questions have no hints.")
+        )
 
     please_check = [CheckItem(kind="unsure", message=m) for m in pack.teacher.unsure]
     please_check += [CheckItem(kind="warning", message=w.message) for w in warnings]

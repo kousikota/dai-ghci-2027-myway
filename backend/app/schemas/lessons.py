@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
-from app.schemas.pack import AudioScripts, Board, Example, Language, Pack, Picture, Word
+from app.schemas.pack import Board, Example, Language, Pack, Picture, Word
 from app.services.curriculum import Subject
 from app.services.validation import ValidationReport
 
@@ -91,20 +91,23 @@ VersionKey = Literal["explore", "step_by_step", "read_and_listen"]
 
 
 class StudentQuestion(BaseModel):
-    """A handout question without its answer: answers are in the teacher key only."""
+    """A handout question without its answer or explanation: those are in the teacher key only."""
 
     q: str
+    hints: list[str] = []
     lines: int | None = None
     options: list[str] | None = None
 
 
 class StudentPathway(BaseModel):
+    summary: list[str] | None = None
     big_idea: list[str] | None = None
     words: list[Word] | None = None
     picture: Picture | None = None
     example: Example | None = None
     try_it: list[StudentQuestion] | None = None
-    think: str | None = None
+    think: list[str] | None = None
+    audio: str | None = None
 
 
 class StudentVersion(BaseModel):
@@ -135,7 +138,6 @@ class TopicOut(TopicSummary):
     board: str
     versions: list[StudentVersion]
     exit_ticket: StudentExitTicket
-    audio: AudioScripts
 
 
 class ExitAnswersIn(BaseModel):

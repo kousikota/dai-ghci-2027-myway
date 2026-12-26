@@ -12,7 +12,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
-    // More workers time out while starting on a busy laptop.
+    // Threads start faster than processes on Windows; more workers time out on a busy laptop.
+    pool: "threads",
     maxWorkers: 2,
   },
 });

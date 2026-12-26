@@ -7,7 +7,7 @@ answers: the types below have no field for them.
 from dataclasses import dataclass, field
 from typing import Protocol
 
-from app.schemas.pack import AudioScripts, ExitTicket, Language, Pathway, PathwayKey
+from app.schemas.pack import ExitTicket, Language, Pathway, PathwayKey
 
 
 @dataclass(frozen=True)
@@ -34,7 +34,6 @@ class SharedContent:
     """Generated once per lesson, so it is the same for every pathway."""
 
     exit_ticket: ExitTicket
-    audio: AudioScripts
     source_summary: str
     enrichment: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
@@ -50,11 +49,12 @@ class ContentGenerationProvider(Protocol):
     name: str
 
     def generate_pathway(self, source: SourceContent, pathway: PathwayKey) -> Pathway:
-        """One pathway, from its own prompt on top of the shared base prompt."""
+        """One pathway (summary, handout and audio script), from its own prompt on top of the
+        shared base prompt."""
         ...
 
     def generate_shared(self, source: SourceContent) -> SharedContent:
-        """Exit tickets, both audio scripts and the teacher notes."""
+        """Exit tickets and the teacher notes."""
         ...
 
 

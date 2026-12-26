@@ -4,11 +4,13 @@
 Usage:  python build_worksheets.py spec.json --out <folder>
 
 Writes, into <folder>:
-  worksheet-<symbol>.html  x3   student handouts, same layout, differ only in content + corner symbol
+  worksheet-<CODE>.html  x3      student handouts, same layout, differ only in content + the symbol
+                                at the top. CODE is CB, SL or AL (Curiosity Booster, Scaffolded
+                                Learning, Accessible Learning); it is in the file name only.
   exit-tickets.html             one page per symbol, slip A (before) and slip B (after)
-  teacher-key.html              symbol-to-tier mapping, answers, tally sheet, audio scripts
-  audio-walkthrough.txt         plain text for any text-to-speech engine
-  audio-explore.txt
+  teacher-key.html              symbol-to-tier mapping, summaries, answers with explanations,
+                                tally sheet, audio scripts
+  audio-<CODE>.txt      x3      each version's audio script, for any text-to-speech engine
 
 Standard library only. Every HTML file is self-contained (no network needed).
 """
@@ -21,23 +23,28 @@ from pathlib import Path
 
 TIERS = ("curiosity", "scaffolded", "accessible")
 # Pathway names, shown only in the teacher key. They name support options, never children.
+# Short codes for file names the teacher keeps; never printed on a child's sheet.
+TIER_CODES = {"curiosity": "CB", "scaffolded": "SL", "accessible": "AL"}
+
 TIER_NAMES = {
     "curiosity": "Curiosity Booster",
     "scaffolded": "Scaffolded Learning",
     "accessible": "Accessible Learning",
 }
 SLOTS = ("big_idea", "words", "example", "picture", "try_it", "think")
+# Not printed on the handout: the version's summary (screen) and its audio script.
+EXTRAS = ("summary", "audio")
 
 LABELS = {
     "en": {"big_idea": "Big idea", "words": "Key words", "example": "Let's see how",
-           "picture": "Look", "try_it": "Your turn", "think": "Think about it",
+           "picture": "Look", "try_it": "Your turn", "think": "Think about it", "hint": "Hint",
            "grade": "Class", "feel": "How did this feel?"},
     "ta": {"big_idea": "முக்கியக் கருத்து", "words": "முக்கியச் சொற்கள்",
            "example": "எப்படி என்று பார்ப்போம்", "picture": "பார்",
-           "try_it": "இப்போது நீ செய்", "think": "யோசித்துப் பார்",
+           "try_it": "இப்போது நீ செய்", "think": "யோசித்துப் பார்", "hint": "குறிப்பு",
            "grade": "வகுப்பு", "feel": "இது எப்படி இருந்தது?"},
     "hi": {"big_idea": "मुख्य बात", "words": "ज़रूरी शब्द", "example": "आइए देखें",
-           "picture": "देखो", "try_it": "अब तुम्हारी बारी", "think": "सोचो ज़रा",
+           "picture": "देखो", "try_it": "अब तुम्हारी बारी", "think": "सोचो ज़रा", "hint": "संकेत",
            "grade": "कक्षा", "feel": "यह कैसा लगा?"},
 }
 
@@ -73,7 +80,11 @@ body.indic { line-height: 1.85; }
 .page:last-child { page-break-after: auto; }
 .head { background: #d3f9d8; border: 1.2pt solid #2b8a3e; border-radius: 4mm;
   padding: 3mm 5mm 2.5mm; margin-bottom: 2mm; position: relative; overflow: hidden; }
-.head .decor { position: absolute; right: 3mm; top: 1.5mm; height: 15mm; }
+.head .decor { position: absolute; right: 16mm; top: 1.5mm; height: 15mm; }
+.head { padding-right: 16mm; }
+.sym { position: absolute; right: 4mm; top: 50%; transform: translateY(-50%); z-index: 2;
+  display: flex; padding: 1.3mm; border-radius: 2mm; background: #fff; border: 1pt solid #2b8a3e; }
+.sym .mark { width: 6mm; height: 6mm; }
 .h-icon { width: 6.5mm; height: 6.5mm; vertical-align: -1.5mm; margin-right: 2mm; fill: none;
   stroke: #1a2e1f; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
 .young .foot { align-items: flex-end; gap: 3mm; }
@@ -102,7 +113,9 @@ li { margin-bottom: 1.5mm; max-width: 60ch; }
 .pic figcaption, .cap { font-size: 11pt; }
 figure { margin: 1mm 0; }
 .line { border-bottom: 1.2pt dashed #7e9483; height: 9mm; }
-.foot { margin-top: auto; display: flex; justify-content: flex-end; padding-top: 3mm; }
+.hint { font-size: 11.5pt; margin: 1mm 0 0; color: #4a5d4f; }
+.hint b { color: #237032; }
+.foot { margin-top: auto; display: flex; padding-top: 3mm; }
 .mark { width: 3.6mm; height: 3.6mm; fill: none; stroke: #111; stroke-width: 1.3; }
 .slip { border: 1.5pt solid #2b8a3e; background: #f1f8f2; border-radius: 3mm; padding: 5mm 6mm;
   position: relative; }
@@ -116,7 +129,7 @@ figure { margin: 1mm 0; }
 .faces { display: flex; align-items: center; gap: 6mm; margin-top: 2mm; }
 .faces svg { width: 11mm; height: 11mm; fill: none; stroke: #111; stroke-width: 1.2; }
 .faces svg > circle:first-child { fill: #ffe066; }
-.slip .foot { padding-top: 0; }
+.slip .sym { top: 3mm; right: 16mm; transform: none; }
 table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 11pt; }
 th, td { border: 1pt solid #7e9483; padding: 1.5mm 2mm; text-align: left; vertical-align: top; }
 th { background: #d3f9d8; }
@@ -206,17 +219,22 @@ def as_item(item):
     return {"q": item} if isinstance(item, str) else item
 
 
-def strings(node):
+def strings(node, skip=()):
     """Every piece of student-facing text in a tier, for length and leak checks."""
     if isinstance(node, str):
         yield node
     elif isinstance(node, list):
         for x in node:
-            yield from strings(x)
+            yield from strings(x, skip)
     elif isinstance(node, dict):
         for k, v in node.items():
-            if k not in ("svg", "answer", "lines"):
-                yield from strings(v)
+            if k not in ("svg", "answer", "explanation", "lines", *skip):
+                yield from strings(v, skip)
+
+
+def think_items(tier):
+    think = tier.get("think") or []
+    return [think] if isinstance(think, str) else think
 
 
 def validate(spec):
@@ -248,11 +266,12 @@ def validate(spec):
             + "; ".join(f"{t}={list(used[t])}" for t in TIERS)
         )
     for t in TIERS:
-        unknown = set(tiers[t]) - set(SLOTS)
+        unknown = set(tiers[t]) - set(SLOTS) - set(EXTRAS)
         if unknown:
             errors.append(f"tiers.{t} has unknown sections {sorted(unknown)}")
 
-    sizes = {t: sum(len(s) for s in strings(tiers[t])) for t in TIERS}
+    # Compare the printed handouts only: the summary and audio are not on the page.
+    sizes = {t: sum(len(s) for s in strings(tiers[t], EXTRAS)) for t in TIERS}
     if min(sizes.values()) and max(sizes.values()) / min(sizes.values()) > 1.4:
         warnings.append(
             f"text amounts differ a lot between tiers {sizes}; a visibly fuller or emptier "
@@ -272,17 +291,27 @@ def validate(spec):
     for slip in ("a", "b"):
         if len(ticket.get(slip) or []) != 2:
             errors.append(f"exit_ticket.{slip} needs exactly 2 questions")
-    for name in ("walkthrough", "explore"):
-        if not spec.get("audio", {}).get(name):
-            warnings.append(f"audio.{name} is empty")
+    for t in TIERS:
+        for extra in EXTRAS:
+            if not tiers[t].get(extra):
+                warnings.append(f"tiers.{t}.{extra} is empty")
+        for i, raw in enumerate(tiers[t].get("try_it") or [], 1):
+            if not as_item(raw).get("explanation"):
+                warnings.append(f"tiers.{t}.try_it[{i}] has no explanation for the teacher key")
+    if not any(as_item(q).get("hints") for q in tiers["scaffolded"].get("try_it") or []):
+        warnings.append("tiers.scaffolded questions have no hints")
+    if "audio" in spec:
+        errors.append('"audio" now belongs to each tier (tiers.<tier>.audio), not to the pack')
     return errors, warnings
 
 
-def questions_html(items):
+def questions_html(items, labels=None):
     out = ["<ol>"]
     for raw in items:
         it = as_item(raw)
         out.append(f"<li>{e(it['q'])}")
+        for hint in it.get("hints") or []:
+            out.append(f'<p class="hint"><b>{e((labels or {}).get("hint", "Hint"))}:</b> {e(hint)}</p>')
         if it.get("options"):
             out.append('<ul class="opts">' + "".join(f"<li>{e(o)}</li>" for o in it["options"]) + "</ul>")
         else:
@@ -300,7 +329,8 @@ def worksheet(spec, tier, labels):
     young = is_young(meta)
     b = [
         f'<div class="page"><div class="head">{HEAD_DECOR if young else ""}'
-        f'<h1>{e(meta["title"])}</h1><div class="sub">{e(sub)}</div></div>'
+        f'<h1>{e(meta["title"])}</h1><div class="sub">{e(sub)}</div>'
+        f'<span class="sym">{mark(spec["symbols"][tier])}</span></div>'
     ]
     if t.get("big_idea"):
         paras = t["big_idea"] if isinstance(t["big_idea"], list) else [t["big_idea"]]
@@ -322,11 +352,10 @@ def worksheet(spec, tier, labels):
         b += [f"<li>{e(s)}</li>" for s in ex.get("steps", [])]
         b.append("</ol>")
     if t.get("try_it"):
-        b.append(heading("try_it", labels["try_it"], young) + questions_html(t["try_it"]))
+        b.append(heading("try_it", labels["try_it"], young) + questions_html(t["try_it"], labels))
     if t.get("think"):
-        b.append(heading("think", labels["think"], young) + f"<p>{e(t['think'])}</p>")
-    hills = HILLS if young else ""
-    b.append(f'<div class="foot">{hills}{mark(spec["symbols"][tier])}</div></div>')
+        b.append(heading("think", labels["think"], young) + "".join(f"<p>{e(x)}</p>" for x in think_items(t)))
+    b.append(f'<div class="foot">{HILLS}</div></div>' if young else "</div>")
     return doc(meta["title"], meta["language"], "".join(b), "young" if young else "older")
 
 
@@ -338,9 +367,9 @@ def exit_tickets(spec, labels):
         for slip in ("a", "b"):
             slips.append(
                 f'<div class="slip"><span class="tag">{slip.upper()}</span>'
+                f'<span class="sym">{mark(spec["symbols"][tier])}</span>'
                 f"<h2>{e(meta['title'])}</h2>{questions_html(ticket[slip])}"
-                f'<div class="faces"><span>{e(labels["feel"])}</span>{FACES}</div>'
-                f'<div class="foot">{mark(spec["symbols"][tier])}</div></div>'
+                f'<div class="faces"><span>{e(labels["feel"])}</span>{FACES}</div></div>'
             )
         pages.append('<div class="page">' + '<div class="cut"></div>'.join(slips) + "</div>")
     return doc(meta["title"] + " - exit tickets", meta["language"], "".join(pages))
@@ -355,9 +384,9 @@ def teacher_key(spec):
                                          f"Class {meta['grade']}" if meta.get("grade") else "") if x))
         + " · Keep this sheet with you. It is the only place the symbols are explained.</div>"
     )
-    b.append("<h2>Which symbol is which handout</h2><table><tr><th>Corner symbol</th><th>Handout</th><th>File</th></tr>")
+    b.append("<h2>Which symbol is which handout</h2><table><tr><th>Symbol</th><th>Handout</th><th>File</th></tr>")
     for t in TIERS:
-        b.append(f"<tr><td>{mark(sym[t])} {sym[t]}</td><td>{TIER_NAMES[t]}</td><td>worksheet-{sym[t]}.html</td></tr>")
+        b.append(f"<tr><td>{mark(sym[t])} {sym[t]}</td><td>{TIER_NAMES[t]}</td><td>worksheet-{TIER_CODES[t]}.html</td></tr>")
     b.append("</table><p>Change which symbol means what from chapter to chapter, so children cannot learn the code.</p>")
 
     if teacher.get("source_summary"):
@@ -370,21 +399,27 @@ def teacher_key(spec):
         if teacher.get(field):
             b.append(f"<h2>{heading}</h2><ul>" + "".join(f"<li>{e(x)}</li>" for x in teacher[field]) + "</ul>")
 
-    b.append("<h2>Answers</h2><table><tr><th>Sheet</th><th>Question</th><th>Answer</th></tr>")
+    b.append("<h2>Each version in short</h2><table><tr><th>Sheet</th><th>Summary</th></tr>")
+    for t in TIERS:
+        summary = " ".join(spec["tiers"][t].get("summary") or [])
+        b.append(f"<tr><td>{mark(sym[t])} {TIER_NAMES[t]}</td><td>{e(summary)}</td></tr>")
+    b.append("</table>")
+
+    b.append("<h2>Answers</h2><table><tr><th>Sheet</th><th>Question</th><th>Answer</th><th>Why</th></tr>")
     for t in TIERS:
         for i, raw in enumerate(spec["tiers"][t].get("try_it") or [], 1):
             it = as_item(raw)
-            b.append(f"<tr><td>{mark(sym[t])}</td><td>{i}. {e(it['q'])}</td><td>{e(it.get('answer', ''))}</td></tr>")
+            b.append(f"<tr><td>{mark(sym[t])}</td><td>{i}. {e(it['q'])}</td><td>{e(it.get('answer', ''))}</td><td>{e(it.get('explanation', ''))}</td></tr>")
     for slip in ("a", "b"):
         for i, raw in enumerate(spec["exit_ticket"][slip], 1):
             it = as_item(raw)
-            b.append(f"<tr><td>Slip {slip.upper()}</td><td>{i}. {e(it['q'])}</td><td>{e(it.get('answer', ''))}</td></tr>")
+            b.append(f"<tr><td>Slip {slip.upper()}</td><td>{i}. {e(it['q'])}</td><td>{e(it.get('answer', ''))}</td><td></td></tr>")
     b.append("</table>")
 
     b.append(
         "<h2>Exit-ticket tally (counts only, no names)</h2>"
         "<p>Slip A: after reading the textbook page as usual. Slip B: after the handout. "
-        "Sort slips by corner symbol and write how many children, not who.</p>"
+        "Sort slips by their symbol and write how many children, not who.</p>"
         "<table><tr><th>Symbol</th><th>Children</th><th>A: Q1 right</th><th>A: Q2 right</th>"
         "<th>A: happy face</th><th>B: Q1 right</th><th>B: Q2 right</th><th>B: happy face</th>"
         "<th>Finished handout</th></tr>"
@@ -394,13 +429,13 @@ def teacher_key(spec):
     b.append(
         "</table><h2>Next topic: who might change handout</h2><ul>"
         "<li>Both slip-B answers right and finished early: offer the Curiosity Booster handout next topic.</li>"
-        "<li>Slip B no better than slip A, or handout unfinished: offer the Scaffolded Learning handout next topic, or pair it with the walkthrough audio.</li>"
-        "<li>Understands when listening but struggles to read the page: offer the Accessible Learning handout with the walkthrough audio.</li>"
+        "<li>Slip B no better than slip A, or handout unfinished: offer the Scaffolded Learning handout next topic, with its audio.</li>"
+        "<li>Understands when listening but struggles to read the page: offer the Accessible Learning handout with its audio.</li>"
         "</ul><p>These are prompts for your judgement, one topic at a time. A handout is never a label for a child.</p>"
     )
-    for name, heading in (("walkthrough", "Audio track 1: walkthrough"), ("explore", "Audio track 2: Explore More")):
-        if spec.get("audio", {}).get(name):
-            b.append(f"<h2>{heading}</h2><pre>{e(spec['audio'][name])}</pre>")
+    for t in TIERS:
+        if spec["tiers"][t].get("audio"):
+            b.append(f"<h2>Audio: {TIER_NAMES[t]} {mark(sym[t])}</h2><pre>{e(spec['tiers'][t]['audio'])}</pre>")
     b.append("</div>")
     return doc("Teacher key - " + meta["title"], "en", "".join(b), "key")
 
@@ -426,12 +461,12 @@ def main():
 
     labels = {**LABELS[spec["meta"]["language"]], **spec.get("labels", {})}
     args.out.mkdir(parents=True, exist_ok=True)
-    files = {f"worksheet-{spec['symbols'][t]}.html": worksheet(spec, t, labels) for t in TIERS}
+    files = {f"worksheet-{TIER_CODES[t]}.html": worksheet(spec, t, labels) for t in TIERS}
     files["exit-tickets.html"] = exit_tickets(spec, labels)
     files["teacher-key.html"] = teacher_key(spec)
-    for name in ("walkthrough", "explore"):
-        if spec.get("audio", {}).get(name):
-            files[f"audio-{name}.txt"] = spec["audio"][name].strip() + "\n"
+    for t in TIERS:
+        if spec["tiers"][t].get("audio"):
+            files[f"audio-{TIER_CODES[t]}.txt"] = spec["tiers"][t]["audio"].strip() + "\n"
     for name, content in files.items():
         (args.out / name).write_text(content, encoding="utf-8")
         print(f"wrote {args.out / name}")

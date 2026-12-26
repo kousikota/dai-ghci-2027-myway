@@ -11,7 +11,8 @@ interface TabsProps<K extends string> {
   /** Prefix for the tab and panel ids: `${idBase}-tab-${key}` and `${idBase}-panel`. */
   idBase: string;
   tabs: Tab<K>[];
-  selected: K;
+  /** The selected tab, or null before the user has chosen one. */
+  selected: K | null;
   onSelect: (key: K) => void;
   className?: string;
 }
@@ -31,6 +32,7 @@ export function Tabs<K extends string>({
   const buttons = useRef<Map<K, HTMLButtonElement>>(new Map());
 
   function onKeyDown(event: KeyboardEvent) {
+    // With nothing selected yet, the arrows start from before the first tab.
     const index = tabs.findIndex((tab) => tab.key === selected);
     const moves: Record<string, number> = {
       ArrowRight: index + 1,
@@ -52,7 +54,7 @@ export function Tabs<K extends string>({
 
   return (
     <div role="tablist" aria-label={label} className={className} onKeyDown={onKeyDown}>
-      {tabs.map((tab) => (
+      {tabs.map((tab, position) => (
         <button
           key={tab.key}
           ref={(element) => {
@@ -64,7 +66,7 @@ export function Tabs<K extends string>({
           id={`${idBase}-tab-${tab.key}`}
           aria-selected={tab.key === selected}
           aria-controls={`${idBase}-panel`}
-          tabIndex={tab.key === selected ? 0 : -1}
+          tabIndex={tab.key === selected || (selected === null && position === 0) ? 0 : -1}
           onClick={() => onSelect(tab.key)}
         >
           {tab.label}

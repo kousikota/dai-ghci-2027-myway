@@ -1,8 +1,9 @@
 """LearningPathwayGenerator: builds a pack from a lesson's source content.
 
-Each pathway comes from its own provider call, and the shared parts (exit tickets, audio, teacher
-notes) from one more, so exit tickets are the same for every pathway. The calls run in parallel:
-with a hosted model that is what keeps a pack inside the 60-second target.
+Each pathway (its summary, handout and audio) comes from its own provider call, and the shared
+parts (exit tickets, teacher notes) from one more, so exit tickets are the same for every
+pathway. The calls run in parallel: with a hosted model that is what keeps a pack inside the
+60-second target.
 """
 
 import re
@@ -62,7 +63,6 @@ def generate_pack(
         symbols=symbols_for(lesson_id),
         tiers=Pathways(**pathways),
         exit_ticket=shared.exit_ticket,
-        audio=shared.audio,
         teacher=TeacherNotes(
             source_summary=shared.source_summary,
             unsure=list(unsure),

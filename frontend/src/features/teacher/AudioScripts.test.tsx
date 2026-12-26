@@ -43,13 +43,15 @@ function installSpeech(voices: unknown[]) {
   vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
 }
 
-function open(lesson = lessonDetail()) {
+function open(lesson = lessonDetail(), version = "accessible") {
   mockApi({
     ...SIGNED_OUT,
     "GET /api/auth/me": [200, TEACHER],
     "GET /api/teacher/lessons/7": [200, lesson],
   });
-  return renderWithProviders(<App />, { route: "/teacher/lessons/7?view=audio" });
+  return renderWithProviders(<App />, {
+    route: `/teacher/lessons/7?version=${version}&view=audio`,
+  });
 }
 
 describe("Audio playback", () => {
@@ -66,8 +68,8 @@ describe("Audio playback", () => {
     open();
 
     expect(await screen.findByText(/Voice: Microsoft Heera/)).toBeInTheDocument();
-    const walkthrough = screen.getByRole("region", { name: "Walkthrough" });
-    await user.click(within(walkthrough).getByRole("button", { name: "Play walkthrough" }));
+    const walkthrough = screen.getByRole("region", { name: "Audio script" });
+    await user.click(within(walkthrough).getByRole("button", { name: "Play" }));
 
     expect(spoken[0]).toMatchObject({ text: "Hello! Today we count.", voice: HEERA, lang: "en-IN", rate: 0.9 });
     expect(within(walkthrough).getByRole("status")).toHaveTextContent("Playing…");
@@ -83,11 +85,11 @@ describe("Audio playback", () => {
   it("pauses, resumes from the interrupted piece, and stops", async () => {
     const user = userEvent.setup();
     installSpeech([HEERA]);
-    open();
+    open(lessonDetail(), "curiosity");
 
-    const explore = await screen.findByRole("region", { name: "Explore more" });
+    const explore = await screen.findByRole("region", { name: "Audio script" });
     await user.selectOptions(screen.getByLabelText("Speed"), "Slow");
-    await user.click(within(explore).getByRole("button", { name: "Play explore more" }));
+    await user.click(within(explore).getByRole("button", { name: "Play" }));
     expect(spoken[0]).toMatchObject({ text: "A puzzle for you.", rate: 0.75 });
 
     await user.click(within(explore).getByRole("button", { name: "Pause" }));
@@ -101,7 +103,7 @@ describe("Audio playback", () => {
     expect(spoken[1]!.text).toBe("A puzzle for you.");
 
     await user.click(within(explore).getByRole("button", { name: "Stop" }));
-    expect(within(explore).getByRole("button", { name: "Play explore more" })).toBeInTheDocument();
+    expect(within(explore).getByRole("button", { name: "Play" })).toBeInTheDocument();
   });
 
   it("says when the computer has no installed voice for the language", async () => {
@@ -124,7 +126,7 @@ describe("Audio playback", () => {
     installSpeech([HEERA]);
     const { container } = open();
 
-    await screen.findByRole("button", { name: "Play walkthrough" });
+    await screen.findByRole("button", { name: "Play" });
     expect(await axeViolations(container)).toEqual([]);
   });
 });

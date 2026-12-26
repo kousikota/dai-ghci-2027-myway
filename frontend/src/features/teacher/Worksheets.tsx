@@ -1,73 +1,32 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { Pack, PackQuestion, PathwayKey } from "../../api/lessons";
 import { PATHWAYS } from "../../api/lessons";
 import { ShapeMark } from "../../components/ShapeMark";
-import { TabPanel, Tabs } from "../../components/Tabs";
-import { PATHWAY_FOR, PATHWAY_NAMES, SHEETS, handoutLabels, pictureSrc, type SheetKey } from "./packText";
+import { PATHWAY_NAMES, handoutLabels, pictureSrc } from "./packText";
 
-/** The printable pieces of a pack: three handouts, the exit tickets and the teacher key. */
-export function Worksheets({
-  pack,
-  sheet,
-  onSheet,
-}: {
-  pack: Pack;
-  sheet: SheetKey;
-  onSheet: (sheet: SheetKey) => void;
-}) {
-  const tabs = SHEETS.map((key) => ({
-    key,
-    label:
-      key === "exit" ? (
-        "Exit tickets"
-      ) : key === "key" ? (
-        "Teacher key"
-      ) : (
-        <>
-          <ShapeMark shape={pack.symbols[key]} size={18} />
-          {PATHWAY_NAMES[key]}
-        </>
-      ),
-  }));
-  return (
-    <>
-      <Tabs
-        label="Worksheets"
-        idBase="sheet"
-        tabs={tabs}
-        selected={sheet}
-        onSelect={onSheet}
-        className="tabs tabs-small"
-      />
-      <TabPanel idBase="sheet" selected={sheet}>
-        {sheet === "exit" ? (
-          <ExitTickets pack={pack} />
-        ) : sheet === "key" ? (
-          <TeacherKey pack={pack} />
-        ) : (
-          <>
-            <p className="sheet-intro">{PATHWAY_FOR[sheet]}</p>
-            <Handout pack={pack} pathway={sheet} />
-          </>
-        )}
-      </TabPanel>
-    </>
-  );
-}
+// The printable sheets of a pack, shown on screen as they print: the three handouts, the exit
+// tickets and the teacher key.
 
-/** One handout as the child sees it: no pathway name, only the corner shape. */
-function Handout({ pack, pathway }: { pack: Pack; pathway: PathwayKey }) {
+/** One handout as the child sees it: no pathway name, only the shape at the top. */
+export function Handout({ pack, pathway }: { pack: Pack; pathway: PathwayKey }) {
   const tier = pack.tiers[pathway];
   const labels = handoutLabels(pack);
   const { meta } = pack;
   return (
-    <article className="handout" lang={meta.language} aria-label={`${PATHWAY_NAMES[pathway]} handout`}>
+    <article
+      className="handout"
+      lang={meta.language}
+      aria-label={`${PATHWAY_NAMES[pathway]} handout`}
+    >
       <header className="handout-head">
-        <h2>{meta.title}</h2>
-        <p>
-          {meta.subject} · {labels.grade} {meta.grade}
-        </p>
+        <div>
+          <h2>{meta.title}</h2>
+          <p>
+            {meta.subject} · {labels.grade} {meta.grade}
+          </p>
+        </div>
+        <ShapeMark shape={pack.symbols[pathway]} size={30} />
       </header>
       {tier.big_idea && (
         <section>
@@ -108,28 +67,38 @@ function Handout({ pack, pathway }: { pack: Pack; pathway: PathwayKey }) {
       {tier.try_it && (
         <section>
           <h3>{labels.try_it}</h3>
-          <Questions questions={tier.try_it} />
+          <Questions questions={tier.try_it} hintLabel={labels.hint} />
         </section>
       )}
-      {tier.think && (
+      {tier.think && tier.think.length > 0 && (
         <section>
           <h3>{labels.think}</h3>
-          <p>{tier.think}</p>
+          {tier.think.map((prompt, index) => (
+            <p key={index}>{prompt}</p>
+          ))}
         </section>
       )}
-      <footer className="handout-foot">
-        <ShapeMark shape={pack.symbols[pathway]} size={26} />
-      </footer>
     </article>
   );
 }
 
-function Questions({ questions }: { questions: PackQuestion[] }) {
+export function Questions({
+  questions,
+  hintLabel = "Hint",
+}: {
+  questions: PackQuestion[];
+  hintLabel?: string;
+}) {
   return (
     <ol className="handout-questions">
       {questions.map((question, index) => (
         <li key={index}>
           <p>{question.q}</p>
+          {question.hints?.map((hint, hintIndex) => (
+            <p key={hintIndex} className="handout-hint">
+              <b>{hintLabel}:</b> {hint}
+            </p>
+          ))}
           {question.options ? (
             <ul className="handout-options">
               {question.options.map((option) => (
@@ -137,7 +106,10 @@ function Questions({ questions }: { questions: PackQuestion[] }) {
               ))}
             </ul>
           ) : (
-            <div className="handout-lines" style={{ height: `${(question.lines ?? 1) * 1.8}rem` }} />
+            <div
+              className="handout-lines"
+              style={{ "--lines": question.lines ?? 1 } as CSSProperties}
+            />
           )}
         </li>
       ))}
@@ -145,43 +117,39 @@ function Questions({ questions }: { questions: PackQuestion[] }) {
   );
 }
 
-function ExitTickets({ pack }: { pack: Pack }) {
+/** Slips A and B, the same for every version. */
+export function ExitTickets({ pack }: { pack: Pack }) {
   const labels = handoutLabels(pack);
   return (
-    <>
-      <p className="sheet-intro">
-        Slip A is answered before the handout and slip B after it. Every pathway gets the same
-        slips; each printed copy carries its handout's corner shape.
-      </p>
-      <div className="slip-grid">
-        {(["a", "b"] as const).map((slip) => (
-          <article
-            key={slip}
-            className="handout slip"
-            lang={pack.meta.language}
-            aria-label={`Exit ticket ${slip.toUpperCase()}`}
-          >
-            <header className="handout-head">
-              <span className="slip-tag" aria-hidden="true">
-                {slip.toUpperCase()}
-              </span>
-              <h2>{pack.meta.title}</h2>
-            </header>
-            <Questions questions={pack.exit_ticket[slip]} />
-            <p className="slip-feel">{labels.feel} 🙂 😐 🙁</p>
-          </article>
-        ))}
-      </div>
-    </>
+    <div className="slip-grid">
+      {(["a", "b"] as const).map((slip) => (
+        <article
+          key={slip}
+          className="handout slip"
+          lang={pack.meta.language}
+          aria-label={`Exit ticket ${slip.toUpperCase()}`}
+        >
+          <header className="handout-head">
+            <span className="slip-tag" aria-hidden="true">
+              {slip.toUpperCase()}
+            </span>
+            <h2>{pack.meta.title}</h2>
+          </header>
+          <Questions questions={pack.exit_ticket[slip]} />
+          <p className="slip-feel">{labels.feel} 🙂 😐 🙁</p>
+        </article>
+      ))}
+    </div>
   );
 }
 
-/** Teacher only: which shape is which pathway, the answers and the notes. */
-function TeacherKey({ pack }: { pack: Pack }) {
+/** Teacher only: which shape is which version, the answers with explanations, and the notes. */
+export function TeacherKey({ pack }: { pack: Pack }) {
   const { teacher } = pack;
+  const notes = [...teacher.notes, ...teacher.enrichment, ...teacher.unsure];
   return (
     <div className="teacher-key">
-      <p className="sheet-intro">For you only. Children never see the pathway names.</p>
+      <p className="sheet-intro">For you only. Children never see the version names.</p>
       <section className="panel">
         <h2>Which shape is which</h2>
         <ul className="key-shapes">
@@ -211,11 +179,11 @@ function TeacherKey({ pack }: { pack: Pack }) {
           <AnswerList title="Exit ticket B" questions={pack.exit_ticket.b} />
         </div>
       </section>
-      {(teacher.notes.length > 0 || teacher.enrichment.length > 0 || teacher.unsure.length > 0) && (
+      {notes.length > 0 && (
         <section className="panel">
           <h2>Notes</h2>
           <ul>
-            {[...teacher.notes, ...teacher.enrichment, ...teacher.unsure].map((note, index) => (
+            {notes.map((note, index) => (
               <li key={index}>{note}</li>
             ))}
           </ul>
@@ -235,6 +203,9 @@ function AnswerList({ title, questions }: { title: ReactNode; questions: PackQue
           <li key={index}>
             <span className="key-question">{question.q}</span>{" "}
             <b>{question.answer || "Open answer"}</b>
+            {question.explanation && (
+              <span className="key-explanation"> {question.explanation}</span>
+            )}
           </li>
         ))}
       </ol>

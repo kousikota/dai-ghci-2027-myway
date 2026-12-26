@@ -21,9 +21,12 @@ Shape = Literal["circle", "triangle", "square", "diamond", "plus"]
 PATHWAYS: tuple[PathwayKey, ...] = ("curiosity", "scaffolded", "accessible")
 # The sections of a handout, in print order.
 SECTIONS = ("big_idea", "words", "example", "picture", "try_it", "think")
+# Each pathway's parts that are not printed: its summary (on screen) and its audio script.
+EXTRAS = ("summary", "audio")
 
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+Script = Annotated[str, StringConstraints(strip_whitespace=True, max_length=6000)]
 
 
 class _Strict(BaseModel):
@@ -63,10 +66,13 @@ class Example(_Strict):
 
 
 class Question(_Strict):
-    """A question on a handout. `answer` is for the teacher key only."""
+    """A question on a handout. `answer` and `explanation` are for the teacher key only;
+    `hints` (scaffolded questions) print under the question."""
 
     q: Text
     answer: str = ""
+    explanation: str = ""
+    hints: Annotated[list[ShortText], Field(max_length=3)] = Field(default_factory=list)
     lines: Annotated[int, Field(ge=1, le=6)] | None = None
     options: list[ShortText] | None = None
 
@@ -78,21 +84,27 @@ class Question(_Strict):
 
 
 class Pathway(_Strict):
-    """One version of the handout. Every section is optional, but the three pathways must use
-    the same sections (checked by the validation service)."""
+    """One version: its summary, its handout and its audio script. Every section is optional,
+    but the three pathways must use the same handout sections (checked by the validation
+    service). Each pathway's brief is in its skill (.claude/skills/myway-<pathway>)."""
 
+    summary: list[Text] | None = None
     big_idea: list[Text] | None = None
     words: list[Word] | None = None
     picture: Picture | None = None
     example: Example | None = None
     try_it: list[Question] | None = None
-    think: str | None = None
+    think: list[Text] | None = None
+    audio: Script | None = None
 
     @model_validator(mode="before")
     @classmethod
     def _paragraph(cls, value: Any) -> Any:
-        if isinstance(value, dict) and isinstance(value.get("big_idea"), str):
-            return {**value, "big_idea": [value["big_idea"]]}
+        # A single paragraph or prompt may be written as a plain string.
+        if isinstance(value, dict):
+            for key in ("summary", "big_idea", "think"):
+                if isinstance(value.get(key), str):
+                    value = {**value, key: [value[key]]}
         return value
 
 
@@ -118,11 +130,6 @@ class ExitTicket(_Strict):
     b: list[ExitQuestion]
 
 
-class AudioScripts(_Strict):
-    walkthrough: str = ""
-    explore: str = ""
-
-
 class TeacherNotes(_Strict):
     source_summary: str = ""
     # Parts of the source that could not be read: shown to the teacher as "please check".
@@ -138,5 +145,26 @@ class Pack(_Strict):
     labels: dict[str, str] | None = None
     tiers: Pathways
     exit_ticket: ExitTicket
-    audio: AudioScripts = Field(default_factory=AudioScripts)
     teacher: TeacherNotes = Field(default_factory=TeacherNotes)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _shared_audio(cls, value: Any) -> Any:
+        """Packs made before each pathway had its own audio had two shared scripts: the
+        walkthrough (now the accessible and scaffolded audio) and Explore More (curiosity)."""
+        if not (isinstance(value, dict) and isinstance(value.get("audio"), dict)):
+            return value
+        value = dict(value)
+        old = value.pop("audio")
+        tiers = value.get("tiers")
+        if isinstance(tiers, dict):
+            source = {
+                "curiosity": old.get("explore"),
+                "scaffolded": old.get("walkthrough"),
+                "accessible": old.get("walkthrough"),
+            }
+            value["tiers"] = {
+                key: {"audio": source.get(key) or "", **tier} if isinstance(tier, dict) else tier
+                for key, tier in tiers.items()
+            }
+        return value
