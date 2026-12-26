@@ -46,6 +46,9 @@ class LessonUpdate(BaseModel):
     source_text: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100_000)
     ]
+    # A photo of a page from a library chapter: the lesson then uses that chapter's ready-made
+    # pack. Left out, the link stays as it is; null removes it.
+    chapter_id: Annotated[str, StringConstraints(max_length=80)] | None = None
 
 
 class PublishRequest(BaseModel):

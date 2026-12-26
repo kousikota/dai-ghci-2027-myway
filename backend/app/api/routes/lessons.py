@@ -131,7 +131,10 @@ def update_lesson_source(
     lesson_id: int, body: LessonUpdate, teacher: CurrentTeacher, db: DbSession
 ) -> LessonOut:
     lesson = lessons.get_lesson(db, teacher, lesson_id)
-    return lessons.to_out(lessons.update_source(db, lesson, body.title, body.source_text))
+    chapter = {"chapter_id": body.chapter_id} if "chapter_id" in body.model_fields_set else {}
+    return lessons.to_out(
+        lessons.update_source(db, lesson, body.title, body.source_text, **chapter)
+    )
 
 
 @router.post("/lessons/{lesson_id}/generate")

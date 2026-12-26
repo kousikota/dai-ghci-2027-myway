@@ -339,6 +339,76 @@ def test_a_photo_without_prepared_content_says_so_in_the_demo(
     assert "prepared ahead of time" in response.json()["detail"]
 
 
+def photo_lesson(client: TestClient, **fields: str) -> dict[str, Any]:
+    data = {"board": "Samacheer Kalvi", "grade": "4", "subject": "maths", "language": "ta"}
+    response = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("page.png", photo(), "image/png")},
+        data={**data, **fields},
+    )
+    assert response.status_code == 201, response.text
+    lesson: dict[str, Any] = response.json()
+    return lesson
+
+
+def test_a_photo_of_a_prepared_chapter_uses_that_chapters_pack(
+    app: FastAPI, client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"ready_made_only": True})
+    stored = example_spec()
+    stored["meta"]["title"] = "Made ahead of time"
+    packs_dir = tmp_path / "packs"
+    packs_dir.mkdir()
+    (packs_dir / f"{CHAPTER}.ta.json").write_text(json.dumps(stored), encoding="utf-8")
+    sign_in_teacher(client)
+    lesson = photo_lesson(client)
+
+    # Not linked yet: the demo explains what to do.
+    refused = client.post(f"/api/teacher/lessons/{lesson['id']}/generate")
+    assert refused.status_code == 409
+    assert "choose that chapter" in refused.json()["detail"]
+
+    linked = client.patch(
+        f"/api/teacher/lessons/{lesson['id']}",
+        json={"title": "Page 12", "source_text": lesson["source_text"], "chapter_id": CHAPTER},
+    ).json()
+    assert linked["chapter_id"] == CHAPTER
+    assert linked["source"] == "image"
+
+    made = client.post(f"/api/teacher/lessons/{lesson['id']}/generate").json()
+    assert made["generated_by"] == "ready-made"
+    assert made["pack"]["meta"]["title"] == "Made ahead of time"
+
+    # Saving without chapter_id keeps the link; null removes it.
+    lesson_id = lesson["id"]
+    kept = client.patch(
+        f"/api/teacher/lessons/{lesson_id}", json={"title": "Page 12", "source_text": "Text."}
+    ).json()
+    assert kept["chapter_id"] == CHAPTER
+    removed = client.patch(
+        f"/api/teacher/lessons/{lesson_id}",
+        json={"title": "Page 12", "source_text": "Text.", "chapter_id": None},
+    ).json()
+    assert removed["chapter_id"] is None
+
+
+def test_a_photo_is_linked_only_to_a_chapter_of_its_board_class_and_subject(
+    client: TestClient, teacher: Teacher
+) -> None:
+    sign_in_teacher(client)
+    lesson = photo_lesson(client, grade="5")
+
+    def link(lesson_id: int, chapter_id: str) -> Any:
+        return client.patch(
+            f"/api/teacher/lessons/{lesson_id}",
+            json={"title": "Page", "source_text": "Text.", "chapter_id": chapter_id},
+        )
+
+    assert link(lesson["id"], CHAPTER).status_code == 422  # a class 4 chapter
+    assert link(lesson["id"], "no-such-chapter").status_code == 404
+    assert link(create_lesson(client), "sk-4-maths-1").status_code == 409  # not a photo lesson
+
+
 def test_a_file_that_is_not_a_photo_is_refused(client: TestClient, teacher: Teacher) -> None:
     sign_in_teacher(client)
 

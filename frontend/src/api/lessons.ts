@@ -216,7 +216,7 @@ export function useGenerateLesson(lessonId: number) {
 export function useUpdateLessonSource(lessonId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { title: string; source_text: string }) =>
+    mutationFn: (body: { title: string; source_text: string; chapter_id?: string | null }) =>
       apiSend<LessonDetail>("PATCH", `/teacher/lessons/${lessonId}`, body),
     onSuccess: (lesson) => queryClient.setQueryData([...LESSONS, lessonId], lesson),
     onSettled: () => queryClient.invalidateQueries({ queryKey: LESSONS, exact: true }),

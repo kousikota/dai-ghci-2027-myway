@@ -183,13 +183,43 @@ def _not_published(lesson: Lesson, action: str) -> None:
         raise Conflict(f"This lesson is already published, so it can't be {action}.")
 
 
-def update_source(db: Session, lesson: Lesson, title: str, source_text: str) -> Lesson:
+_KEEP = object()
+
+
+def update_source(
+    db: Session,
+    lesson: Lesson,
+    title: str,
+    source_text: str,
+    chapter_id: str | None | object = _KEEP,
+) -> Lesson:
+    """The teacher's corrections, and for a photo, the library chapter its page comes from."""
     if lesson.status not in ("draft", "generated"):
         raise Conflict("The source can be changed only before the lesson is approved.")
+    if chapter_id is not _KEEP and chapter_id != lesson.chapter_id:
+        lesson.chapter_id = _photo_chapter(lesson, cast(str | None, chapter_id))
     lesson.title = title
     lesson.source_text = source_text
     db.commit()
     return lesson
+
+
+def _photo_chapter(lesson: Lesson, chapter_id: str | None) -> str | None:
+    """Check a library chapter for a photo: it must match the lesson's board, class and subject."""
+    if lesson.source != "image":
+        raise Conflict("Only a lesson from a photo can be linked to a chapter.")
+    if chapter_id is None:
+        return None
+    chapter = get_chapter(chapter_id)
+    if chapter is None:
+        raise NotFound("That chapter is not in the library.")
+    if (chapter.board, chapter.grade, chapter.subject) != (
+        lesson.board,
+        lesson.grade,
+        lesson.subject,
+    ):
+        raise Invalid("Choose a chapter for this lesson's board, class and subject.")
+    return chapter.id
 
 
 def _subject_name(lesson: Lesson) -> str:
@@ -243,10 +273,10 @@ def generate(
         pack = stored.model_copy(update={"symbols": symbols_for(lesson.id)})
         generated_by = READY_MADE
         elapsed_ms = round((time.perf_counter() - started) * 1000)
-    elif ready_made_only and lesson.source == "image":
+    elif ready_made_only and lesson.source == "image" and lesson.chapter_id is None:
         raise Conflict(
-            "Content for photos is prepared ahead of time for the demo, "
-            "and there is none for this photo yet."
+            "Content for photos is prepared ahead of time for the demo, and there is none for "
+            "this photo yet. If the page is from a chapter marked (ready), choose that chapter."
         )
     elif ready_made_only:
         raise Conflict(

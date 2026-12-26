@@ -6,7 +6,12 @@ import { App } from "../../App";
 import { lessonDetail } from "../../test/lessons";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 
-const TEACHER = { role: "teacher", id: 1, email: "teacher@myway.demo", display_name: "Demo Teacher" };
+const TEACHER = {
+  role: "teacher",
+  id: 1,
+  email: "teacher@myway.demo",
+  display_name: "Demo Teacher",
+};
 
 const PHOTO_DRAFT = lessonDetail({
   title: "Untitled lesson",
@@ -20,12 +25,36 @@ const PHOTO_DRAFT = lessonDetail({
   report: null,
 });
 
+function chapter(id: string, number: number, title: string, ready_made: string[]) {
+  return {
+    id,
+    board: "NCERT",
+    grade: 4,
+    subject: "maths",
+    subject_name: "Mathematics",
+    title,
+    book: "Math-Magic",
+    number,
+    source_url: null,
+    placeholder: false,
+    text_available: true,
+    ready_made,
+  };
+}
+
+const CLASS_4 = [
+  chapter("ncert-demm108", 8, "Fun with Numbers", []),
+  chapter("ncert-demm109", 9, "Equal Groups", ["en", "ta", "hi"]),
+  { ...chapter("ncert-deev104", 4, "Harvest Time", ["en"]), subject: "evs" },
+];
+
 function openDraft(routes: Parameters<typeof mockApi>[0] = {}) {
   const fetchMock = mockApi({
     ...SIGNED_OUT,
     "GET /api/auth/me": [200, TEACHER],
     "GET /api/teacher/lessons/7": [200, PHOTO_DRAFT],
     "GET /api/teacher/lessons": [200, []],
+    "GET /api/teacher/chapters?board=NCERT&grade=4": [200, CLASS_4],
     ...routes,
   });
   const view = renderWithProviders(<App />, { route: "/teacher/lessons/7" });
@@ -62,7 +91,10 @@ describe("A lesson from a photo, before its content is made", () => {
       "/api/teacher/lessons/7",
       expect.objectContaining({ method: "PATCH" }),
     );
-    expect(fetchMock).not.toHaveBeenCalledWith("/api/teacher/lessons/7/generate", expect.anything());
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      "/api/teacher/lessons/7/generate",
+      expect.anything(),
+    );
   });
 
   it("saves the corrections, then makes the content", async () => {
@@ -87,10 +119,56 @@ describe("A lesson from a photo, before its content is made", () => {
       "/api/teacher/lessons/7",
       expect.objectContaining({
         method: "PATCH",
-        body: JSON.stringify({ title: "Plants", source_text: "Plants need water and sunlight." }),
+        body: JSON.stringify({
+          title: "Plants",
+          source_text: "Plants need water and sunlight.",
+          chapter_id: null,
+        }),
       }),
     );
     expect(fetchMock).toHaveBeenCalledWith("/api/teacher/lessons/7/generate", expect.anything());
+  });
+
+  it("links the photo to a prepared chapter, whose title it takes", async () => {
+    const { fetchMock } = openDraft({
+      "PATCH /api/teacher/lessons/7": [200, { ...PHOTO_DRAFT, chapter_id: "ncert-demm109" }],
+      "POST /api/teacher/lessons/7/generate": [200, lessonDetail({ source: "image" })],
+    });
+    const chapterField = await screen.findByLabelText("Which chapter is this page from?");
+
+    expect(await screen.findByRole("option", { name: "8. Fun with Numbers" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /Harvest Time/ })).not.toBeInTheDocument();
+    await userEvent.selectOptions(chapterField, "9. Equal Groups (ready)");
+    expect(
+      screen.getByText("This chapter's prepared content in English will be used."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Lesson title")).toHaveValue("Equal Groups");
+    await userEvent.click(screen.getByRole("button", { name: "Make the content" }));
+
+    expect(await screen.findByRole("tablist", { name: "Versions" })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/teacher/lessons/7",
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify({
+          title: "Equal Groups",
+          source_text: "Plants need water, air and sunlight to grow.",
+          chapter_id: "ncert-demm109",
+        }),
+      }),
+    );
+  });
+
+  it("says when the chosen chapter has nothing prepared in the lesson's language", async () => {
+    openDraft();
+    const chapterField = await screen.findByLabelText("Which chapter is this page from?");
+    await screen.findByRole("option", { name: "8. Fun with Numbers" });
+
+    await userEvent.selectOptions(chapterField, "8. Fun with Numbers");
+
+    expect(
+      screen.getByText("This chapter has no content prepared in English yet."),
+    ).toBeInTheDocument();
   });
 
   it("explains when there is no content prepared for the photo", async () => {
