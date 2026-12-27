@@ -2225,3 +2225,154 @@ button:disabled {
   align-items: center;
   text-decoration: none;
 }
+
+/* --- Teacher: exit-ticket results ------------------------------------------------------------ */
+
+.results-panel {
+  margin-bottom: 1.25rem;
+}
+
+.results-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.results-head h2 {
+  margin: 0;
+}
+
+.results-help,
+.results-help-why {
+  color: var(--ink-soft);
+}
+
+.results-class {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 2px solid var(--line);
+}
+
+.results-class h3 {
+  margin: 0 0 0.5rem;
+}
+
+.results-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.results-help-list {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--clay);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.results-questions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.results-slip {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--mint);
+}
+
+.results-slip h4 {
+  margin: 0 0 0.5rem;
+}
+
+.results-slip ol {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.results-slip li + li {
+  margin-top: 0.75rem;
+}
+
+.results-question,
+.results-answer,
+.results-score {
+  display: block;
+}
+
+.results-answer {
+  color: var(--leaf-dark);
+  font-weight: 700;
+}
+
+.results-bar {
+  display: block;
+  height: 0.5rem;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.results-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--leaf);
+}
+
+.results-table-wrap {
+  overflow-x: auto;
+}
+
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.results-table caption {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.results-table th,
+.results-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.results-table thead th {
+  background: var(--mint);
+}
+
+.results-flag {
+  color: var(--clay);
+  font-weight: 400;
+}
+
+.results-not-yet {
+  color: var(--ink-soft);
+}
+
+.results-given {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.results-given .is-right {
+  color: var(--leaf-dark);
+}
+
+.results-given .is-wrong {
+  color: var(--error);
+}

@@ -250,6 +250,43 @@ export function lessonImageUrl(lessonId: number) {
   return `/api/teacher/lessons/${lessonId}/image`;
 }
 
+export interface SlipResult {
+  answers: string[];
+  correct: number;
+  total: number;
+  submitted_at: string;
+}
+
+/** One student's exit tickets. A name is only sent where the family agreed to it. */
+export interface StudentResult {
+  student_id: number;
+  username: string;
+  display_name: string | null;
+  slip_a: SlipResult | null;
+  slip_b: SlipResult | null;
+}
+
+export interface ClassResults {
+  class_id: number;
+  label: string;
+  students: StudentResult[];
+}
+
+export interface LessonResults {
+  lesson_id: number;
+  title: string;
+  classes: ClassResults[];
+}
+
+/** The exit-ticket answers of every class the lesson is shared with (teacher only). */
+export function useLessonResults(lessonId: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...LESSONS, lessonId, "results"],
+    queryFn: ({ signal }) => apiGet<LessonResults>(`/teacher/lessons/${lessonId}/results`, signal),
+    enabled,
+  });
+}
+
 export function useLesson(lessonId: number) {
   return useQuery({
     queryKey: [...LESSONS, lessonId],

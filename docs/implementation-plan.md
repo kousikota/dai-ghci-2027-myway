@@ -234,7 +234,7 @@ services (section 1).
 - 7.2 Student home: topics published to their class, as stops on "My trail" (oldest first), each marked New, Keep going or Finished, with a count of exit tickets to do.
 - 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF. Each trail page has its audio (play, pause, stop, and the words), its summary and its worksheet, and prints the worksheet on one A4 page.
 - 7.4 Exit tickets on screen, with answers stored per username: slip A "before you start" and slip B "when you finish", each answered once. Interface words are English for now; Tamil and Hindi interface words are to be agreed (SKILL.md section 1).
-- 7.5 Teacher results view per topic.
+- 7.5 Teacher results view per topic. On the lesson page, once it is shared: per class, how many students answered each slip, each question with its answer and how many got it right, each student's answers marked right or not, and the students with fewer than half right after the lesson ("may need help"). Names only where consent is recorded, usernames otherwise. "Check for new answers" fetches them again.
 
 **Done when:** a student uses published content and answers the exit tickets; the teacher sees the results; the student screens match the chosen design (D2).
 

@@ -6,6 +6,7 @@ import { ArrowLeftIcon } from "../../components/icons";
 import { formatDate } from "./format";
 import { LessonContent } from "./LessonContent";
 import { PublishPanel } from "./PublishPanel";
+import { ResultsPanel } from "./ResultsPanel";
 import { StatusChip } from "./LessonList";
 import { TeacherShell } from "./TeacherShell";
 
@@ -72,6 +73,7 @@ function LessonOverview({ lessonId }: { lessonId: number }) {
         Started {formatDate(data.created_at)} · Updated {formatDate(data.updated_at)}
       </p>
       {data.pack && <PublishPanel lesson={data} />}
+      <ResultsPanel lesson={data} />
       <LessonContent lesson={data} />
     </section>
   );
