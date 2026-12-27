@@ -231,9 +231,9 @@ services (section 1).
 
 ### M7: Publishing and student screens
 - 7.1 Publish a topic to a class (teacher only). On the lesson page, once its content is made: the teacher ticks their classes (those of the lesson's board and grade are ticked to start with) and publishes; publishing approves the lesson after the same checks, and a published lesson can no longer be changed.
-- 7.2 Student home: topics published to their class.
-- 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF.
-- 7.4 Exit tickets on screen, with answers stored per username.
+- 7.2 Student home: topics published to their class, as stops on "My trail" (oldest first), each marked New, Keep going or Finished, with a count of exit tickets to do.
+- 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF. Each trail page has its audio (play, pause, stop, and the words), its summary and its worksheet, and prints the worksheet on one A4 page.
+- 7.4 Exit tickets on screen, with answers stored per username: slip A "before you start" and slip B "when you finish", each answered once. Interface words are English for now; Tamil and Hindi interface words are to be agreed (SKILL.md section 1).
 - 7.5 Teacher results view per topic.
 
 **Done when:** a student uses published content and answers the exit tickets; the teacher sees the results; the student screens match the chosen design (D2).

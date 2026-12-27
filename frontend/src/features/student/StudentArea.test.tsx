@@ -28,13 +28,17 @@ describe("Student area", () => {
   });
 
   it("signs in with a lowercase username and shows the student's class", async () => {
-    const fetchMock = mockApi({ ...SIGNED_OUT, "POST /api/auth/student/login": [200, STUDENT] });
+    const fetchMock = mockApi({
+      ...SIGNED_OUT,
+      "POST /api/auth/student/login": [200, STUDENT],
+      "GET /api/student/topics": [200, []],
+    });
     renderWithProviders(<StudentArea />);
     await screen.findByRole("heading", { name: "Student sign in" });
 
     await fillAndSubmit("4a24", "kite17");
 
-    expect(await screen.findByRole("heading", { name: "Hello, 4A24" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Hello, 4A24!" })).toBeInTheDocument();
     expect(screen.getByText("Class 4A")).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/student/login",
@@ -52,7 +56,9 @@ describe("Student area", () => {
 
     await fillAndSubmit("4A24", "nope99");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("Username or password is incorrect.");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Username or password is incorrect.",
+    );
   });
 
   it("shows a friendly message when the server cannot be reached", async () => {

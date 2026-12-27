@@ -82,11 +82,14 @@ export function Handout({ pack, pathway }: { pack: Pack; pathway: PathwayKey }) 
   );
 }
 
+/** A question as printed: the answer is never shown, so a student's copy (without one) works too. */
+export type PrintedQuestion = Pick<PackQuestion, "q" | "hints" | "lines" | "options">;
+
 export function Questions({
   questions,
   hintLabel = "Hint",
 }: {
-  questions: PackQuestion[];
+  questions: PrintedQuestion[];
   hintLabel?: string;
 }) {
   return (

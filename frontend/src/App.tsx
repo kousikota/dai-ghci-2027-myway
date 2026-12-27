@@ -5,6 +5,7 @@ import { Logo } from "./components/Logo";
 import { TeacherSignUpPage } from "./features/auth/TeacherSignUp";
 import { Home } from "./features/home/Home";
 import { StudentArea } from "./features/student/StudentHome";
+import { ExitTicketPage, TopicPage, TrailPage } from "./features/student/TopicPages";
 import { LessonPage } from "./features/teacher/LessonPages";
 import { TeacherArea } from "./features/teacher/TeacherHome";
 
@@ -23,6 +24,9 @@ export function App() {
           <Route path="/teacher/sign-up" element={<TeacherSignUpPage />} />
           <Route path="/teacher/lessons/:lessonId" element={<LessonPage />} />
           <Route path="/student" element={<StudentArea />} />
+          <Route path="/student/topics/:topicId" element={<TopicPage />} />
+          <Route path="/student/topics/:topicId/trails/:version" element={<TrailPage />} />
+          <Route path="/student/topics/:topicId/exit/:slip" element={<ExitTicketPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

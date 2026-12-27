@@ -74,6 +74,11 @@ const LABELS: Record<Language, HandoutLabels> = {
   },
 };
 
+/** The handout's headings in a language, for a student's topic (which has no label overrides). */
+export function labelsFor(language: Language): HandoutLabels {
+  return LABELS[language];
+}
+
 export function handoutLabels(pack: Pack): HandoutLabels {
   return { ...LABELS[pack.meta.language], ...(pack.labels ?? {}) };
 }

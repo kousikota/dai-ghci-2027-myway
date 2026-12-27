@@ -1850,3 +1850,378 @@ button:disabled {
 .publish-class-note {
   color: var(--ink-soft);
 }
+
+/* --- Student screens: the trail, a lesson's three trails and the exit ticket ---------------- */
+
+.todo-chip {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--white);
+}
+
+.trail {
+  position: relative;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  background: var(--grass) var(--hills) bottom / 100% 4rem no-repeat;
+}
+
+.trail h2 {
+  margin-top: 0;
+}
+
+.trail-empty {
+  font-size: 1.1rem;
+}
+
+.trail-stops {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 2rem 1.75rem;
+  margin: 0;
+  padding: 0 0 2.5rem;
+  list-style: none;
+}
+
+/* Every other stop sits lower, so the stops wind like a trail. */
+.trail-stop:nth-child(even) {
+  margin-top: 2.5rem;
+}
+
+.trail-stop-link {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.trail-stop-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+}
+
+.trail-stop-done .trail-stop-badge {
+  background: var(--grass-deep);
+}
+
+.trail-stop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  margin-top: -1.25rem;
+  padding: 1.75rem 1.25rem 1.1rem;
+  border: 3px solid var(--ink);
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 6px 0 var(--ink);
+  text-align: center;
+}
+
+.trail-stop-link:hover .trail-stop-card {
+  background: var(--cream);
+}
+
+.trail-stop-link:focus-visible {
+  outline: none;
+}
+
+.trail-stop-link:focus-visible .trail-stop-card {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.trail-stop-meta {
+  color: var(--step);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.trail-stop-title {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.trail-stop-state {
+  align-self: center;
+  margin-top: 0.35rem;
+  padding: 0.1rem 0.7rem;
+  border-radius: 999px;
+  background: var(--clay);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.trail-stop-done .trail-stop-state {
+  background: var(--leaf-dark);
+}
+
+/* The lesson's name on a wooden sign. */
+.topic-sign {
+  margin: 0.75rem 0 1.5rem;
+  padding: 1.1rem 1.75rem;
+  border: 4px solid var(--wood-dark);
+  border-radius: 24px;
+  background: var(--wood);
+  color: var(--cream);
+  box-shadow: 0 6px 0 var(--wood-dark);
+}
+
+.topic-sign h1 {
+  margin: 0.1rem 0 0.3rem;
+  color: var(--cream);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  line-height: 1.15;
+}
+
+.topic-sign p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.topic-sign .topic-sign-meta {
+  color: var(--sun);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.topic-sign .trail-name {
+  display: inline-block;
+  margin-top: 0.25rem;
+  padding: 0.15rem 0.85rem;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.version-explore {
+  --version: var(--explore);
+  --version-tint: var(--explore-tint);
+}
+
+.version-step_by_step {
+  --version: var(--step);
+  --version-tint: var(--step-tint);
+}
+
+.version-read_and_listen {
+  --version: var(--read);
+  --version-tint: var(--read-tint);
+}
+
+.trail-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.trail-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0 1.4rem 1.4rem;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--white);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+/* A band of the version's colour across the top of its card. */
+.trail-card::before {
+  content: "";
+  display: block;
+  height: 4.5rem;
+  margin: 0 -1.4rem;
+  background: var(--version-tint) var(--hills) bottom / 100% 2rem no-repeat;
+  border-bottom: 3px solid var(--ink);
+}
+
+.trail-card h2 {
+  margin: 0;
+  color: var(--version);
+  font-size: 1.75rem;
+}
+
+.trail-card p {
+  margin: 0;
+  flex: 1;
+}
+
+.trail-card-open {
+  min-height: 48px;
+  justify-content: center;
+  border-color: var(--version);
+  background: var(--version);
+  color: var(--white);
+  font-size: 1.05rem;
+}
+
+.trail-card-open:hover {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.exit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  background: var(--white);
+}
+
+.exit-bar > div {
+  flex: 1;
+  min-width: 14rem;
+}
+
+.exit-bar h2,
+.exit-bar p {
+  margin: 0;
+}
+
+.exit-slips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.exit-slip {
+  min-height: 52px;
+  padding: 0 1.4rem;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.exit-slip-done {
+  display: inline-flex;
+  align-items: center;
+  background: var(--grass);
+  box-shadow: none;
+}
+
+.trail-page .read-aloud,
+.trail-page .trail-summary {
+  margin-bottom: 1.25rem;
+  border-top: 6px solid var(--version);
+}
+
+.read-aloud h2,
+.trail-summary h2 {
+  margin-top: 0;
+  color: var(--version);
+}
+
+.read-aloud-words {
+  margin-top: 0.75rem;
+}
+
+.read-aloud-words summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.trail-page .print-bar {
+  margin-top: 1.25rem;
+}
+
+.exit-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.exit-question {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.exit-question legend,
+.exit-question > label {
+  margin-bottom: 0.6rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.exit-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.exit-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.exit-option:has(input:checked) {
+  background: var(--sun);
+  border-width: 3px;
+}
+
+.exit-option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.exit-option input {
+  width: 1.3rem;
+  height: 1.3rem;
+  accent-color: var(--ink);
+}
+
+.exit-thanks h2 {
+  margin-top: 0;
+}
+
+/* Links that look like buttons. */
+.trail-card-open,
+.exit-slip,
+.exit-thanks .btn,
+.page-narrow .panel > .btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
