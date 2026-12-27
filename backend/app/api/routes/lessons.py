@@ -179,6 +179,15 @@ def publish_lesson(
     return lessons.to_out(lessons.publish(db, teacher, lesson, body.class_id))
 
 
+@router.delete("/lessons/{lesson_id}/publish/{class_id}")
+def unshare_lesson(
+    lesson_id: int, class_id: int, teacher: CurrentTeacher, db: DbSession
+) -> LessonOut:
+    """Stop sharing the lesson with one class. The students' answers are kept."""
+    lesson = lessons.get_lesson(db, teacher, lesson_id)
+    return lessons.to_out(lessons.unshare(db, teacher, lesson, class_id))
+
+
 @router.get("/lessons/{lesson_id}/results")
 def get_lesson_results(lesson_id: int, teacher: CurrentTeacher, db: DbSession) -> LessonResults:
     return lessons.results(db, lessons.get_lesson(db, teacher, lesson_id))

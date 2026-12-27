@@ -230,7 +230,27 @@ export function usePublishLesson(lessonId: number) {
       if (!lesson) throw new Error("Choose at least one class.");
       return lesson;
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: LESSONS, exact: true }),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [...LESSONS, lessonId, "results"] });
+      return queryClient.invalidateQueries({ queryKey: LESSONS, exact: true });
+    },
+  });
+}
+
+/**
+ * Stop sharing a lesson with one class: its students no longer see it. Their answers are kept,
+ * and show again if the lesson is shared with that class again.
+ */
+export function useUnshareLesson(lessonId: number) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (classId: number) =>
+      apiSend<LessonDetail>("DELETE", `/teacher/lessons/${lessonId}/publish/${classId}`),
+    onSuccess: (lesson) => queryClient.setQueryData([...LESSONS, lessonId], lesson),
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: [...LESSONS, lessonId, "results"] });
+      return queryClient.invalidateQueries({ queryKey: LESSONS, exact: true });
+    },
   });
 }
 

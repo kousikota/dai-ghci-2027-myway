@@ -348,6 +348,23 @@ def publish(db: Session, teacher: Teacher, lesson: Lesson, class_id: int) -> Les
     return lesson
 
 
+def unshare(db: Session, teacher: Teacher, lesson: Lesson, class_id: int) -> Lesson:
+    """Stop sharing the lesson with a class: its students no longer see it. Their exit-ticket
+    answers are kept, and show again if the lesson is shared with the class again. Once no class
+    has the lesson, it is approved but not published, and can be changed again."""
+    school_class = db.get(SchoolClass, class_id)
+    if school_class is None or school_class.teacher_id != teacher.id:
+        raise NotFound("Class not found.")
+    publication = next((p for p in lesson.publications if p.class_id == class_id), None)
+    if publication is None:
+        raise NotFound(f"This lesson is not shared with class {school_class.label}.")
+    lesson.publications.remove(publication)
+    if not lesson.publications:
+        lesson.status = "approved"
+    db.commit()
+    return lesson
+
+
 # --- teacher: output -----------------------------------------------------------------------
 
 

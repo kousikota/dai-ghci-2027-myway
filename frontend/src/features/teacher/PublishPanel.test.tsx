@@ -60,7 +60,7 @@ describe("Publishing a lesson", () => {
     const sixB = panel().getByRole("checkbox", { name: /Class 6B/ });
     expect(sixB).not.toBeChecked();
     expect(sixB.closest("label")).toHaveTextContent("this lesson is for NCERT Class 4");
-    expect(panel().getByText(/can no longer be changed/)).toBeInTheDocument();
+    expect(panel().getByText(/stop sharing it at any time/)).toBeInTheDocument();
   });
 
   it("publishes to the chosen classes and then shows where it is shared", async () => {
@@ -128,10 +128,96 @@ describe("Publishing a lesson", () => {
     expect(screen.queryByRole("region", { name: /with your classes/ })).not.toBeInTheDocument();
   });
 
+  it("asks before it stops sharing, and can keep sharing", async () => {
+    const { fetchMock } = open(published([1, "4A"], [3, "6B"]));
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Stop sharing with class 6B" }),
+    );
+
+    expect(panel().getByText(/Stop sharing with class 6B\?/)).toHaveFocus();
+    expect(panel().getByText(/answers are kept/)).toBeInTheDocument();
+    await userEvent.click(panel().getByRole("button", { name: "Keep sharing" }));
+
+    expect(panel().getByRole("button", { name: "Stop sharing with class 6B" })).toBeVisible();
+    const deletes = fetchMock.mock.calls.filter(([, init]) => init?.method === "DELETE");
+    expect(deletes).toEqual([]);
+  });
+
+  it("stops sharing with one class and keeps the others", async () => {
+    const { fetchMock } = open(published([1, "4A"], [3, "6B"]), {
+      "DELETE /api/teacher/lessons/7/publish/3": [200, published([1, "4A"])],
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Stop sharing with class 6B" }),
+    );
+    await userEvent.click(panel().getByRole("button", { name: "Yes, stop sharing with 6B" }));
+
+    expect(await panel().findByRole("status")).toHaveTextContent(
+      "Class 6B no longer sees this lesson. Their answers are kept.",
+    );
+    const shared = panel()
+      .getAllByRole("listitem")
+      .map((item) => item.querySelector("strong")?.textContent);
+    expect(shared).toEqual(["Class 4A"]);
+    // 6B can be given the lesson again, but is not ticked.
+    expect(panel().getByRole("checkbox", { name: /Class 6B/ })).not.toBeChecked();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/teacher/lessons/7/publish/3",
+      expect.objectContaining({ method: "DELETE" }),
+    );
+  });
+
+  it("offers to share again once no class has it", async () => {
+    open(published([1, "4A"]), {
+      "DELETE /api/teacher/lessons/7/publish/1": [
+        200,
+        lessonDetail({ status: "approved", approved_at: "2026-12-26T10:00:00Z" }),
+      ],
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Stop sharing with class 4A" }),
+    );
+    await userEvent.click(panel().getByRole("button", { name: "Yes, stop sharing with 4A" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Share with your classes" }),
+    ).toBeInTheDocument();
+    expect(panel().getByRole("status")).toHaveTextContent("Class 4A no longer sees this lesson.");
+    expect(screen.queryByRole("heading", { name: "Exit ticket results" })).not.toBeInTheDocument();
+  });
+
+  it("shows why stopping failed", async () => {
+    open(published([1, "4A"]), {
+      "DELETE /api/teacher/lessons/7/publish/1": [
+        404,
+        { detail: "This lesson is not shared with class 4A." },
+      ],
+    });
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Stop sharing with class 4A" }),
+    );
+    await userEvent.click(panel().getByRole("button", { name: "Yes, stop sharing with 4A" }));
+
+    expect(await panel().findByRole("alert")).toHaveTextContent("not shared with class 4A");
+  });
+
   it("has no accessibility problems", async () => {
     const { container } = open(READY);
 
     await screen.findByRole("checkbox", { name: /Class 4A/ });
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("has no accessibility problems while asking to stop sharing", async () => {
+    const { container } = open(published([1, "4A"]));
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Stop sharing with class 4A" }),
+    );
     expect(await axeViolations(container)).toEqual([]);
   });
 });

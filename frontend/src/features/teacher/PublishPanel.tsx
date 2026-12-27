@@ -1,6 +1,11 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { usePublishLesson, type LessonDetail } from "../../api/lessons";
+import {
+  usePublishLesson,
+  useUnshareLesson,
+  type LessonDetail,
+  type Publication,
+} from "../../api/lessons";
 import { useMyClasses, type ClassSummary } from "../../api/teacher";
 import { formatDate } from "./format";
 
@@ -10,14 +15,16 @@ function suits(lesson: LessonDetail, schoolClass: ClassSummary) {
 
 /**
  * Give the lesson to the teacher's classes. Publishing is the teacher's approval: after it the
- * students of those classes see the lesson, and its content can no longer be changed. Classes
- * of the lesson's board and grade are ticked to start with.
+ * students of those classes see the lesson, and its content cannot be changed while it is shared.
+ * Classes of the lesson's board and grade are ticked to start with. Sharing can be stopped per
+ * class; the students' answers are kept.
  */
 export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
   const classes = useMyClasses();
   const publish = usePublishLesson(lesson.id);
   const [picked, setPicked] = useState<Set<number> | null>(null);
   const [problem, setProblem] = useState("");
+  const [stopped, setStopped] = useState("");
 
   const publishedIds = new Set(lesson.published_to.map((p) => p.class_id));
   const open = (classes.data ?? []).filter((c) => !publishedIds.has(c.id));
@@ -41,6 +48,7 @@ export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
       return;
     }
     setProblem("");
+    setStopped("");
     publish.mutate(ids, { onSuccess: () => setPicked(null) });
   }
 
@@ -52,15 +60,24 @@ export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
       {published ? (
         <ul className="published-list">
           {lesson.published_to.map((p) => (
-            <li key={p.class_id}>
-              <strong>Class {p.label}</strong> since {formatDate(p.published_at)}
-            </li>
+            <SharedClass
+              key={p.class_id}
+              lessonId={lesson.id}
+              publication={p}
+              onStopped={() => setStopped(`Class ${p.label} no longer sees this lesson.`)}
+            />
           ))}
         </ul>
       ) : (
         <p>
           When you publish, the students in these classes can open the lesson: each child chooses
-          the version that suits them. After that the lesson can no longer be changed.
+          the version that suits them. While it is shared the lesson cannot be changed, and you can
+          stop sharing it at any time.
+        </p>
+      )}
+      {stopped && (
+        <p role="status" className="publish-stopped">
+          {stopped} Their answers are kept.
         </p>
       )}
 
@@ -110,5 +127,80 @@ export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
         </form>
       )}
     </section>
+  );
+}
+
+/**
+ * One class the lesson is shared with, and its "Stop sharing" button. Stopping asks first,
+ * because the children of that class lose the lesson from their trail.
+ */
+function SharedClass({
+  lessonId,
+  publication,
+  onStopped,
+}: {
+  lessonId: number;
+  publication: Publication;
+  onStopped: () => void;
+}) {
+  const unshare = useUnshareLesson(lessonId);
+  const [asking, setAsking] = useState(false);
+  const question = useRef<HTMLParagraphElement>(null);
+  const label = publication.label;
+
+  useEffect(() => {
+    if (asking) question.current?.focus();
+  }, [asking]);
+
+  return (
+    <li className="shared-class">
+      <span>
+        <strong>Class {label}</strong> since {formatDate(publication.published_at)}
+      </span>
+      {!asking ? (
+        <button
+          type="button"
+          className="btn btn-quiet"
+          aria-label={`Stop sharing with class ${label}`}
+          onClick={() => setAsking(true)}
+        >
+          Stop sharing
+        </button>
+      ) : (
+        <div className="stop-sharing">
+          <p ref={question} tabIndex={-1}>
+            Stop sharing with class {label}? Its students will no longer see this lesson. Their
+            exit-ticket answers are kept, and come back if you share it again.
+          </p>
+          {unshare.isError && (
+            <p role="alert" className="form-error">
+              {unshare.error.message}
+            </p>
+          )}
+          <div className="stop-sharing-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={unshare.isPending}
+              // The row goes away once the class is removed, so wait on the promise rather
+              // than a per-call callback, which would not run after the row has gone.
+              onClick={() =>
+                unshare.mutateAsync(publication.class_id).then(onStopped, () => undefined)
+              }
+            >
+              {unshare.isPending ? "Stopping…" : `Yes, stop sharing with ${label}`}
+            </button>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              disabled={unshare.isPending}
+              onClick={() => setAsking(false)}
+            >
+              Keep sharing
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
   );
 }

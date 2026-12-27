@@ -235,6 +235,7 @@ services (section 1).
 - 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF. Each trail page has its audio (play, pause, stop, and the words), its summary and its worksheet, and prints the worksheet on one A4 page.
 - 7.4 Exit tickets on screen, with answers stored per username: slip A "before you start" and slip B "when you finish", each answered once. Interface words are English for now; Tamil and Hindi interface words are to be agreed (SKILL.md section 1).
 - 7.5 Teacher results view per topic. On the lesson page, once it is shared: per class, how many students answered each slip, each question with its answer and how many got it right, each student's answers marked right or not, and the students with fewer than half right after the lesson ("may need help"). Names only where consent is recorded, usernames otherwise. "Check for new answers" fetches them again.
+- 7.6 Stop sharing: on the lesson page, each class it is shared with has "Stop sharing", which asks first. That class's students no longer see the lesson; their exit-ticket answers are kept and show again if it is shared again. Once no class has it, the lesson is approved but not published, and can be changed again (then it needs the checks again before sharing).
 
 **Done when:** a student uses published content and answers the exit tickets; the teacher sees the results; the student screens match the chosen design (D2).
 

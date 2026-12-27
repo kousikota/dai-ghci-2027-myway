@@ -1802,7 +1802,41 @@ button:disabled {
 
 .published-list {
   margin: 0.25rem 0 0.75rem;
-  padding-left: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.shared-class {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.stop-sharing {
+  flex-basis: 100%;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--clay);
+  border-radius: 8px;
+  background: var(--cream);
+}
+
+.stop-sharing p {
+  margin-top: 0;
+}
+
+.stop-sharing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.publish-stopped {
+  color: var(--leaf-dark);
+  font-weight: 700;
 }
 
 .publish-classes {

@@ -537,6 +537,68 @@ def test_publishing_twice_to_the_same_class_is_harmless(
     assert [p["label"] for p in lesson["published_to"]] == ["4A"]
 
 
+def test_stopping_sharing_hides_the_lesson_and_keeps_the_answers(
+    client: TestClient, class_4a: SchoolClass, student: Student
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    client.post("/api/auth/logout")
+    sign_in_student(client)
+    topic = client.get(f"/api/student/topics/{lesson_id}").json()
+    slip_a = [q["options"][0] for q in topic["exit_ticket"]["a"]]
+    client.post(f"/api/student/topics/{lesson_id}/exit-tickets/a", json={"answers": slip_a})
+    client.post("/api/auth/logout")
+
+    sign_in_teacher(client)
+    lesson = client.delete(f"/api/teacher/lessons/{lesson_id}/publish/{class_4a.id}").json()
+    assert lesson["published_to"] == []
+    assert lesson["status"] == "approved"
+    assert client.get(f"/api/teacher/lessons/{lesson_id}/results").json()["classes"] == []
+    client.post("/api/auth/logout")
+
+    sign_in_student(client)
+    assert client.get("/api/student/topics").json() == []
+    assert client.get(f"/api/student/topics/{lesson_id}").status_code == 404
+    client.post("/api/auth/logout")
+
+    # Shared again: the student's earlier answers are still there.
+    sign_in_teacher(client)
+    client.post(f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_4a.id})
+    results = client.get(f"/api/teacher/lessons/{lesson_id}/results").json()
+    assert results["classes"][0]["students"][0]["slip_a"]["answers"] == slip_a
+    client.post("/api/auth/logout")
+    sign_in_student(client)
+    assert client.get("/api/student/topics").json()[0]["answered"] == ["a"]
+
+
+def test_a_lesson_no_longer_shared_can_be_changed_again(
+    client: TestClient, class_4a: SchoolClass
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    pack = client.get(f"/api/teacher/lessons/{lesson_id}").json()["pack"]
+    client.delete(f"/api/teacher/lessons/{lesson_id}/publish/{class_4a.id}")
+
+    lesson = client.put(f"/api/teacher/lessons/{lesson_id}/pack", json=pack).json()
+
+    assert lesson["status"] == "generated"
+
+
+def test_stopping_sharing_needs_a_class_the_lesson_is_shared_with(
+    client: TestClient, class_4a: SchoolClass, other_teacher_class: SchoolClass
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+
+    others = client.delete(f"/api/teacher/lessons/{lesson_id}/publish/{other_teacher_class.id}")
+    assert others.status_code == 404
+    assert client.delete(f"/api/teacher/lessons/{lesson_id}/publish/999").status_code == 404
+    client.delete(f"/api/teacher/lessons/{lesson_id}/publish/{class_4a.id}")
+    again = client.delete(f"/api/teacher/lessons/{lesson_id}/publish/{class_4a.id}")
+    assert again.status_code == 404
+    assert "not shared with class 4A" in again.json()["detail"]
+
+
 # --- access control -------------------------------------------------------------------------
 
 
@@ -576,6 +638,7 @@ def test_a_teacher_cannot_publish_to_another_teachers_class(
         ("GET", "/api/teacher/lessons"),
         ("POST", "/api/teacher/lessons/1/approve"),
         ("POST", "/api/teacher/lessons/1/publish"),
+        ("DELETE", "/api/teacher/lessons/1/publish/1"),
         ("GET", "/api/teacher/lessons/1/results"),
     ],
 )
