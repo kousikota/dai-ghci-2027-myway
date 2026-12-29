@@ -24,6 +24,7 @@ def app(tmp_path: Path) -> FastAPI:
             files_dir=str(tmp_path / "files"),
             textbooks_dir=str(tmp_path / "textbooks"),
             packs_dir=str(tmp_path / "packs"),
+            demo_photos_dir=str(tmp_path / "demo_photos"),
         )
     )
 

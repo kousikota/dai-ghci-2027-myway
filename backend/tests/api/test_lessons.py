@@ -14,7 +14,13 @@ from sqlalchemy.orm import Session
 from app.schemas.pack import Pack
 from app.services.accounts import create_class, create_student, create_teacher
 from app.storage.models import SchoolClass, Student, Teacher
-from tests.helpers import example_spec, sign_in_student, sign_in_teacher
+from tests.helpers import (
+    example_spec,
+    page_photo,
+    sign_in_student,
+    sign_in_teacher,
+    write_photo_library,
+)
 
 CHAPTER = "sk-4-maths-2"
 
@@ -407,6 +413,81 @@ def test_a_photo_is_linked_only_to_a_chapter_of_its_board_class_and_subject(
     assert link(lesson["id"], CHAPTER).status_code == 422  # a class 4 chapter
     assert link(lesson["id"], "no-such-chapter").status_code == 404
     assert link(create_lesson(client), "sk-4-maths-1").status_code == 409  # not a photo lesson
+
+
+def upload(client: TestClient, image: bytes, **fields: str) -> dict[str, Any]:
+    data = {"board": "NCERT", "grade": "6", "subject": "science", "language": "en"}
+    response = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("page.png", image, "image/png")},
+        data={**data, **fields},
+    )
+    assert response.status_code == 201, response.text
+    lesson: dict[str, Any] = response.json()
+    return lesson
+
+
+def test_a_known_photo_brings_its_text_and_its_chapter(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    write_photo_library(
+        tmp_path / "demo_photos",
+        {
+            "image": page_photo(1),
+            "chapter_id": CHAPTER,
+            "title": "Sharing equally",
+            "text": "Four friends share eight rotis.",
+            "unsure": [],
+        },
+    )
+    sign_in_teacher(client)
+
+    # The form says NCERT class 6 science; the page is known to be from a class 4 maths chapter.
+    lesson = upload(client, page_photo(1, image_format="WEBP"))
+
+    assert lesson["chapter_id"] == CHAPTER
+    assert (lesson["board"], lesson["grade"], lesson["subject"]) == ("Samacheer Kalvi", 4, "maths")
+    assert lesson["title"] == "Sharing equally"
+    assert lesson["source_text"] == "Four friends share eight rotis."
+    assert lesson["source_unsure"] == []
+    assert lesson["status"] == "draft"
+
+    # A title typed on the form is kept.
+    assert upload(client, page_photo(1), title="My page")["title"] == "My page"
+
+
+def test_a_known_photo_with_no_chapter_keeps_the_class_chosen_on_the_form(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    write_photo_library(
+        tmp_path / "demo_photos",
+        {"image": page_photo(1), "title": "Board notes", "text": "Notes.", "unsure": ["line 2"]},
+        {"image": page_photo(2), "chapter_id": "no-such-chapter", "title": "Lost", "text": "Text."},
+    )
+    sign_in_teacher(client)
+
+    for image, title in ((page_photo(1), "Board notes"), (page_photo(2), "Lost")):
+        lesson = upload(client, image)
+
+        assert lesson["chapter_id"] is None
+        assert (lesson["board"], lesson["grade"], lesson["subject"]) == ("NCERT", 6, "science")
+        assert lesson["title"] == title
+    assert upload(client, page_photo(1))["source_unsure"] == ["line 2"]
+
+
+def test_a_photo_that_is_not_known_is_read_by_the_reader(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    write_photo_library(
+        tmp_path / "demo_photos", {"image": page_photo(1), "title": "Known", "text": "Known text."}
+    )
+    sign_in_teacher(client)
+
+    lesson = upload(client, page_photo(3))
+
+    assert lesson["title"] == "Untitled lesson"
+    assert lesson["source_text"] != "Known text."
+    assert lesson["source_unsure"]  # the fake reader always flags one part
 
 
 def test_a_file_that_is_not_a_photo_is_refused(client: TestClient, teacher: Teacher) -> None:

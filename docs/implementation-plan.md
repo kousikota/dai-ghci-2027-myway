@@ -78,7 +78,7 @@ dai-ghci-2027-myway/
 │   │   ├── prompts/             # versioned prompt files
 │   │   ├── storage/             # SQLite models and queries
 │   │   └── templates/print/     # handout, exit-ticket, teacher-key templates
-│   ├── app/seed.py              # demo teacher, classes 4A and 6B, 4 fictional students
+│   ├── app/seed.py              # demo teacher, classes 3A, 4A and 6B, 6 fictional students
 │   ├── app/library/             # chapter lists (committed) and the one-time NCERT download
 │   ├── data/                    # git-ignored: textbooks/, packs/ (+ preview/), demo_photos/
 │   └── tests/                   # unit/, api/, fixtures/
@@ -137,7 +137,7 @@ or push without the user's confirmation.
 - 1.1 User and class models; teacher (email) and student (username) records; optional display name with a consent flag.
 - 1.2 Username generator (`4A24`), with tests for format, duplicates and invalid input.
 - 1.3 Argon2 password hashing, sign-in and sign-out, session cookie, and role guards.
-- 1.4 Seed script: one teacher, 4 fictional students in two classes (4A and 6B).
+- 1.4 Seed script: one teacher, 6 fictional students in three classes (3A, 4A and 6B). 3A was added for the class 3 demo photo.
 - 1.5 Sign-in screens for teacher and student, routed to separate home screens.
 - 1.6 Teacher sign-up page, as a preview: it checks the details but creates no account, and says so. The prototype signs in with the seeded demo accounts. A later phase makes sign-up create real teacher accounts, then lets teachers create classes and students (the roster, P1).
 
@@ -198,7 +198,7 @@ Built in M2, ahead of later milestones: photo upload checks (type, size, rotatio
 The provider comparison was dropped: the office laptop may not install models or call hosted AI
 services (section 1).
 - 3.1 Ready-made pack library in the app: Generate uses a stored pack when one exists; `MYWAY_READY_MADE_ONLY`; the chapter list shows which languages have one; a damaged pack is reported. **Done.**
-- 3.2 Demo photo library: the team's prepared photos, each stored with its extracted text and pack, matched by a perceptual hash. **Waiting for the team's photos** in `backend/data/demo_photos/inbox/`.
+- 3.2 Demo photo library: the team's prepared photos are listed in `backend/data/demo_photos/library.json` (gitignored) with the text on the page and the library chapter the page is from. An uploaded photo is matched by a difference hash made with Pillow, so a resized, re-saved, brighter or darker copy is recognised; a different photograph of the same page is not. A recognised photo brings its text and title, is linked to its chapter, and takes the chapter's board, class and subject whatever was chosen on the form. **Done** for the first two photos: NCERT class 6 Science "Beyond Earth" (page 233, Stars and Constellations) and class 3 English "Thank God!", each with an English pack.
 - 3.3 Packs for the demo scope: NCERT classes 4, 5 and 6, 2 chapters per subject (20 chapters) in English, plus Tamil and Hindi for Equal Groups (class 4), Journey of a River (class 5) and Exploring Magnets (class 6): 26 packs. Each passes the validator and a check that no run of 10 or more words is copied from the book. **Done**; the Tamil and Hindi packs need one read by a native speaker.
 - 3.4 Colourful, photocopy-safe handouts: one colour per section, never per pathway; classes 3-4 also get section icons and a decorated header. **Done.**
 - 3.5 Docs: this plan, `providers.md` and `SKILL.md`. **Done.**

@@ -35,6 +35,10 @@ class Settings(BaseSettings):
     # fake provider's placeholder pack.
     ready_made_only: bool = False
 
+    # The demo's known photos: pages prepared ahead of time, listed in library.json with their
+    # text and chapter, and recognised on upload. Never committed: they are textbook pages.
+    demo_photos_dir: str = "./data/demo_photos"
+
     # AI providers. The prototype runs no AI model of its own (it uses ready-made packs), so
     # only the fake providers exist, for tests and for lessons without a ready-made pack.
     extraction_provider: Literal["fake"] = "fake"

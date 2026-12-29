@@ -34,7 +34,9 @@ Fictional demo data only. These passwords are public on purpose.
 
 | Who | Sign in with | Password |
 |---|---|---|
-| Teacher (classes 4A and 6B) | `teacher@myway.demo` | `teach-demo-2027` |
+| Teacher (classes 3A, 4A and 6B) | `teacher@myway.demo` | `teach-demo-2027` |
+| Student, class 3A | `3A5` | `lotus63` |
+| Student, class 3A | `3A12` | `panda29` |
 | Student, class 4A | `4A7` | `mango42` |
 | Student, class 4A (has a name, with recorded consent) | `4A24` | `kite17` |
 | Student, class 6B | `6B3` | `river58` |

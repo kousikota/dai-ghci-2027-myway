@@ -91,6 +91,8 @@ Always follow these principles:
    - **A photo** (upload or camera): the teacher's own class, such as 4A, which gives the board and
      the grade (each class has a board), then subject and language. The board and grade cannot be
      read from a photo, so they are never guessed. A teacher with no classes picks board and grade.
+     The one exception is a photo the demo already knows (section 5): its chapter is certain, so
+     the lesson takes that chapter's board, class and subject.
 3. For a photo: on the review page the teacher checks the text read from it, with unsure parts
    highlighted, gives the lesson a title, and may say which library chapter the page is from. Then
    "Make the content".
@@ -236,7 +238,7 @@ Use provider interfaces so OCR, LLM, speech and speech-to-text providers can be 
 The team laptop is an office machine where no AI model may be installed and no hosted AI service
 called. So for the hackathon prototype:
 - **Content** is made ahead of time with Claude Code and this skill (`references/content-generation.md`), saved as `backend/data/packs/<chapter id>.<language>.json`, and served by Generate. Packs are adapted from copyright books, so they are never committed. Each must pass the app's validator, copy no run of 10 or more words from the book, and be reviewed; Tamil and Hindi packs also need a native speaker's read.
-- **Photos**: a photo of a page from a prepared chapter uses that chapter's pack, once the teacher links it on the review page. Other demo photos are to be prepared ahead of time and stored with their text and pack, matched by an image fingerprint (not built yet).
+- **Photos**: the demo photos are prepared ahead of time and listed in `backend/data/demo_photos/library.json` with the text on the page and the library chapter it is from. An uploaded copy is recognised by a picture fingerprint (resized or re-saved copies match; a different photograph of the same page does not). A recognised photo brings its text and title, is linked to its chapter and takes the chapter's board, class and subject, whatever was chosen on the form. Any other photo of a page from a prepared chapter uses that chapter's pack once the teacher links it on the review page.
 - **Demo mode** (`MYWAY_READY_MADE_ONLY=true`): a chapter with no pack in the chosen language is refused before a draft lesson is made, so no dead-end drafts appear; a photo with no linked chapter is refused at "Make the content", with a message that says to choose a chapter marked "(ready)".
 - **Audio**: the browser's built-in voices read the scripts. MP3 download is dropped for the prototype.
 - The app keeps its provider interfaces, so a real product can switch to the open-weight models in `references/providers.md`.

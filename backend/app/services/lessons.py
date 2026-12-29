@@ -35,6 +35,7 @@ from app.services.curriculum import Subject, chapter_text, get_chapter, subject_
 from app.services.generation import generate_pack, symbols_for
 from app.services.ingestion import clean_image, store_image
 from app.services.pack_library import DamagedPack, ready_made_languages, ready_made_pack
+from app.services.photo_library import find_photo
 from app.services.validation import ValidationReport, validate_pack
 from app.storage.db import utcnow
 from app.storage.models import (
@@ -140,23 +141,37 @@ def create_from_image(
     subject: Subject,
     language: Language,
     title: str,
+    photos_dir: Path | None = None,
 ) -> Lesson:
+    """A draft lesson from a photo, with the text read from it for the teacher to check.
+
+    A photo from the demo's known photos (photos_dir) brings its prepared text and title. When
+    its page is from a library chapter, the lesson is linked to that chapter and takes the
+    chapter's board, class and subject, whatever was chosen on the form: the page is known.
+    """
     try:
         jpeg = clean_image(image, max_bytes)
     except ValueError as error:
         raise Invalid(str(error)) from error
-    extracted = providers.extraction.extract_text(jpeg, language)
+    known = find_photo(jpeg, photos_dir) if photos_dir is not None else None
+    chapter = get_chapter(known.chapter_id) if known and known.chapter_id else None
+    if known is not None:
+        text, unsure, known_title = known.text, list(known.unsure), known.title
+    else:
+        extracted = providers.extraction.extract_text(jpeg, language)
+        text, unsure, known_title = extracted.text, list(extracted.unsure), ""
     lesson = Lesson(
         teacher_id=teacher.id,
         source="image",
         image_file=store_image(jpeg, files_dir),
-        title=title.strip() or "Untitled lesson",
-        board=board,
-        grade=grade,
-        subject=subject,
+        chapter_id=chapter.id if chapter else None,
+        title=title.strip() or known_title or "Untitled lesson",
+        board=chapter.board if chapter else board,
+        grade=chapter.grade if chapter else grade,
+        subject=chapter.subject if chapter else subject,
         language=language,
-        source_text=extracted.text,
-        source_unsure=list(extracted.unsure),
+        source_text=text,
+        source_unsure=unsure,
     )
     db.add(lesson)
     db.commit()

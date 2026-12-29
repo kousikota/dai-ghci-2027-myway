@@ -105,6 +105,7 @@ def create_image_lesson(
         subject=subject,
         language=language,
         title=title,
+        photos_dir=Path(settings.demo_photos_dir),
     )
     return lessons.to_out(lesson)
 
