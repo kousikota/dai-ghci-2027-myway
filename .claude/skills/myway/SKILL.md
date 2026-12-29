@@ -55,10 +55,13 @@ Never diagnose dyslexia or label a student as a slow learner. These are learning
 |---|---|
 | Pitch (explaining the idea only) | Curiosity-Booster, Slow-Learner Scaffolded, Dyslexia-Friendly |
 | Teacher screens, teacher key, code | Curiosity Booster, Scaffolded Learning, Accessible Learning |
-| Student screens | Names that describe the activity, not the child: "Explore more", "Step by step", "Read and listen" (final wording and Tamil and Hindi versions to be agreed) |
+| Student screens | Names that describe the activity, not the child: "Explore more", "Step by step", "Read and listen". Final in English; Tamil and Hindi versions to be agreed |
 | Printed handouts | No name: only the neutral symbol at the top |
 
 Never show the pitch names in the product.
+
+On screen each version has its own colour (blue, amber, purple), on both student and teacher
+screens. Printed handouts never do: colour there belongs to a section, so the three still look alike.
 
 ## 2. Product Principles
 
@@ -82,27 +85,51 @@ Always follow these principles:
 ### Teacher journey
 
 1. Teacher signs in with email and password.
-2. Starts from an image (upload or camera) or picks a preset chapter from the library.
-3. Confirms grade, subject, chapter and language (pre-filled from the image where possible).
-4. For an image: reviews the extracted text, with unreadable parts highlighted, and corrects it.
-5. AI generates the three learning pathways, with visuals, exit tickets and audio.
-6. Teacher previews, edits and approves the material.
-7. Teacher then does any of:
+2. Starts a lesson from one form with two modes:
+   - **A chapter**: board, class (3-6), subject, chapter and language. The content is made in the
+     same step.
+   - **A photo** (upload or camera): the teacher's own class, such as 4A, which gives the board and
+     the grade (each class has a board), then subject and language. The board and grade cannot be
+     read from a photo, so they are never guessed. A teacher with no classes picks board and grade.
+3. For a photo: on the review page the teacher checks the text read from it, with unsure parts
+   highlighted, gives the lesson a title, and may say which library chapter the page is from. Then
+   "Make the content".
+4. The three learning pathways are made, with visuals, exit tickets and audio.
+5. Teacher previews the material: summary, worksheet and audio for each version, the exit tickets
+   and the teacher key. (Editing the content on screen is not built yet; the API accepts edits.)
+6. Teacher then does any of:
    - **Print**: chooses any combination of the three handouts, the exit tickets and the teacher key.
-   - **Download**: chooses PDF, audio (MP3) or both.
-   - **Publish** (teachers only): makes the topic visible to a class, such as 4A.
-8. Teacher reviews exit-ticket results for the class.
+   - **Download**: PDF, through the browser's print. (MP3 is dropped for the prototype.)
+   - **Publish** (teachers only): ticks their classes; those of the lesson's board and grade are
+     ticked to start with. **Publishing is the teacher's approval**: it runs the content checks,
+     and there is no separate approve step on screen. While a lesson is shared it cannot be changed.
+   - **Stop sharing**, per class, after a confirm step. That class no longer sees the lesson; its
+     exit-ticket answers are kept and show again if the lesson is shared again. With no class left,
+     the lesson can be changed again, and is checked again when next published.
+7. Teacher reviews exit-ticket results on the lesson page, per class: how many answered each slip,
+   each question with its answer and how many got it right, each student's answers, and who "may
+   need help" (fewer than half right on the slip answered after the lesson).
+
+A new lesson made from the same chapter is a separate lesson: it never overwrites one already
+shared. To replace a lesson, the teacher stops sharing the old one.
 
 ### Student journey
 
 Students use a classroom device or a parent's phone; no student needs their own device.
 
 1. Student signs in with a username and password. The username is grade, section and roll number, such as `4A24`.
-2. Student sees the topics published to their class.
-3. Student opens any or all of the three versions, and reads or listens.
-4. Student prints, or downloads PDF, audio or both, to use offline.
-5. Student answers the exit tickets on screen.
+2. Student sees "My trail": the topics published to their class as numbered stops, oldest first,
+   each marked New, Keep going or Finished, with a count of exit tickets still to do.
+3. Student opens a topic and chooses any or all of the three versions. Each has "Listen" (the
+   device's voice, with the words available), a short summary and the worksheet with its hints.
+4. Student prints the worksheet, or saves it as a PDF, on one A4 page.
+5. Student answers the exit tickets on screen: "Before you start" (after reading the textbook page)
+   and "When you finish" (after a version). Each slip is answered once, every question needs an
+   answer, and the child is told "It is not a test". Answers are not marked for the child.
 6. Application provides supportive hints and feedback (P1).
+
+Words on student screens follow the same rule as the handouts: never an answer, a pathway name, a
+level or the symbol mapping.
 
 ## 4. MVP Scope
 
@@ -113,18 +140,22 @@ The prototype has at most 3-5 users, seeded by a script. Roster management is no
 - Sign-in: teachers with email and password; students with a username (`<grade><section><roll>`, generated automatically) and password. Accounts are seeded by a script.
 - Image upload (textbook, blackboard, notes or other material), with compression on the device.
 - Preset chapter library, selected from dropdowns (board, grade, subject, chapter): the real NCERT Class 3-6 chapters, with their text downloaded once and kept off git (the books are copyright); Samacheer Kalvi placeholders until its books are added.
-- Text extraction with unreadable parts flagged, and teacher correction.
+- Text extraction with unreadable parts flagged, and teacher correction. A photo lesson can be linked to a library chapter of the same board, class and subject, so its prepared content is used.
 - Three differentiated pathways, each complete on its own: a summary, a handout with visuals, and an audio script.
 - Exit tickets: two questions before and two after, the same for every version.
 - One audio track per pathway: a story or puzzle (curiosity), a step-by-step walkthrough (scaffolded) and a narration of the sheet (accessible), as scripts and MP3 files. (Prototype: scripts read aloud by the browser's voice; no MP3.)
 - Content validation, with a "please check" list for the teacher.
-- Generated content preview, editing and approval.
+- Generated content preview, editing and approval. (Prototype: preview on screen; editing through the API only; approval happens on publish.)
 - Print, choosing parts: handouts, exit tickets, teacher key.
 - Download, choosing format: PDF, MP3 or both. Available to teachers and students. (Prototype: PDF only.)
-- Publish a topic to a class (teacher only).
+- Publish a topic to one or more classes, and stop sharing it with a class (teacher only).
 - Student screen: published topics, all three versions, audio player, print and download, exit tickets.
-- Teacher results view: exit-ticket answers per topic, by student username.
-- English, Tamil and Hindi.
+- Teacher results view: exit-ticket answers per topic and class, by student username.
+- English, Tamil and Hindi. (Prototype: lesson content in all three; the screens' own words in English.)
+
+Not built yet in the prototype: the three "how did it feel" faces on the on-screen exit ticket,
+recording which version a student opened, deleting a draft lesson in the app, and the end-to-end
+browser tests.
 
 ### P1 — High value
 
@@ -205,7 +236,8 @@ Use provider interfaces so OCR, LLM, speech and speech-to-text providers can be 
 The team laptop is an office machine where no AI model may be installed and no hosted AI service
 called. So for the hackathon prototype:
 - **Content** is made ahead of time with Claude Code and this skill (`references/content-generation.md`), saved as `backend/data/packs/<chapter id>.<language>.json`, and served by Generate. Packs are adapted from copyright books, so they are never committed. Each must pass the app's validator, copy no run of 10 or more words from the book, and be reviewed; Tamil and Hindi packs also need a native speaker's read.
-- **Photos**: the demo photos are prepared ahead of time and stored with their text and pack, matched by an image fingerprint.
+- **Photos**: a photo of a page from a prepared chapter uses that chapter's pack, once the teacher links it on the review page. Other demo photos are to be prepared ahead of time and stored with their text and pack, matched by an image fingerprint (not built yet).
+- **Demo mode** (`MYWAY_READY_MADE_ONLY=true`): a chapter with no pack in the chosen language is refused before a draft lesson is made, so no dead-end drafts appear; a photo with no linked chapter is refused at "Make the content", with a message that says to choose a chapter marked "(ready)".
 - **Audio**: the browser's built-in voices read the scripts. MP3 download is dropped for the prototype.
 - The app keeps its provider interfaces, so a real product can switch to the open-weight models in `references/providers.md`.
 
@@ -296,12 +328,16 @@ A student is known to the server by their username. A name is stored only where 
 | Owning teacher | Free-text notes about a child |
 | Display name: only when parental consent is recorded for that student | Anything not needed for the teacher's reports |
 | Exit-ticket answers per topic | |
-| Which versions of a topic the student opened | |
+
+Planned, not stored yet: which versions of a topic the student opened.
 
 - **Names need consent.** Each student record has a consent flag, recorded by the teacher. Without it, the name field stays empty and screens show the username. The name is shown only on teacher screens and in teacher reports.
 - **The prototype uses only fictional names and accounts,** clearly labelled as demo data. Never seed real children's names.
 - **Visible only to the teacher.** Student usernames and results are visible only to the teacher who owns the class. They are never sent to an AI provider, logs or analytics.
 - **Students see only their own class.** A student sees only topics published to their class, and only their own answers.
+- **Students never receive the answers.** What the server sends a student has no answers, explanations, teacher notes, pathway names or symbol mapping; it is removed on the server, not hidden on the screen.
+- **Stopping sharing keeps answers.** They belong to the student and the lesson, so they show again if the lesson is shared with that class again.
+- **Photos** are served only to the teacher who uploaded them, and lose their metadata on upload.
 - **Blackboard photos** may show children or name lists: never extract or store them.
 - **Deletion.** Teachers can delete a student or a class, and all of its data goes with it.
 - **Real pilot.** Before storing any real child's data, the pilot needs verifiable parental consent, a privacy notice, a retention period and a review against India's Digital Personal Data Protection Act 2023 and its Rules.
@@ -320,14 +356,17 @@ Backend:
 - Validation and error-handling tests.
 - AI output schema tests.
 - Look-alike tests: the three pathways have the same sections and question count, similar length, and no words that reveal the pathway.
-- Access-control tests: a student sees only their own class's topics and their own answers; only teachers can publish or get the teacher key; a teacher sees only their own classes.
+- Access-control tests: a student sees only their own class's topics and their own answers; only teachers can publish, stop sharing or get the teacher key; a teacher sees only their own classes.
+- Student-payload tests: nothing sent to a student contains an answer, an explanation, a teacher note, a pathway name or the symbol mapping.
+- Publishing tests: a draft or a pack with errors cannot be published; stopping sharing hides the lesson, keeps the answers, and lets the lesson be changed once no class has it.
 - Mock external AI providers.
 
 Frontend:
 - Component tests where appropriate.
 - Form validation tests.
 - API integration tests.
-- Accessibility checks.
+- Accessibility checks (axe) on each screen, including states such as a confirm step.
+- Student screens: no pathway name or answer appears.
 
 End-to-end:
 - Teacher signs in, uploads an image, and selects a preset chapter.
