@@ -16,6 +16,7 @@ import {
 import { LANGUAGE_VOICE_NAMES, toSegments } from "../../audio/speech";
 import { useSpeech } from "../../audio/useSpeech";
 import { ArrowLeftIcon, PrinterIcon } from "../../components/icons";
+import { AudioPlayer } from "../../components/AudioPlayer";
 import { labelsFor, pictureSrc, scriptLines } from "../teacher/packText";
 import { decodeImages, fitPages } from "../teacher/printFit";
 import { Questions } from "../teacher/Worksheets";
@@ -28,9 +29,18 @@ const VERSION_ABOUT: Record<VersionKey, string> = {
   read_and_listen: "Short lines and a friendly voice that reads along with you.",
 };
 
-const SLIP_TITLES: Record<Slip, { title: string; when: string }> = {
-  a: { title: "Before you start", when: "Answer these after reading your textbook page." },
-  b: { title: "When you finish", when: "Answer these after one of the trails." },
+/** when: on the slip's own page. step: on the lesson page, where the slip is one of three steps. */
+const SLIP_TITLES: Record<Slip, { title: string; when: string; step: string }> = {
+  a: {
+    title: "Before you start",
+    when: "Answer these after reading your textbook page.",
+    step: "Two quick questions, after you read your textbook page.",
+  },
+  b: {
+    title: "When you finish",
+    when: "Answer these after one of the trails.",
+    step: "Two quick questions, after you walk a trail.",
+  },
 };
 
 function isVersion(value: string | undefined): value is VersionKey {
@@ -115,54 +125,83 @@ export function TopicPage() {
   );
 }
 
+/**
+ * A lesson as three steps down the page, in the order a child does them: two questions before
+ * starting, one of the three trails, then two questions at the end.
+ */
 function TopicOverview({ topic }: { topic: Topic }) {
   return (
-    <section className="page">
+    <section className="page topic-page">
       <BackLink to="/student">My trail</BackLink>
       <TopicSign topic={topic}>
-        <p>Pick the trail you like best. You can walk all three.</p>
+        <p>Three steps: two quick questions, a trail, then two more questions.</p>
       </TopicSign>
 
-      <ul className="trail-cards">
-        {topic.versions.map((version) => (
-          <li key={version.key} className={`trail-card version-${version.key}`}>
-            <h2>{version.name}</h2>
-            <p>{VERSION_ABOUT[version.key]}</p>
-            <Link
-              className="btn trail-card-open"
-              to={`/student/topics/${topic.id}/trails/${version.key}`}
-              aria-label={`Open ${version.name}`}
-            >
-              Open
-            </Link>
-          </li>
-        ))}
-      </ul>
-
-      <section className="exit-bar" aria-labelledby="exit-title">
-        <div>
-          <h2 id="exit-title">Exit ticket</h2>
-          <p>Two quick questions before you start, and two when you finish. It is not a test.</p>
-        </div>
-        <ul className="exit-slips">
-          {(["a", "b"] as Slip[]).map((slip) => {
-            const done = topic.answered.includes(slip);
-            return (
-              <li key={slip}>
-                {done ? (
-                  <span className="exit-slip exit-slip-done">
-                    ✓ {SLIP_TITLES[slip].title}: done
-                  </span>
-                ) : (
-                  <Link className="btn exit-slip" to={`/student/topics/${topic.id}/exit/${slip}`}>
-                    {SLIP_TITLES[slip].title}
+      <ol className="lesson-steps" role="list">
+        <li>
+          <SlipStep topic={topic} slip="a" number={1} />
+        </li>
+        <li>
+          <section className="step-trails" aria-labelledby="trails-title">
+            <div className="step-head">
+              <span className="step-num" aria-hidden="true">
+                2
+              </span>
+              <div>
+                <h2 id="trails-title">Pick a trail</h2>
+                <p>Choose the one you like best. You can walk all three.</p>
+              </div>
+            </div>
+            <ul className="trail-cards">
+              {topic.versions.map((version) => (
+                <li key={version.key} className={`trail-card version-${version.key}`}>
+                  <h3>{version.name}</h3>
+                  <p>{VERSION_ABOUT[version.key]}</p>
+                  <Link
+                    className="btn trail-card-open"
+                    to={`/student/topics/${topic.id}/trails/${version.key}`}
+                    aria-label={`Open ${version.name}`}
+                  >
+                    Open
                   </Link>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </li>
+        <li>
+          <SlipStep topic={topic} slip="b" number={3} />
+        </li>
+      </ol>
+    </section>
+  );
+}
+
+/** One exit-ticket slip as a step: what it is, when to do it, and a button or a "done" mark. */
+function SlipStep({ topic, slip, number }: { topic: Topic; slip: Slip; number: number }) {
+  const { title, step } = SLIP_TITLES[slip];
+  const done = topic.answered.includes(slip);
+  const titleId = `slip-${slip}-title`;
+  return (
+    <section className={`step-bar${done ? " step-bar-done" : ""}`} aria-labelledby={titleId}>
+      <span className="step-num" aria-hidden="true">
+        {number}
+      </span>
+      <div className="step-text">
+        <h2 id={titleId}>{title}</h2>
+        <p>{step} It is not a test.</p>
+      </div>
+      {done ? (
+        <span className="exit-slip exit-slip-done">✓ Done</span>
+      ) : (
+        <Link
+          className="btn exit-slip"
+          to={`/student/topics/${topic.id}/exit/${slip}`}
+          aria-label={`${title}: answer the questions`}
+        >
+          Answer now
+        </Link>
+      )}
     </section>
   );
 }
@@ -348,7 +387,7 @@ function StudentPrint({
 
 /** The trail's audio, read by this device's own voice: nothing is sent online. */
 function ReadAloud({ script, topic }: { script: string; topic: Topic }) {
-  const speech = useSpeech(topic.language, 0.9);
+  const speech = useSpeech(topic.language);
   const { state } = speech;
   const lines = scriptLines(script);
   const playing = state.playing === "trail";
@@ -358,33 +397,7 @@ function ReadAloud({ script, topic }: { script: string; topic: Topic }) {
     <section className="panel read-aloud" aria-labelledby="listen-title">
       <h2 id="listen-title">Listen</h2>
       {canPlay ? (
-        <div className="audio-controls">
-          {!playing ? (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => speech.play("trail", toSegments(lines))}
-            >
-              Play
-            </button>
-          ) : state.paused ? (
-            <button type="button" className="btn btn-primary" onClick={speech.resume}>
-              Resume
-            </button>
-          ) : (
-            <button type="button" className="btn btn-primary" onClick={speech.pause}>
-              Pause
-            </button>
-          )}
-          {playing && (
-            <button type="button" className="btn btn-quiet" onClick={speech.stop}>
-              Stop
-            </button>
-          )}
-          <span role="status" className="audio-status">
-            {playing ? (state.paused ? "Paused" : "Playing…") : ""}
-          </span>
-        </div>
+        <AudioPlayer speech={speech} playKey="trail" segments={toSegments(lines)} />
       ) : (
         <p className="notice" role="note">
           This device cannot read aloud in {LANGUAGE_VOICE_NAMES[topic.language]} yet. Read the

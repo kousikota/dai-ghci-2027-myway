@@ -6,7 +6,7 @@ page is from. An uploaded photo is compared with them by a fingerprint of how it
 resized or re-saved copy of the same picture is still recognised. A different photograph of the
 same page is not: that needs a real text reader.
 
-    {"photos": [{"file": "inbox/page.png", "chapter_id": "ncert-fecu112",
+    {"photos": [{"file": "inbox/page.png", "chapter_id": "ncert-fecu112", "part": 1,
                  "title": "Stars and Constellations", "text": "...", "unsure": []}]}
 
 The folder is never committed: it holds textbook pages and their text, which are copyright.
@@ -40,6 +40,8 @@ class KnownPhoto:
     text: str
     unsure: tuple[str, ...]
     chapter_id: str | None
+    # Which part of that chapter the page belongs to (a chapter can have several lessons).
+    part: int = 1
 
 
 def fingerprint(image: bytes) -> int:
@@ -78,9 +80,10 @@ def _read_library(photos_dir: Path) -> tuple[KnownPhoto, ...]:
                     text=str(entry["text"]),
                     unsure=tuple(str(part) for part in entry.get("unsure", [])),
                     chapter_id=entry.get("chapter_id") or None,
+                    part=int(entry.get("part", 1)),
                 )
             )
-        except (OSError, KeyError, TypeError, AttributeError, UnidentifiedImageError):
+        except (OSError, KeyError, TypeError, ValueError, AttributeError, UnidentifiedImageError):
             logger.warning("A photo listed in the demo photo library could not be used.")
     return tuple(known)
 

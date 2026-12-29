@@ -34,7 +34,11 @@ from app.schemas.pack import Board, ExitQuestion, Language, Pack, PathwayKey
 from app.services.curriculum import Subject, chapter_text, get_chapter, subject_name
 from app.services.generation import generate_pack, symbols_for
 from app.services.ingestion import clean_image, store_image
-from app.services.pack_library import DamagedPack, ready_made_languages, ready_made_pack
+from app.services.pack_library import (
+    DamagedPack,
+    ready_made_pack,
+    ready_made_parts,
+)
 from app.services.photo_library import find_photo
 from app.services.validation import ValidationReport, validate_pack
 from app.storage.db import utcnow
@@ -88,19 +92,24 @@ def create_from_chapter(
     language: Language,
     textbooks_dir: Path,
     *,
-    ready_made_in: Path | None = None,
+    part: int = 1,
+    packs_dir: Path | None = None,
+    ready_made_only: bool = False,
 ) -> Lesson:
-    """A draft lesson from a library chapter.
+    """A draft lesson from a library chapter, for one of its parts.
 
-    With ready_made_in (the demo, which serves ready-made packs only), a chapter without a pack
-    in that language is refused here, so no draft is left behind that could never be made.
+    A lesson teaches one part of a chapter, so its title names the part when the part has a
+    prepared pack (packs_dir). With ready_made_only (the demo), a part without a pack in that
+    language is refused here, so no draft is left behind that could never be made.
     """
     chapter = get_chapter(chapter_id)
     if chapter is None:
         raise NotFound("That chapter is not in the library.")
-    if ready_made_in is not None and language not in ready_made_languages(
-        ready_made_in, chapter.id
-    ):
+    prepared = {p.part: p for p in ready_made_parts(packs_dir, chapter.id)} if packs_dir else {}
+    ready = prepared.get(part)
+    if part != 1 and ready is None:
+        raise NotFound("That part of the chapter is not in the library.")
+    if ready_made_only and (ready is None or language not in ready.languages):
         raise Conflict(
             f"There is no content prepared for this chapter in {LANGUAGE_NAMES[language]} yet. "
             "For the demo, choose a chapter marked (ready), in a language it is ready in."
@@ -115,7 +124,8 @@ def create_from_chapter(
         teacher_id=teacher.id,
         source="preset",
         chapter_id=chapter.id,
-        title=chapter.title,
+        chapter_part=part,
+        title=_part_title(chapter.title, ready.name if ready else ""),
         board=chapter.board,
         grade=chapter.grade,
         subject=chapter.subject,
@@ -126,6 +136,13 @@ def create_from_chapter(
     db.add(lesson)
     db.commit()
     return lesson
+
+
+def _part_title(chapter_title: str, part_name: str) -> str:
+    """ "Equal Groups: Groups and tens": the chapter, then the part of it the lesson teaches."""
+    if not part_name or part_name.casefold() == chapter_title.casefold():
+        return chapter_title
+    return f"{chapter_title}: {part_name}"[:200]
 
 
 def create_from_image(
@@ -165,6 +182,7 @@ def create_from_image(
         source="image",
         image_file=store_image(jpeg, files_dir),
         chapter_id=chapter.id if chapter else None,
+        chapter_part=known.part if known and chapter else 1,
         title=title.strip() or known_title or "Untitled lesson",
         board=chapter.board if chapter else board,
         grade=chapter.grade if chapter else grade,
@@ -207,12 +225,18 @@ def update_source(
     title: str,
     source_text: str,
     chapter_id: str | None | object = _KEEP,
+    chapter_part: int = 1,
 ) -> Lesson:
-    """The teacher's corrections, and for a photo, the library chapter its page comes from."""
+    """The teacher's corrections, and for a photo, the library chapter (and the part of it) its
+    page comes from."""
     if lesson.status not in ("draft", "generated"):
         raise Conflict("The source can be changed only before the lesson is approved.")
-    if chapter_id is not _KEEP and chapter_id != lesson.chapter_id:
+    if chapter_id is not _KEEP and (chapter_id, chapter_part) != (
+        lesson.chapter_id,
+        lesson.chapter_part,
+    ):
         lesson.chapter_id = _photo_chapter(lesson, cast(str | None, chapter_id))
+        lesson.chapter_part = chapter_part if lesson.chapter_id else 1
     lesson.title = title
     lesson.source_text = source_text
     db.commit()
@@ -259,7 +283,9 @@ def _ready_made(lesson: Lesson, packs_dir: Path) -> Pack | None:
     if lesson.chapter_id is None:
         return None
     try:
-        return ready_made_pack(packs_dir, lesson.chapter_id, cast(Language, lesson.language))
+        return ready_made_pack(
+            packs_dir, lesson.chapter_id, cast(Language, lesson.language), lesson.chapter_part
+        )
     except DamagedPack as error:
         raise Conflict(
             f"The ready-made pack for this chapter could not be read ({error}). "
@@ -422,6 +448,7 @@ def to_out(lesson: Lesson) -> LessonOut:
         {
             **_summary_fields(lesson),
             "chapter_id": lesson.chapter_id,
+            "chapter_part": lesson.chapter_part,
             "has_image": lesson.image_file is not None,
             "source_text": lesson.source_text,
             "source_unsure": lesson.source_unsure,
@@ -455,9 +482,12 @@ def _answered(db: Session, student: Student, lesson_id: int) -> list[Slip]:
 
 def _topic_fields(db: Session, student: Student, publication: Publication) -> dict[str, object]:
     lesson = publication.lesson
+    chapter = get_chapter(lesson.chapter_id) if lesson.chapter_id else None
     return {
         "id": lesson.id,
         "title": lesson.title,
+        "chapter": chapter.title if chapter else None,
+        "chapter_part": lesson.chapter_part,
         "subject": lesson.subject,
         "subject_name": _subject_name(lesson),
         "grade": lesson.grade,

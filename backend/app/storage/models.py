@@ -98,6 +98,8 @@ class Lesson(Base):
     teacher_id: Mapped[int] = mapped_column(ForeignKey("teachers.id", ondelete="CASCADE"))
     source: Mapped[str] = mapped_column(String(10))
     chapter_id: Mapped[str | None] = mapped_column(String(40), default=None)
+    # Which part of the chapter the lesson teaches: a chapter can have several prepared lessons.
+    chapter_part: Mapped[int] = mapped_column(default=1, server_default="1")
     # Stored file name inside settings.files_dir, for lessons made from a photo.
     image_file: Mapped[str | None] = mapped_column(String(80), default=None)
     title: Mapped[str] = mapped_column(String(200))

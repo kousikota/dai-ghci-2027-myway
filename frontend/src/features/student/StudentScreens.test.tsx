@@ -1,14 +1,23 @@
-import { screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "../../App";
+import { timing } from "../../audio/speech";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 
 const STUDENT = { role: "student", id: 2, username: "4A24", grade: 4, section: "A" };
 
-function summary(id: number, title: string, answered: string[] = []) {
+function summary(
+  id: number,
+  title: string,
+  answered: string[] = [],
+  more: Record<string, unknown> = {},
+) {
   return {
+    chapter: null,
+    chapter_part: 1,
+    ...more,
     id,
     title,
     subject: "maths",
@@ -66,23 +75,175 @@ function signedIn(routes: Parameters<typeof mockApi>[0] = {}) {
   });
 }
 
+/** A stand-in for the device's voice: it records what it is asked to say, and how fast. */
+function installVoice() {
+  const spoken: { text: string; rate: number; onend: (() => void) | null }[] = [];
+  class FakeUtterance {
+    text: string;
+    voice: unknown = null;
+    lang = "";
+    rate = 1;
+    onend: (() => void) | null = null;
+    onerror: (() => void) | null = null;
+    constructor(text: string) {
+      this.text = text;
+    }
+  }
+  vi.stubGlobal("speechSynthesis", {
+    speak: (utterance: FakeUtterance) => spoken.push(utterance),
+    cancel: () => {},
+    getVoices: () => [{ name: "Heera", lang: "en-IN", localService: true }],
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
+  return spoken;
+}
+
 describe("Student screens", () => {
-  it("shows the lessons shared with the class as stops on a trail, oldest first", async () => {
+  const savedTiming = { ...timing };
+  afterEach(() => {
+    Object.assign(timing, savedTiming);
+    // Close the page first: it stops the voice as it goes, so the voice must still be there.
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("lets the student change the speed and the place while listening", async () => {
+    const user = userEvent.setup();
+    timing.pause = 0;
+    timing.speedChange = 0;
+    const spoken = installVoice();
     signedIn();
+    renderWithProviders(<App />, { route: "/student/topics/3/trails/read_and_listen" });
+
+    const listen = within(await screen.findByRole("region", { name: "Listen" }));
+    const player = within(listen.getByRole("group", { name: "Audio player" }));
+    expect(player.getByRole("button", { name: /^Speed 1x/ })).toHaveTextContent("1×");
+
+    await user.click(player.getByRole("button", { name: "Play" }));
+    expect(spoken[0]).toMatchObject({ text: "Hello from Read and listen.", rate: 1 });
+
+    // Each press of the speed button gives the next speed: 1x, 1.5x, 2x. The sentence being
+    // read starts again at the new speed, without waiting for the next one.
+    await user.click(player.getByRole("button", { name: /^Speed 1x/ }));
+    await user.click(player.getByRole("button", { name: /^Speed 1\.5x/ }));
+    expect(player.getByRole("button", { name: /^Speed 2x/ })).toHaveTextContent("2×");
+    await vi.waitFor(() => expect(spoken.at(-1)).toMatchObject({ rate: 2 }));
+    expect(spoken.at(-1)!.text).toBe("Hello from Read and listen.");
+
+    const before = spoken.length;
+    act(() => spoken.at(-1)!.onend!());
+    await vi.waitFor(() => expect(spoken).toHaveLength(before + 1));
+    expect(spoken.at(-1)).toMatchObject({ text: "Let us count.", rate: 2 });
+
+    // The bar goes back to the start of the audio.
+    const bar = player.getByRole("slider", { name: "Place in the audio" });
+    expect(bar).toHaveValue("1");
+    fireEvent.change(bar, { target: { value: "0" } });
+    expect(spoken.at(-1)!.text).toBe("Hello from Read and listen.");
+  });
+
+  it("shows progress, and the new lessons grouped by subject and chapter", async () => {
+    const maths = { subject: "maths", subject_name: "Mathematics" };
+    const science = { subject: "science", subject_name: "Science" };
+    signedIn({
+      // Newest first, as the server sends them.
+      "GET /api/student/topics": [
+        200,
+        [
+          summary(9, "Equal Groups: Sharing equally", [], {
+            chapter: "Equal Groups",
+            chapter_part: 6,
+          }),
+          summary(8, "Stars", ["a"], { ...science, chapter: "Beyond Earth" }),
+          summary(7, "Equal Groups: Groups and tens", [], { chapter: "Equal Groups" }),
+          summary(6, "Hours and minutes", ["a", "b"], { chapter: "Ticking Clocks" }),
+          summary(5, "Equal Groups: Doubling", ["a", "b"], {
+            chapter: "Equal Groups",
+            chapter_part: 3,
+          }),
+          summary(4, "My photo page", [], maths),
+        ],
+      ],
+    });
     renderWithProviders(<App />, { route: "/student" });
 
-    const trail = within(await screen.findByRole("region", { name: "My trail" }));
-    const stops = await trail.findAllByRole("listitem");
-    expect(stops[0]).toHaveTextContent("Stop 1 · Mathematics");
-    expect(stops[0]).toHaveTextContent("Equal Groups");
-    expect(stops[0]).toHaveTextContent("New");
-    expect(stops[1]).toHaveTextContent("Fun with Numbers");
-    expect(stops[1]).toHaveTextContent("Finished");
-    expect(trail.getByRole("link", { name: /Equal Groups/ })).toHaveAttribute(
+    const progress = within(await screen.findByRole("region", { name: "My progress" }));
+    expect(progress.getByText("2 of 6")).toBeInTheDocument();
+    const bar = progress.getByRole("progressbar", { name: "Lessons finished" });
+    expect(bar).toHaveAttribute("value", "2");
+    expect(bar).toHaveAttribute("max", "6");
+
+    const trail = within(screen.getByRole("region", { name: "My trail" }));
+    const tabs = trail.getAllByRole("tab").map((tab) => tab.textContent);
+    expect(tabs).toEqual(["New (3)", "In progress (1)", "Finished (2)"]);
+    // New is shown first.
+    expect(trail.getByRole("tab", { name: "New (3)" })).toHaveAttribute("aria-selected", "true");
+    expect(trail.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual([
+      "Mathematics",
+    ]);
+    // Chapters where they first appeared; a chapter's parts in book order, named without the
+    // chapter in front; the count is of all the chapter's lessons.
+    expect(trail.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual([
+      "My photo page",
+      "Equal Groups",
+    ]);
+    expect(trail.getByText("1 of 3 finished")).toBeInTheDocument();
+    expect(trail.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "→My photo pageNew",
+      "→Groups and tensNew",
+      "→Sharing equallyNew",
+    ]);
+    expect(trail.getByRole("link", { name: /Groups and tens/ })).toHaveAttribute(
       "href",
-      "/student/topics/3",
+      "/student/topics/7",
     );
-    expect(screen.getByText(/2 exit tickets/)).toBeInTheDocument();
+    expect(screen.getByText(/7 exit tickets/)).toBeInTheDocument();
+  });
+
+  it("shows the lessons in progress and the finished ones on their own tabs", async () => {
+    const user = userEvent.setup();
+    signedIn({
+      "GET /api/student/topics": [
+        200,
+        [
+          summary(8, "Stars", ["a"], { subject: "science", subject_name: "Science" }),
+          summary(6, "Hours and minutes", ["a", "b"], { chapter: "Ticking Clocks" }),
+          summary(5, "Equal Groups: Doubling", ["a", "b"], {
+            chapter: "Equal Groups",
+            chapter_part: 3,
+          }),
+        ],
+      ],
+    });
+    renderWithProviders(<App />, { route: "/student" });
+    const trail = within(await screen.findByRole("region", { name: "My trail" }));
+
+    // No new lessons, so the first tab with lessons is shown.
+    expect(await trail.findByRole("tab", { name: "In progress (1)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(trail.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "→StarsIn progress",
+    ]);
+
+    await user.click(trail.getByRole("tab", { name: "Finished (2)" }));
+    expect(trail.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual([
+      "Equal Groups",
+      "Ticking Clocks",
+    ]);
+    // A finished lesson can be opened again.
+    expect(trail.getByRole("link", { name: /Doubling/ })).toHaveAttribute(
+      "href",
+      "/student/topics/5",
+    );
+    expect(trail.getByRole("link", { name: /Doubling/ })).toHaveTextContent("✓DoublingFinished");
+
+    await user.click(trail.getByRole("tab", { name: "New (0)" }));
+    expect(trail.getByText("No new lessons just now.")).toBeInTheDocument();
+    expect(trail.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("says when nothing has been shared yet", async () => {
@@ -97,16 +258,19 @@ describe("Student screens", () => {
     renderWithProviders(<App />, { route: "/student/topics/3" });
 
     expect(await screen.findByRole("heading", { name: "Equal Groups" })).toBeInTheDocument();
-    const names = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(names).toEqual(["Explore more", "Step by step", "Read and listen", "Exit ticket"]);
+    // Three steps down the page: a slip, the trails, the other slip.
+    const steps = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(steps).toEqual(["Before you start", "Pick a trail", "When you finish"]);
+    const trails = within(screen.getByRole("region", { name: "Pick a trail" }));
+    const names = trails.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    expect(names).toEqual(["Explore more", "Step by step", "Read and listen"]);
     expect(screen.getByRole("link", { name: "Open Step by step" })).toHaveAttribute(
       "href",
       "/student/topics/3/trails/step_by_step",
     );
-    expect(screen.getByRole("link", { name: "Before you start" })).toHaveAttribute(
-      "href",
-      "/student/topics/3/exit/a",
-    );
+    expect(
+      screen.getByRole("link", { name: "Before you start: answer the questions" }),
+    ).toHaveAttribute("href", "/student/topics/3/exit/a");
     // Never the teacher's names for the versions.
     expect(screen.queryByText(/Curiosity|Scaffolded|Accessible/)).not.toBeInTheDocument();
   });

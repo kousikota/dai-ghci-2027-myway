@@ -8,16 +8,41 @@ import {
   useUpdateLessonSource,
   type Board,
   type Chapter,
+  type ChapterPart,
   type LessonDetail,
 } from "../../api/lessons";
 import { Field } from "../../components/Field";
 import { SelectField, type Choice } from "../../components/SelectField";
+import { chapterName, lessonTitle } from "./chapterParts";
 
 const UNTITLED = "Untitled lesson";
 
-function chapterLabel(chapter: Chapter, lesson: LessonDetail) {
-  const name = chapter.number ? `${chapter.number}. ${chapter.title}` : chapter.title;
-  return chapter.ready_made.includes(lesson.language) ? `${name} (ready)` : name;
+/** What a photo can be linked to: a chapter, or one part of a chapter that has several lessons. */
+interface Link {
+  value: string;
+  chapter: Chapter;
+  part: ChapterPart | undefined;
+}
+
+function linkValue(chapterId: string, part: number) {
+  return `${chapterId}|${part}`;
+}
+
+function links(chapters: Chapter[]): Link[] {
+  return chapters.flatMap((chapter): Link[] =>
+    chapter.parts.length > 0
+      ? chapter.parts.map((part) => ({ value: linkValue(chapter.id, part.part), chapter, part }))
+      : [{ value: linkValue(chapter.id, 1), chapter, part: undefined }],
+  );
+}
+
+function linkLabel(link: Link, lesson: LessonDetail) {
+  const several = link.chapter.parts.length > 1;
+  const name =
+    several && link.part
+      ? `${chapterName(link.chapter)}: ${link.part.name}`
+      : chapterName(link.chapter);
+  return link.part?.languages.includes(lesson.language) ? `${name} (ready)` : name;
 }
 
 /**
@@ -28,14 +53,16 @@ function chapterLabel(chapter: Chapter, lesson: LessonDetail) {
 export function PhotoDraft({ lesson }: { lesson: LessonDetail }) {
   const [title, setTitle] = useState(lesson.title === UNTITLED ? "" : lesson.title);
   const [text, setText] = useState(lesson.source_text);
-  const [chapterId, setChapterId] = useState(lesson.chapter_id ?? "");
+  const [chosen, setChosen] = useState(
+    lesson.chapter_id ? linkValue(lesson.chapter_id, lesson.chapter_part) : "",
+  );
   const chapters = useChapters(lesson.board as Board, lesson.grade);
-  const subjectChapters = (chapters.data ?? []).filter((c) => c.subject === lesson.subject);
-  const chapterChoices: Choice[] = subjectChapters.map((c) => ({
-    value: c.id,
-    label: chapterLabel(c, lesson),
+  const choices = links((chapters.data ?? []).filter((c) => c.subject === lesson.subject));
+  const chapterChoices: Choice[] = choices.map((link) => ({
+    value: link.value,
+    label: linkLabel(link, lesson),
   }));
-  const linked = subjectChapters.find((c) => c.id === chapterId);
+  const linked = choices.find((link) => link.value === chosen);
   const language = LANGUAGE_NAMES[lesson.language];
   const [problem, setProblem] = useState("");
   const save = useUpdateLessonSource(lesson.id);
@@ -53,13 +80,21 @@ export function PhotoDraft({ lesson }: { lesson: LessonDetail }) {
     save.reset();
     generate.reset();
     try {
-      const chapter_id = chapterId || null;
+      // Until the chapter list has loaded, the link is left as it was.
+      const chapter_id = linked ? linked.chapter.id : chosen ? lesson.chapter_id : null;
+      const chapter_part = linked ? (linked.part?.part ?? 1) : chosen ? lesson.chapter_part : 1;
       if (
         title.trim() !== lesson.title ||
         text.trim() !== lesson.source_text ||
-        chapter_id !== lesson.chapter_id
+        chapter_id !== lesson.chapter_id ||
+        chapter_part !== lesson.chapter_part
       ) {
-        await save.mutateAsync({ title: title.trim(), source_text: text.trim(), chapter_id });
+        await save.mutateAsync({
+          title: title.trim(),
+          source_text: text.trim(),
+          chapter_id,
+          chapter_part,
+        });
       }
       await generate.mutateAsync();
     } catch {
@@ -106,18 +141,20 @@ export function PhotoDraft({ lesson }: { lesson: LessonDetail }) {
             label="Which chapter is this page from?"
             choices={chapterChoices}
             placeholder={chapters.isFetching ? "Loading chapters…" : "Not from a library chapter"}
-            value={chapterId}
+            value={chosen}
             hint={
               linked
-                ? linked.ready_made.includes(lesson.language)
-                  ? `This chapter's prepared content in ${language} will be used.`
+                ? linked.part?.languages.includes(lesson.language)
+                  ? `Its prepared content in ${language} will be used.${
+                      linked.part.covers ? ` It covers: ${linked.part.covers}` : ""
+                    }`
                   : `This chapter has no content prepared in ${language} yet.`
                 : `Optional. If the page is from a chapter marked (ready), choose it to use its prepared content.`
             }
             onChange={(e) => {
-              const next = subjectChapters.find((c) => c.id === e.target.value);
-              setChapterId(e.target.value);
-              if (next && !title.trim()) setTitle(next.title);
+              const next = choices.find((link) => link.value === e.target.value);
+              setChosen(e.target.value);
+              if (next && !title.trim()) setTitle(lessonTitle(next.chapter, next.part));
             }}
           />
           <Field

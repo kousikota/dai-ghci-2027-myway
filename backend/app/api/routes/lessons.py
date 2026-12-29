@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from app.api.deps import AppProviders, AppSettings, CurrentTeacher, DbSession
 from app.schemas.lessons import (
     ChapterOut,
+    ChapterPart,
     LessonOut,
     LessonResults,
     LessonSummary,
@@ -20,7 +21,7 @@ from app.schemas.pack import Board, Language, Pack
 from app.services import lessons
 from app.services.curriculum import Subject, list_chapters, text_available
 from app.services.ingestion import stored_image
-from app.services.pack_library import ready_made_languages
+from app.services.pack_library import LANGUAGES, ReadyPart, ready_made_parts
 
 router = APIRouter(prefix="/teacher", tags=["lessons"])
 
@@ -37,6 +38,9 @@ def get_chapters(
 ) -> list[ChapterOut]:
     """Preset chapters in book order, filtered by any of board, grade and subject."""
     textbooks_dir, packs_dir = Path(settings.textbooks_dir), Path(settings.packs_dir)
+    prepared = {
+        c.id: ready_made_parts(packs_dir, c.id) for c in list_chapters(board, grade, subject)
+    }
     return [
         ChapterOut(
             id=chapter.id,
@@ -50,10 +54,19 @@ def get_chapters(
             source_url=chapter.source_url,
             placeholder=chapter.placeholder,
             text_available=text_available(chapter, textbooks_dir),
-            ready_made=ready_made_languages(packs_dir, chapter.id),
+            ready_made=_languages(prepared[chapter.id]),
+            parts=[
+                ChapterPart(part=p.part, name=p.name, covers=p.covers, languages=list(p.languages))
+                for p in prepared[chapter.id]
+            ],
         )
         for chapter in list_chapters(board, grade, subject)
     ]
+
+
+def _languages(parts: list[ReadyPart]) -> list[Language]:
+    """The languages any part of a chapter is ready in, in the app's language order."""
+    return [lang for lang in LANGUAGES if any(lang in part.languages for part in parts)]
 
 
 @router.get("/lessons")
@@ -71,7 +84,9 @@ def create_preset_lesson(
         body.chapter_id,
         body.language,
         Path(settings.textbooks_dir),
-        ready_made_in=Path(settings.packs_dir) if settings.ready_made_only else None,
+        part=body.part,
+        packs_dir=Path(settings.packs_dir),
+        ready_made_only=settings.ready_made_only,
     )
     return lessons.to_out(lesson)
 
@@ -132,9 +147,17 @@ def update_lesson_source(
     lesson_id: int, body: LessonUpdate, teacher: CurrentTeacher, db: DbSession
 ) -> LessonOut:
     lesson = lessons.get_lesson(db, teacher, lesson_id)
-    chapter = {"chapter_id": body.chapter_id} if "chapter_id" in body.model_fields_set else {}
+    if "chapter_id" not in body.model_fields_set:
+        return lessons.to_out(lessons.update_source(db, lesson, body.title, body.source_text))
     return lessons.to_out(
-        lessons.update_source(db, lesson, body.title, body.source_text, **chapter)
+        lessons.update_source(
+            db,
+            lesson,
+            body.title,
+            body.source_text,
+            chapter_id=body.chapter_id,
+            chapter_part=body.chapter_part,
+        )
     )
 
 

@@ -39,8 +39,18 @@ function chapter(id: string, number: number, title: string, ready_made: string[]
     placeholder: false,
     text_available: true,
     ready_made,
+    // One prepared lesson, named like the chapter, when the chapter is ready in any language.
+    parts:
+      ready_made.length > 0
+        ? [{ part: 1, name: title, covers: "What it covers.", languages: ready_made }]
+        : [],
   };
 }
+
+const TWO_PARTS = [
+  { part: 1, name: "Groups and tens", covers: "Equal groups and tens.", languages: ["en", "ta"] },
+  { part: 2, name: "Division", covers: "Sharing equally.", languages: ["en"] },
+];
 
 const CLASS_4 = [
   chapter("ncert-demm108", 8, "Fun with Numbers", []),
@@ -123,6 +133,7 @@ describe("A lesson from a photo, before its content is made", () => {
           title: "Plants",
           source_text: "Plants need water and sunlight.",
           chapter_id: null,
+          chapter_part: 1,
         }),
       }),
     );
@@ -140,7 +151,7 @@ describe("A lesson from a photo, before its content is made", () => {
     expect(screen.queryByRole("option", { name: /Harvest Time/ })).not.toBeInTheDocument();
     await userEvent.selectOptions(chapterField, "9. Equal Groups (ready)");
     expect(
-      screen.getByText("This chapter's prepared content in English will be used."),
+      screen.getByText("Its prepared content in English will be used. It covers: What it covers."),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Lesson title")).toHaveValue("Equal Groups");
     await userEvent.click(screen.getByRole("button", { name: "Make the content" }));
@@ -154,6 +165,44 @@ describe("A lesson from a photo, before its content is made", () => {
           title: "Equal Groups",
           source_text: "Plants need water, air and sunlight to grow.",
           chapter_id: "ncert-demm109",
+          chapter_part: 1,
+        }),
+      }),
+    );
+  });
+
+  it("links the photo to one part of a chapter that has several lessons", async () => {
+    const chapters = [{ ...chapter("ncert-demm109", 9, "Equal Groups", ["en"]), parts: TWO_PARTS }];
+    const { fetchMock } = openDraft({
+      "GET /api/teacher/chapters?board=NCERT&grade=4": [200, chapters],
+      "PATCH /api/teacher/lessons/7": [
+        200,
+        { ...PHOTO_DRAFT, chapter_id: "ncert-demm109", chapter_part: 2 },
+      ],
+      "POST /api/teacher/lessons/7/generate": [200, lessonDetail({ source: "image" })],
+    });
+    const chapterField = await screen.findByLabelText("Which chapter is this page from?");
+
+    expect(
+      await screen.findByRole("option", { name: "9. Equal Groups: Groups and tens (ready)" }),
+    ).toBeInTheDocument();
+    await userEvent.selectOptions(chapterField, "9. Equal Groups: Division (ready)");
+    expect(
+      screen.getByText("Its prepared content in English will be used. It covers: Sharing equally."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Lesson title")).toHaveValue("Equal Groups: Division");
+    await userEvent.click(screen.getByRole("button", { name: "Make the content" }));
+
+    expect(await screen.findByRole("tablist", { name: "Versions" })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/teacher/lessons/7",
+      expect.objectContaining({
+        method: "PATCH",
+        body: JSON.stringify({
+          title: "Equal Groups: Division",
+          source_text: "Plants need water, air and sunlight to grow.",
+          chapter_id: "ncert-demm109",
+          chapter_part: 2,
         }),
       }),
     );

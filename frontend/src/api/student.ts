@@ -20,6 +20,9 @@ export interface TopicSummary {
   published_at: string;
   /** The exit-ticket slips this student has answered. */
   answered: Slip[];
+  /** The chapter the lesson is a part of, and which part; null when it is not from a chapter. */
+  chapter: string | null;
+  chapter_part: number;
 }
 
 export interface StudentQuestion {

@@ -992,6 +992,15 @@ button:disabled {
   cursor: pointer;
 }
 
+/* On the start form: which part of the chapter the chosen lesson teaches. */
+.part-note {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  border-left: 4px solid var(--leaf);
+  border-radius: 8px;
+  background: var(--mint);
+}
+
 /* Summary */
 
 .summary > section + section {
@@ -1003,9 +1012,54 @@ button:disabled {
   background: var(--step-tint);
 }
 
-.please-check ul {
+.please-check h2 {
   margin: 0;
-  padding-left: 1.2rem;
+}
+
+.please-check-about {
+  margin: 0.15rem 0 0.75rem;
+  color: var(--ink-soft);
+}
+
+.check-group {
+  border-top: 1px solid var(--step);
+}
+
+.check-group summary {
+  padding: 0.6rem 0.25rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.check-group summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.check-count {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.check-group ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.4rem;
+}
+
+.check-group li + li {
+  margin-top: 0.35rem;
+}
+
+/* Marks the items about the version on screen: said in words, not only by colour. */
+.check-mine {
+  display: inline-block;
+  margin-right: 0.4rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--step);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
 .summary-words {
@@ -1264,22 +1318,6 @@ button:disabled {
   margin: 0 0 0.5rem;
 }
 
-.pause-mark {
-  display: inline-block;
-  margin-left: 0.4rem;
-  padding: 0 0.5rem;
-  border-radius: 999px;
-  background: var(--mint);
-  color: var(--ink-soft);
-  font-size: 0.8rem;
-  line-height: 1.6;
-  vertical-align: 0.1em;
-}
-
-.pause-long {
-  background: var(--step-tint);
-}
-
 .audio-settings {
   display: flex;
   flex-wrap: wrap;
@@ -1295,9 +1333,78 @@ button:disabled {
   margin: 0;
 }
 
-.audio-settings .field {
-  flex: 0 0 10rem;
+/* The audio player: speed, play or pause, and a bar for the place in the audio, in one row. */
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 0.5rem 0 0.75rem;
+  padding: 0.6rem 1rem 0.5rem 0.7rem;
+  border-radius: 18px;
+  background: var(--leaf-dark);
+  color: var(--white);
+}
+
+/* On the student's page the player is as wide as the Listen box it sits in. */
+.read-aloud .player {
+  max-width: none;
+}
+
+.player-speed {
+  flex: none;
+  min-width: 3.6rem;
+  min-height: 44px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--white);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.player-play {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--leaf-dark);
+  cursor: pointer;
+}
+
+.player-track {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-track input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 28px;
   margin: 0;
+  accent-color: var(--sun);
+  cursor: pointer;
+}
+
+.player-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-speed:focus-visible,
+.player-play:focus-visible,
+.player-track input[type="range"]:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
 }
 
 .audio-controls {
@@ -1911,103 +2018,185 @@ button:disabled {
   font-size: 1.1rem;
 }
 
-.trail-stops {
+/* My progress: a bar and three counts. */
+.progress-panel {
+  margin-bottom: 1.25rem;
+}
+
+.progress-panel h2 {
+  margin: 0 0 0.6rem;
+}
+
+.progress-bar {
+  display: block;
+  width: 100%;
+  height: 1.1rem;
+  appearance: none;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.progress-bar::-webkit-progress-bar {
+  background: var(--white);
+}
+
+.progress-bar::-webkit-progress-value {
+  background: var(--leaf);
+}
+
+.progress-bar::-moz-progress-bar {
+  background: var(--leaf);
+}
+
+.progress-words {
+  margin: 0.5rem 0 0;
+}
+
+/* My trail: New, In progress and Finished. Each is a chunky button with its count; the one in
+   use is filled and says so to a screen reader. */
+.trail-tabs {
+  gap: 0.6rem;
+  margin: 0 0 1.1rem;
+  border-bottom: 0;
+}
+
+.trail-tabs [role="tab"] {
+  margin-bottom: 0;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+}
+
+.trail-tabs [role="tab"]:hover {
+  background: var(--cream);
+}
+
+.trail-tabs [role="tab"][aria-selected="true"] {
+  border-color: var(--ink);
+  background: var(--sun);
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.trail-tab-count {
+  font-weight: 400;
+}
+
+.trail-panel:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+/* Lessons under their subject and then their chapter. */
+.trail-subject + .trail-subject {
+  margin-top: 1.25rem;
+}
+
+.trail-subject h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+}
+
+.trail-chapters {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 2rem 1.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.trail-chapter {
+  padding: 0.9rem 1rem 1rem;
+  border: 3px solid var(--ink);
+  border-radius: 20px;
+  background: var(--white);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.trail-chapter-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.trail-chapter-head h4 {
   margin: 0;
-  padding: 0 0 2.5rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+}
+
+.trail-chapter-count {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.trail-lessons {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-/* Every other stop sits lower, so the stops wind like a trail. */
-.trail-stop:nth-child(even) {
-  margin-top: 2.5rem;
-}
-
-.trail-stop-link {
+.trail-lesson {
   display: flex;
-  flex-direction: column;
   align-items: center;
+  gap: 0.6rem;
+  min-height: 48px;
+  padding: 0.4rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--mint);
   color: var(--ink);
   text-decoration: none;
 }
 
-.trail-stop-badge {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 4.5rem;
-  height: 4.5rem;
-  border: 4px solid var(--ink);
-  border-radius: 50%;
-  background: var(--sun);
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 800;
+.trail-lesson:hover {
+  background: var(--grass);
 }
 
-.trail-stop-done .trail-stop-badge {
-  background: var(--grass-deep);
-}
-
-.trail-stop-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  width: 100%;
-  margin-top: -1.25rem;
-  padding: 1.75rem 1.25rem 1.1rem;
-  border: 3px solid var(--ink);
-  border-radius: 22px;
-  background: var(--white);
-  box-shadow: 0 6px 0 var(--ink);
-  text-align: center;
-}
-
-.trail-stop-link:hover .trail-stop-card {
-  background: var(--cream);
-}
-
-.trail-stop-link:focus-visible {
-  outline: none;
-}
-
-.trail-stop-link:focus-visible .trail-stop-card {
+.trail-lesson:focus-visible {
   outline: 3px solid var(--focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-.trail-stop-meta {
-  color: var(--step);
-  font-size: 0.9rem;
+.trail-lesson-mark {
+  flex: none;
+  font-weight: 700;
+}
+
+.trail-lesson-name {
+  flex: 1;
   font-weight: 600;
 }
 
-.trail-stop-title {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.trail-stop-state {
-  align-self: center;
-  margin-top: 0.35rem;
-  padding: 0.1rem 0.7rem;
+/* The state is said in words; the colour only backs it up. */
+.trail-lesson-state {
+  flex: none;
+  padding: 0.1rem 0.65rem;
   border-radius: 999px;
   background: var(--clay);
   color: var(--white);
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 700;
 }
 
-.trail-stop-done .trail-stop-state {
+.state-going .trail-lesson-state {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.state-finished .trail-lesson-state {
   background: var(--leaf-dark);
 }
 
-/* The lesson's name on a wooden sign. */
 .topic-sign {
   margin: 0.75rem 0 1.5rem;
   padding: 1.1rem 1.75rem;
@@ -2061,55 +2250,77 @@ button:disabled {
   --version-tint: var(--read-tint);
 }
 
+/* A version's page is as wide as its worksheet (46rem, plus the page's own side padding), so
+   the sign, Listen, "In short", the worksheet and the print bar share one width. */
+.page.trail-page {
+  max-width: calc(46rem + 2 * clamp(1rem, 4vw, 3.5rem));
+}
+
+/* A lesson's page is narrower than the others, so its sign, its three cards and its exit-ticket
+   bar share one width and line up at both edges. */
+.page.topic-page {
+  max-width: 60rem;
+}
+
 .trail-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 1.5rem;
-  margin: 0 0 1.75rem;
+  /* Three cards share the page's width, so the row ends where the sign and the bar end. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* On a phone or a narrow tablet the cards go one under another, each as wide as the sign, so a
+   name never has to wrap onto the hills. */
+@media (max-width: 52rem) {
+  .trail-cards {
+    grid-template-columns: 1fr;
+  }
 }
 
 .trail-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 0 1.4rem 1.4rem;
+  gap: 0.6rem;
+  padding: 0 1.1rem 1rem;
   overflow: hidden;
   border: 3px solid var(--ink);
-  border-radius: 24px;
+  border-radius: 20px;
   background: var(--white);
-  box-shadow: 0 6px 0 var(--ink);
+  box-shadow: 0 5px 0 var(--ink);
 }
 
-/* A band of the version's colour across the top of its card. */
-.trail-card::before {
-  content: "";
-  display: block;
-  height: 4.5rem;
-  margin: 0 -1.4rem;
-  background: var(--version-tint) var(--hills) bottom / 100% 2rem no-repeat;
+/* The version's name sits in the middle of a band of its colour across the top of the card,
+   with the hills along the band's bottom edge. */
+.trail-card h3 {
+  display: flex;
+  align-items: center;
+  height: 3.9rem;
+  margin: 0 -1.1rem;
+  /* The hills take the bottom of the band; this keeps the name clear of them. */
+  padding: 0 1.1rem 0.35rem;
+  background: var(--version-tint) var(--hills) bottom / 100% 1.25rem no-repeat;
   border-bottom: 3px solid var(--ink);
-}
-
-.trail-card h2 {
-  margin: 0;
   color: var(--version);
-  font-size: 1.75rem;
+  font-size: 1.3rem;
+  line-height: 1.15;
 }
 
 .trail-card p {
   margin: 0;
   flex: 1;
+  font-size: 0.95rem;
 }
 
 .trail-card-open {
-  min-height: 48px;
+  min-height: 44px;
   justify-content: center;
   border-color: var(--version);
   background: var(--version);
   color: var(--white);
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .trail-card-open:hover {
@@ -2117,34 +2328,71 @@ button:disabled {
   color: var(--white);
 }
 
-.exit-bar {
+/* A lesson's three steps, one under another: before you start, pick a trail, when you finish. */
+.lesson-steps {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The step's number, as a round badge. */
+.step-num {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--sun);
+  font-family: var(--font-display, inherit);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Steps 1 and 3: one exit-ticket slip each, with its button at the right. */
+.step-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem 1.5rem;
-  padding: 1.1rem 1.75rem;
+  gap: 0.75rem 1.1rem;
+  padding: 0.9rem 1.4rem;
   border: 3px solid var(--ink);
   border-radius: 24px;
   background: var(--white);
 }
 
-.exit-bar > div {
+.step-bar-done {
+  background: var(--mint);
+}
+
+.step-text {
   flex: 1;
-  min-width: 14rem;
+  min-width: 13rem;
 }
 
-.exit-bar h2,
-.exit-bar p {
+.step-bar h2,
+.step-bar p,
+.step-head h2,
+.step-head p {
   margin: 0;
 }
 
-.exit-slips {
+.step-bar h2,
+.step-head h2 {
+  font-size: 1.35rem;
+}
+
+/* Step 2: its heading, then the three trail cards. */
+.step-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0.25rem 0 0.9rem;
+  padding: 0 1.4rem;
 }
 
 .exit-slip {
@@ -2177,16 +2425,26 @@ button:disabled {
   color: var(--version);
 }
 
+/* "Show the words" opens and closes like the groups of the teacher's check list: a small arrow
+   that points right when closed and down when open. */
 .read-aloud-words {
   margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
 }
 
 .read-aloud-words summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
+  padding: 0.7rem 0.25rem;
+  font-weight: 700;
   cursor: pointer;
-  font-weight: 600;
+}
+
+.read-aloud-words summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.read-aloud-words .script-text {
+  padding: 0 0.25rem 0.25rem;
 }
 
 .trail-page .print-bar {

@@ -68,3 +68,8 @@ def _add_missing_columns(engine: Engine) -> None:
             connection.execute(
                 text("ALTER TABLE classes ADD COLUMN board VARCHAR(40) NOT NULL DEFAULT 'NCERT'")
             )
+    if "chapter_part" not in {c["name"] for c in inspect(engine).get_columns("lessons")}:
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE lessons ADD COLUMN chapter_part INTEGER NOT NULL DEFAULT 1")
+            )

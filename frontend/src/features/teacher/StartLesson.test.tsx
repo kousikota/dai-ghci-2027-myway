@@ -13,7 +13,7 @@ const TEACHER = {
 };
 
 function chapter(overrides: Record<string, unknown>) {
-  return {
+  const made = {
     id: "ncert-demm109",
     board: "NCERT",
     grade: 4,
@@ -28,7 +28,18 @@ function chapter(overrides: Record<string, unknown>) {
     ready_made: ["en", "ta", "hi"],
     ...overrides,
   };
+  // One prepared lesson, named like the chapter, when the chapter is ready in any language.
+  const parts =
+    made.ready_made.length > 0
+      ? [{ part: 1, name: made.title, covers: "What it covers.", languages: made.ready_made }]
+      : [];
+  return { parts, ...made };
 }
+
+const TWO_PARTS = [
+  { part: 1, name: "Groups and tens", covers: "Equal groups and tens.", languages: ["en", "ta"] },
+  { part: 2, name: "Division", covers: "Sharing equally.", languages: ["en"] },
+];
 
 const CLASS_4 = [
   chapter({
@@ -194,7 +205,65 @@ describe("Starting a lesson from the teacher home", () => {
       "/api/teacher/lessons/preset",
       expect.objectContaining({
         method: "POST",
-        body: JSON.stringify({ chapter_id: "ncert-demm109", language: "ta" }),
+        body: JSON.stringify({ chapter_id: "ncert-demm109", language: "ta", part: 1 }),
+      }),
+    );
+  });
+
+  it("says which part of the chapter a lesson teaches, and asks for it when there are several", async () => {
+    const fetchMock = mockApi({
+      ...HOME,
+      "GET /api/teacher/chapters?board=NCERT&grade=4": [
+        200,
+        [
+          chapter({ parts: TWO_PARTS }),
+          chapter({ id: "ncert-demm110", number: 10, title: "Maps" }),
+        ],
+      ],
+      "POST /api/teacher/lessons/preset": [201, lessonOut(7, "draft")],
+      "POST /api/teacher/lessons/7/generate": [200, lessonOut(7, "generated")],
+      "GET /api/teacher/lessons/7": [200, lessonOut(7, "generated")],
+    });
+    renderWithProviders(<App />, { route: "/teacher" });
+    await screen.findByRole("heading", { name: "Make a new lesson" });
+    const form = within(startForm());
+    await userEvent.selectOptions(form.getByLabelText("Class"), "4");
+    await userEvent.selectOptions(
+      form.getByLabelText("Subject"),
+      await form.findByRole("option", { name: "Mathematics" }),
+    );
+
+    // A chapter with one prepared lesson says what that lesson covers; there is no part to pick.
+    await userEvent.selectOptions(form.getByLabelText("Chapter"), "ncert-demm110");
+    expect(form.getByRole("note")).toHaveTextContent(
+      "Maps. This lesson teaches one part of the chapter: What it covers.",
+    );
+    expect(form.queryByLabelText("Part of the chapter")).not.toBeInTheDocument();
+
+    // A chapter with several: the teacher picks the part.
+    await userEvent.selectOptions(
+      form.getByLabelText("Chapter"),
+      form.getByRole("option", { name: "9. Equal Groups (ready: 2 lessons)" }),
+    );
+    expect(form.queryByRole("note")).not.toBeInTheDocument();
+    await userEvent.click(form.getByRole("button", { name: "Make the lesson" }));
+    expect(form.getByRole("alert")).toHaveTextContent("Choose which part of the chapter to teach.");
+    expect(fetchMock).not.toHaveBeenCalledWith("/api/teacher/lessons/preset", expect.anything());
+
+    await userEvent.selectOptions(form.getByLabelText("Part of the chapter"), "2. Division");
+    expect(form.getByRole("note")).toHaveTextContent(
+      "Equal Groups: Division. This lesson teaches one part of the chapter: Sharing equally.",
+    );
+    // The languages are those of the chosen part.
+    expect(form.getByText("Ready in English.")).toBeInTheDocument();
+    await userEvent.click(form.getByRole("button", { name: "Make the lesson" }));
+
+    await screen.findByText("Ready to review");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/teacher/lessons/preset",
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ chapter_id: "ncert-demm109", language: "en", part: 2 }),
       }),
     );
   });

@@ -1,9 +1,10 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import type { StudentUser } from "../../api/auth";
 import { useMyTopics, type TopicSummary } from "../../api/student";
 import { Gaja, Hills } from "../../components/illustrations";
+import { TabPanel, Tabs } from "../../components/Tabs";
 import { RoleArea } from "../auth/RoleArea";
 import { SignOutButton } from "../auth/SignOutButton";
 import { StudentSignIn } from "../auth/StudentSignIn";
@@ -29,9 +30,88 @@ function slipsToDo(topic: TopicSummary) {
   return 2 - topic.answered.length;
 }
 
+type State = "new" | "going" | "finished";
+const STATES: State[] = ["new", "going", "finished"];
+const STATE_NAMES: Record<State, string> = {
+  new: "New",
+  going: "In progress",
+  finished: "Finished",
+};
+const STATE_EMPTY: Record<State, string> = {
+  new: "No new lessons just now.",
+  going: "No lessons in progress. Start a new one!",
+  finished: "No finished lessons yet. Answer both sets of questions to finish a lesson.",
+};
+
+/** A lesson is finished once both of its slips are answered. */
+function stateOf(topic: TopicSummary): State {
+  if (topic.answered.length >= 2) return "finished";
+  return topic.answered.length > 0 ? "going" : "new";
+}
+
+/** The lesson's own name inside its chapter: "Groups and tens" for "Equal Groups: Groups and tens". */
+function lessonName(topic: TopicSummary) {
+  const lead = topic.chapter ? `${topic.chapter}: ` : "";
+  return lead && topic.title.startsWith(lead) ? topic.title.slice(lead.length) : topic.title;
+}
+
+interface ChapterGroup {
+  name: string;
+  lessons: TopicSummary[];
+  /** Of all the chapter's lessons shared with the class, finished or not. */
+  finished: number;
+  total: number;
+}
+
+interface SubjectGroup {
+  subject: string;
+  name: string;
+  chapters: ChapterGroup[];
+}
+
+/**
+ * The lessons in one state, by subject, then by chapter, with each chapter's parts in book order.
+ * A chapter's count is of all its lessons, whatever their state.
+ */
+function grouped(topics: TopicSummary[], state: State): SubjectGroup[] {
+  const subjects = new Map<string, SubjectGroup>();
+  // Oldest first, so subjects and chapters stay where they first appeared as lessons are added.
+  for (const topic of [...topics].reverse()) {
+    let subject = subjects.get(topic.subject);
+    if (!subject) {
+      subject = { subject: topic.subject, name: topic.subject_name, chapters: [] };
+      subjects.set(topic.subject, subject);
+    }
+    const name = topic.chapter ?? topic.title;
+    let chapter = subject.chapters.find((c) => c.name === name);
+    if (!chapter) {
+      chapter = { name, lessons: [], finished: 0, total: 0 };
+      subject.chapters.push(chapter);
+    }
+    chapter.total += 1;
+    if (stateOf(topic) === "finished") chapter.finished += 1;
+    if (stateOf(topic) === state) chapter.lessons.push(topic);
+  }
+  const groups = [...subjects.values()].sort((x, y) => x.name.localeCompare(y.name));
+  for (const subject of groups) {
+    subject.chapters = subject.chapters.filter((chapter) => chapter.lessons.length > 0);
+    for (const chapter of subject.chapters) {
+      chapter.lessons.sort((x, y) => x.chapter_part - y.chapter_part || x.id - y.id);
+    }
+  }
+  return groups.filter((subject) => subject.chapters.length > 0);
+}
+
 function StudentHome({ student }: { student: StudentUser }) {
   const topics = useMyTopics();
-  const toDo = (topics.data ?? []).reduce((sum, topic) => sum + slipsToDo(topic), 0);
+  const all = topics.data ?? [];
+  const toDo = all.reduce((sum, topic) => sum + slipsToDo(topic), 0);
+  const count = (state: State) => all.filter((topic) => stateOf(topic) === state).length;
+  const finished = count("finished");
+  // Until the student picks one, show the first state that has lessons: new, then in progress.
+  const [picked, setPicked] = useState<State | null>(null);
+  const shown = picked ?? STATES.find((state) => count(state) > 0) ?? "new";
+  const groups = grouped(all, shown);
 
   return (
     <section className="page">
@@ -52,6 +132,24 @@ function StudentHome({ student }: { student: StudentUser }) {
         <SignOutButton />
       </div>
 
+      {all.length > 0 && (
+        <section className="panel progress-panel" aria-labelledby="progress-title">
+          <h2 id="progress-title">My progress</h2>
+          <progress
+            className="progress-bar"
+            max={all.length}
+            value={finished}
+            aria-label="Lessons finished"
+          />
+          <p className="progress-words">
+            <strong>
+              {finished} of {all.length}
+            </strong>{" "}
+            {all.length === 1 ? "lesson" : "lessons"} finished
+          </p>
+        </section>
+      )}
+
       <section className="trail" aria-labelledby="trail-title">
         <h2 id="trail-title">My trail</h2>
         {topics.isPending && <p role="status">Loading your lessons…</p>}
@@ -65,37 +163,83 @@ function StudentHome({ student }: { student: StudentUser }) {
             Your lessons will appear here, like stops on a trail, when your teacher shares them.
           </p>
         )}
-        {topics.data && topics.data.length > 0 && (
-          <ol className="trail-stops">
-            {/* Oldest first, so the newest lesson is the furthest stop on the trail. */}
-            {[...topics.data].reverse().map((topic, index) => (
-              <TrailStop key={topic.id} topic={topic} stop={index + 1} />
-            ))}
-          </ol>
+        {all.length > 0 && (
+          <>
+            <Tabs
+              label="Lessons"
+              idBase="trail"
+              className="tabs trail-tabs"
+              tabs={STATES.map((state) => ({
+                key: state,
+                label: (
+                  <>
+                    {STATE_NAMES[state]} <span className="trail-tab-count">({count(state)})</span>
+                  </>
+                ),
+              }))}
+              selected={shown}
+              onSelect={setPicked}
+            />
+            <TabPanel idBase="trail" selected={shown} className="trail-panel">
+              {groups.length === 0 ? (
+                <p className="trail-empty">{STATE_EMPTY[shown]}</p>
+              ) : (
+                <Subjects groups={groups} idBase={`trail-${shown}`} />
+              )}
+            </TabPanel>
+          </>
         )}
       </section>
     </section>
   );
 }
 
-function TrailStop({ topic, stop }: { topic: TopicSummary; stop: number }) {
-  const finished = topic.answered.length === 2;
-  const started = topic.answered.length > 0;
+/** Lessons under their subject, then their chapter. */
+function Subjects({ groups, idBase }: { groups: SubjectGroup[]; idBase: string }) {
   return (
-    <li className={`trail-stop${finished ? " trail-stop-done" : ""}`}>
-      <Link to={`/student/topics/${topic.id}`} className="trail-stop-link">
-        <span className="trail-stop-badge" aria-hidden="true">
-          {finished ? "✓" : stop}
+    <>
+      {groups.map((subject) => (
+        <section
+          key={subject.subject}
+          className="trail-subject"
+          aria-labelledby={`${idBase}-${subject.subject}`}
+        >
+          <h3 id={`${idBase}-${subject.subject}`}>{subject.name}</h3>
+          <div className="trail-chapters">
+            {subject.chapters.map((chapter) => (
+              <div key={chapter.name} className="trail-chapter">
+                <div className="trail-chapter-head">
+                  <h4>{chapter.name}</h4>
+                  <p className="trail-chapter-count">
+                    {chapter.finished} of {chapter.total} finished
+                  </p>
+                </div>
+                <ul className="trail-lessons">
+                  {chapter.lessons.map((topic) => (
+                    <LessonRow key={topic.id} topic={topic} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
+function LessonRow({ topic }: { topic: TopicSummary }) {
+  const state = stateOf(topic);
+  return (
+    <li>
+      <Link to={`/student/topics/${topic.id}`} className={`trail-lesson state-${state}`}>
+        <span className="trail-lesson-mark" aria-hidden="true">
+          {state === "finished" ? "✓" : "→"}
         </span>
-        <span className="trail-stop-card">
-          <span className="trail-stop-meta">
-            Stop {stop} · {topic.subject_name}
-          </span>
-          <span className="trail-stop-title">{topic.title}</span>
-          <span className="trail-stop-state">
-            {finished ? "Finished" : started ? "Keep going" : "New"}
-          </span>
+        <span className="trail-lesson-name" lang={topic.language}>
+          {lessonName(topic)}
         </span>
+        <span className="trail-lesson-state">{STATE_NAMES[state]}</span>
       </Link>
     </li>
   );

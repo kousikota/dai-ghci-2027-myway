@@ -5,7 +5,16 @@ import type { Language } from "../api/lessons";
 // the prototype avoids (see docs/implementation-plan.md, constraints).
 
 /** Silence for the script's [pause] and [long pause] marks, in milliseconds. Tests shorten it. */
-export const timing = { pause: 700, longPause: 2500 };
+/** speedChange: how long to wait after the last change of speed before the sentence being read
+ * starts again at the new speed, so pressing the speed button twice restarts it once. */
+export const timing = { pause: 700, longPause: 2500, speedChange: 250 };
+
+/** The speeds a listener can choose, in the order the speed button steps through them. 1 is the
+ * voice's own pace. */
+export const SPEEDS = [1, 1.5, 2];
+
+/** About how many letters a voice reads in a second at its own pace. */
+const LETTERS_PER_SECOND = 14;
 
 const LOCALES: Record<Language, string[]> = {
   en: ["en-IN", "en-GB", "en-US"],
@@ -20,7 +29,11 @@ export const LANGUAGE_VOICE_NAMES: Record<Language, string> = {
 };
 
 export function speechSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  return (
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    "SpeechSynthesisUtterance" in window
+  );
 }
 
 function locale(voice: SpeechSynthesisVoice) {
@@ -28,7 +41,10 @@ function locale(voice: SpeechSynthesisVoice) {
 }
 
 /** The best installed voice for a language: Indian first, then any voice of that language. */
-export function pickVoice(voices: SpeechSynthesisVoice[], language: Language): SpeechSynthesisVoice | null {
+export function pickVoice(
+  voices: SpeechSynthesisVoice[],
+  language: Language,
+): SpeechSynthesisVoice | null {
   const local = voices.filter((voice) => voice.localService);
   for (const wanted of LOCALES[language]) {
     const match = local.find((voice) => locale(voice) === wanted.toLowerCase());
@@ -52,8 +68,23 @@ export function toSegments(
   return lines.flatMap((parts, line) =>
     parts.map((part) => ({
       text: part.text,
-      pauseMs: part.pause === "long pause" ? timing.longPause : part.pause === "pause" ? timing.pause : 250,
+      pauseMs:
+        part.pause === "long pause"
+          ? timing.longPause
+          : part.pause === "pause"
+            ? timing.pause
+            : 250,
       line,
     })),
+  );
+}
+
+/** About how long the pieces take to read at a speed, with their silences. The browser's voice
+ * does not say how long it will take, so this is worked out from the length of the words. */
+export function estimateSeconds(segments: Segment[], speed: number): number {
+  return segments.reduce(
+    (sum, segment) =>
+      sum + segment.text.length / (LETTERS_PER_SECOND * speed) + segment.pauseMs / 1000,
+    0,
   );
 }

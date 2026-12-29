@@ -1,4 +1,4 @@
-import { act, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -59,6 +59,7 @@ describe("Audio playback", () => {
   beforeEach(() => {
     timing.pause = 0;
     timing.longPause = 0;
+    timing.speedChange = 0;
   });
   afterEach(() => Object.assign(timing, saved));
 
@@ -70,8 +71,14 @@ describe("Audio playback", () => {
     expect(await screen.findByText(/Voice: Microsoft Heera/)).toBeInTheDocument();
     const walkthrough = screen.getByRole("region", { name: "Audio script" });
     await user.click(within(walkthrough).getByRole("button", { name: "Play" }));
+    expect(within(walkthrough).getByRole("button", { name: "Pause" })).toBeInTheDocument();
 
-    expect(spoken[0]).toMatchObject({ text: "Hello! Today we count.", voice: HEERA, lang: "en-IN", rate: 0.9 });
+    expect(spoken[0]).toMatchObject({
+      text: "Hello! Today we count.",
+      voice: HEERA,
+      lang: "en-IN",
+      rate: 1,
+    });
     expect(within(walkthrough).getByRole("status")).toHaveTextContent("Playing…");
     expect(within(walkthrough).getByText(/Hello! Today we count/).closest("p")).toHaveClass(
       "script-line-current",
@@ -82,28 +89,93 @@ describe("Audio playback", () => {
     expect(spoken[1]!.text).toBe("How many?");
   });
 
-  it("pauses, resumes from the interrupted piece, and stops", async () => {
+  it("pauses, and plays on from the interrupted piece", async () => {
     const user = userEvent.setup();
     installSpeech([HEERA]);
     open(lessonDetail(), "curiosity");
 
-    const explore = await screen.findByRole("region", { name: "Audio script" });
-    await user.selectOptions(screen.getByLabelText("Speed"), "Slow");
-    await user.click(within(explore).getByRole("button", { name: "Play" }));
-    expect(spoken[0]).toMatchObject({ text: "A puzzle for you.", rate: 0.75 });
+    const player = within(await screen.findByRole("group", { name: "Audio player" }));
+    await user.click(player.getByRole("button", { name: /^Speed 1x/ }));
+    expect(player.getByRole("button", { name: /^Speed 1\.5x/ })).toHaveTextContent("1.5×");
+    await user.click(player.getByRole("button", { name: "Play" }));
+    expect(spoken[0]).toMatchObject({ text: "A puzzle for you.", rate: 1.5 });
 
-    await user.click(within(explore).getByRole("button", { name: "Pause" }));
+    await user.click(player.getByRole("button", { name: "Pause" }));
     expect(synth.cancel).toHaveBeenCalled();
-    expect(within(explore).getByRole("status")).toHaveTextContent("Paused");
+    expect(player.getByRole("status")).toHaveTextContent("Paused");
     // A late end from the cancelled piece must not move on.
     act(() => spoken[0]!.onend!());
 
-    await user.click(within(explore).getByRole("button", { name: "Resume" }));
+    await user.click(player.getByRole("button", { name: "Play" }));
     expect(spoken).toHaveLength(2);
     expect(spoken[1]!.text).toBe("A puzzle for you.");
+    expect(player.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+  });
 
-    await user.click(within(explore).getByRole("button", { name: "Stop" }));
-    expect(within(explore).getByRole("button", { name: "Play" })).toBeInTheDocument();
+  it("steps the speed through 1x, 1.5x and 2x, and uses it at once while playing", async () => {
+    const user = userEvent.setup();
+    installSpeech([HEERA]);
+    open();
+
+    const player = within(await screen.findByRole("group", { name: "Audio player" }));
+    await user.click(player.getByRole("button", { name: "Play" }));
+    expect(spoken[0]).toMatchObject({ text: "Hello! Today we count.", rate: 1 });
+
+    // The sentence being read starts again at the new speed.
+    await user.click(player.getByRole("button", { name: /^Speed 1x/ }));
+    await vi.waitFor(() => expect(spoken).toHaveLength(2));
+    expect(spoken[1]).toMatchObject({ text: "Hello! Today we count.", rate: 1.5 });
+    // The piece that was cut short must not move the reading on.
+    act(() => spoken[0]!.onend!());
+    expect(spoken).toHaveLength(2);
+
+    await user.click(player.getByRole("button", { name: /^Speed 1\.5x/ }));
+    await vi.waitFor(() => expect(spoken).toHaveLength(3));
+    expect(spoken[2]).toMatchObject({ text: "Hello! Today we count.", rate: 2 });
+
+    // After 2x it goes round to 1x again. While paused, the change waits for Play.
+    await user.click(player.getByRole("button", { name: "Pause" }));
+    await user.click(player.getByRole("button", { name: /^Speed 2x/ }));
+    expect(player.getByRole("button", { name: /^Speed 1x/ })).toHaveTextContent("1×");
+    expect(spoken).toHaveLength(3);
+    await user.click(player.getByRole("button", { name: "Play" }));
+    expect(spoken[3]).toMatchObject({ text: "Hello! Today we count.", rate: 1 });
+  });
+
+  it("goes back or forward with the bar, and shows the time", async () => {
+    const user = userEvent.setup();
+    installSpeech([HEERA]);
+    open();
+
+    const player = within(await screen.findByRole("group", { name: "Audio player" }));
+    const bar = player.getByRole("slider", { name: "Place in the audio" });
+    expect(bar).toHaveValue("0");
+    expect(bar).toHaveAttribute("aria-valuetext", expect.stringMatching(/^0:00 of \d:\d\d$/));
+
+    // Moved before playing: it waits there, and Play starts from that sentence.
+    fireEvent.change(bar, { target: { value: "1" } });
+    expect(spoken).toHaveLength(0);
+    expect(player.getByRole("status")).toHaveTextContent("Paused");
+    await user.click(player.getByRole("button", { name: "Play" }));
+    expect(spoken[0]!.text).toBe("How many?");
+    expect(bar).toHaveValue("1");
+
+    // Moved while playing: reading carries on from the new place.
+    fireEvent.change(bar, { target: { value: "0" } });
+    expect(spoken[1]!.text).toBe("Hello! Today we count.");
+    expect(player.getByRole("button", { name: "Pause" })).toBeInTheDocument();
+    act(() => spoken[1]!.onend!());
+    await vi.waitFor(() => expect(spoken).toHaveLength(3));
+    expect(bar).toHaveValue("1");
+
+    // It reads on to the last sentence, and at the end the bar goes back to the start.
+    act(() => spoken[2]!.onend!());
+    await vi.waitFor(() => expect(spoken).toHaveLength(4));
+    expect(spoken[3]!.text).toBe("Forty!");
+    expect(bar).toHaveValue("2");
+    act(() => spoken[3]!.onend!());
+    await vi.waitFor(() => expect(bar).toHaveValue("0"));
+    expect(player.getByRole("button", { name: "Play" })).toBeInTheDocument();
   });
 
   it("says when the computer has no installed voice for the language", async () => {

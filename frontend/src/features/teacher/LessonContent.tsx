@@ -1,7 +1,13 @@
 import { useCallback, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import type { LessonDetail, Pack, PathwayKey, ValidationReport } from "../../api/lessons";
+import type {
+  CheckItem,
+  LessonDetail,
+  Pack,
+  PathwayKey,
+  ValidationReport,
+} from "../../api/lessons";
 import { PATHWAYS, useGenerateLesson } from "../../api/lessons";
 import { PrinterIcon } from "../../components/icons";
 import { ShapeMark } from "../../components/ShapeMark";
@@ -16,6 +22,7 @@ import {
   type SheetKey,
 } from "./packText";
 import { PhotoDraft } from "./PhotoDraft";
+import { CHECK_KINDS, CHECK_ORDER, checkParts, checkText, checkVersions } from "./pleaseCheck";
 import { PrintSheets } from "./PrintSheets";
 import { ExitTickets, Handout, TeacherKey } from "./Worksheets";
 
@@ -40,7 +47,7 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
   const version = SHEETS.find((item) => item === params.get("version")) ?? null;
   const view = VIEWS.find((item) => item.key === params.get("view"))?.key ?? "summary";
   const [printing, setPrinting] = useState<SheetKey[] | null>(null);
-  const donePrinting = useCallback(() => setPrinting(null), []);
+  const donePrinting = useCallback(() => setPrinting(null), [setPrinting]);
 
   if (!lesson.pack) {
     return lesson.source === "image" ? (
@@ -63,9 +70,7 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
       <>
         <span className="version-name">
           <ShapeMark shape={pack.symbols[key]} size={20} />
-          {PATHWAY_NAMES[key]}
-          {" "}
-          <span className="version-code">{PATHWAY_CODES[key]}</span>
+          {PATHWAY_NAMES[key]} <span className="version-code">{PATHWAY_CODES[key]}</span>
         </span>
         <span className="version-for">{PATHWAY_FOR[key]}</span>
       </>
@@ -91,7 +96,11 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
           “(ready)”.
         </div>
       )}
-      <LessonOverview pack={pack} report={lesson.report} />
+      <LessonOverview
+        pack={pack}
+        report={lesson.report}
+        version={isPathway(version) ? version : null}
+      />
       <div className="section-title-row versions-title">
         <h2>Choose a version</h2>
         <button type="button" className="btn btn-quiet" onClick={() => setPrinting(SHEETS)}>
@@ -150,19 +159,35 @@ export function LessonContent({ lesson }: { lesson: LessonDetail }) {
   );
 }
 
-/** What the whole lesson covers, and anything to check before using it. */
-function LessonOverview({ pack, report }: { pack: Pack; report: ValidationReport | null }) {
+/**
+ * What the whole lesson covers, and the teacher's list of things to check before using it. The
+ * list is for the whole lesson, in three short groups. Problems are open to start with; what
+ * goes beyond the textbook is one click away, so the box stays small.
+ */
+function LessonOverview({
+  pack,
+  report,
+  version,
+}: {
+  pack: Pack;
+  report: ValidationReport | null;
+  version: PathwayKey | null;
+}) {
   const checks = report?.please_check ?? [];
   return (
     <>
       {checks.length > 0 && (
         <section className="panel please-check" aria-labelledby="please-check-title">
           <h2 id="please-check-title">Please check before using</h2>
-          <ul>
-            {checks.map((item, index) => (
-              <li key={index}>{item.message}</li>
-            ))}
-          </ul>
+          <p className="please-check-about">For the whole lesson. Read once before you share.</p>
+          {CHECK_ORDER.map((kind) => (
+            <CheckGroup
+              key={kind}
+              kind={kind}
+              items={checks.filter((item) => item.kind === kind)}
+              version={version}
+            />
+          ))}
         </section>
       )}
       {pack.teacher.source_summary && (
@@ -172,6 +197,41 @@ function LessonOverview({ pack, report }: { pack: Pack; report: ValidationReport
         </section>
       )}
     </>
+  );
+}
+
+/** One kind of item. Those about the chosen version come first and are marked. */
+function CheckGroup({
+  kind,
+  items,
+  version,
+}: {
+  kind: CheckItem["kind"];
+  items: CheckItem[];
+  version: PathwayKey | null;
+}) {
+  if (items.length === 0) return null;
+  const about = (item: CheckItem) =>
+    version !== null && checkVersions(item.message).includes(version);
+  const ordered = [...items.filter(about), ...items.filter((item) => !about(item))];
+  return (
+    <details className="check-group" open={kind !== "enrichment"}>
+      <summary>
+        {CHECK_KINDS[kind]} <span className="check-count">({items.length})</span>
+      </summary>
+      <ul>
+        {ordered.map((item, index) => {
+          const { lead, rest } = checkParts(checkText(item.message));
+          return (
+            <li key={index}>
+              {about(item) && <span className="check-mine">This version</span>}
+              {lead && <strong>{lead}: </strong>}
+              {rest}
+            </li>
+          );
+        })}
+      </ul>
+    </details>
   );
 }
 
@@ -236,7 +296,9 @@ function VersionSummary({
   }
   if (questions.length > 0) {
     const withHints = hinted ? ", with hints" : "";
-    onSheet.push(`${labels.try_it}: ${count(questions.length, "question", "questions")}${withHints}`);
+    onSheet.push(
+      `${labels.try_it}: ${count(questions.length, "question", "questions")}${withHints}`,
+    );
   }
   if (tier.think && tier.think.length > 0) {
     onSheet.push(`${labels.think}: ${count(tier.think.length, "question", "questions")}`);

@@ -70,6 +70,7 @@ export function lessonDetail(overrides: Record<string, unknown> = {}) {
     updated_at: "2026-12-26T09:00:00Z",
     published_to: [],
     chapter_id: "ncert-demm109",
+    chapter_part: 1,
     has_image: false,
     source_text: "",
     source_unsure: [],

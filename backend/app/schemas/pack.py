@@ -40,6 +40,10 @@ class PackMeta(_Strict):
     board: ShortText
     language: Language
     slug: Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=80)]
+    # A lesson teaches one part of a chapter, not all of it. For the teacher, in English: the
+    # part's short name ("Groups and tens") and one line on what it covers.
+    part: ShortText | None = None
+    covers: ShortText | None = None
 
 
 class Symbols(_Strict):

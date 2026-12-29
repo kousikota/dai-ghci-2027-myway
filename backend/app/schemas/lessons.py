@@ -16,6 +16,15 @@ Slip = Literal["a", "b"]
 # --- teacher: chapter library and lessons ---------------------------------------------------
 
 
+class ChapterPart(BaseModel):
+    """A prepared lesson of a chapter: it teaches one part of the chapter, not all of it."""
+
+    part: int
+    name: str
+    covers: str
+    languages: list[Language]
+
+
 class ChapterOut(BaseModel):
     id: str
     board: Board
@@ -30,13 +39,17 @@ class ChapterOut(BaseModel):
     placeholder: bool
     # False until the chapter's text is downloaded on this server (`npm run textbooks`).
     text_available: bool
-    # Languages with a pack made ahead of time (app/services/pack_library.py).
+    # Languages with a pack made ahead of time, for any part (app/services/pack_library.py).
     ready_made: list[Language] = []
+    # The prepared lessons, one per part of the chapter that has a pack.
+    parts: list[ChapterPart] = []
 
 
 class PresetLessonCreate(BaseModel):
     chapter_id: Annotated[str, Field(min_length=1, max_length=40)]
     language: Language = "en"
+    # Which prepared lesson of the chapter (ChapterOut.parts).
+    part: Annotated[int, Field(ge=1, le=9)] = 1
 
 
 class LessonUpdate(BaseModel):
@@ -49,6 +62,8 @@ class LessonUpdate(BaseModel):
     # A photo of a page from a library chapter: the lesson then uses that chapter's ready-made
     # pack. Left out, the link stays as it is; null removes it.
     chapter_id: Annotated[str, StringConstraints(max_length=80)] | None = None
+    # With chapter_id: which part of that chapter the page is from.
+    chapter_part: Annotated[int, Field(ge=1, le=9)] = 1
 
 
 class PublishRequest(BaseModel):
@@ -78,6 +93,7 @@ class LessonSummary(BaseModel):
 
 class LessonOut(LessonSummary):
     chapter_id: str | None
+    chapter_part: int
     has_image: bool
     source_text: str
     source_unsure: list[str]
@@ -135,6 +151,10 @@ class TopicSummary(BaseModel):
     language: Language
     published_at: datetime
     answered: list[Slip]
+    # The library chapter the lesson is a part of, and which part, so a student's lessons can be
+    # grouped by chapter. None for a lesson that is not from a library chapter.
+    chapter: str | None = None
+    chapter_part: int = 1
 
 
 class TopicOut(TopicSummary):

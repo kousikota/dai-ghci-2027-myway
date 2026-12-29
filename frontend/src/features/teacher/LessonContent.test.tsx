@@ -6,7 +6,23 @@ import { App } from "../../App";
 import { lessonDetail } from "../../test/lessons";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 
-const TEACHER = { role: "teacher", id: 1, email: "teacher@myway.demo", display_name: "Demo Teacher" };
+const TEACHER = {
+  role: "teacher",
+  id: 1,
+  email: "teacher@myway.demo",
+  display_name: "Demo Teacher",
+};
+
+const CHECKS = {
+  errors: [],
+  warnings: [],
+  please_check: [
+    { kind: "enrichment", message: "CB (circle) handout: the bus question is new." },
+    { kind: "unsure", message: "Line 3 of the photo." },
+    { kind: "warning", message: "scaffolded: the summary is empty." },
+    { kind: "enrichment", message: "SL and AL audio: lifting a bag." },
+  ],
+};
 
 function open(lesson: unknown, route = "/teacher/lessons/7") {
   mockApi({
@@ -91,14 +107,16 @@ describe("Lesson content", () => {
 
     await user.click(await screen.findByRole("button", { name: "Listen to the audio" }));
     expect(screen.getByRole("region", { name: "Audio script" })).toHaveTextContent(
-      "A puzzle for you. pause",
+      "A puzzle for you.",
     );
 
     await user.click(screen.getByRole("tab", { name: /Accessible Learning/ }));
     await user.click(screen.getByRole("tab", { name: "Audio" }));
     const script = screen.getByRole("region", { name: "Audio script" });
-    expect(script).toHaveTextContent("Hello! Today we count. pause");
-    expect(script).toHaveTextContent("How many? long pause");
+    expect(script).toHaveTextContent("Hello! Today we count.");
+    expect(script).toHaveTextContent("How many?");
+    // The script's pause marks set the silences; they are not shown as words.
+    expect(script).not.toHaveTextContent(/pause/i);
   });
 
   it("shows the exit tickets and the teacher key with answers and explanations", async () => {
@@ -166,9 +184,80 @@ describe("Lesson content", () => {
   });
 
   it("has no accessibility problems", async () => {
-    const { container } = open(lessonDetail(), "/teacher/lessons/7?version=scaffolded&view=worksheet");
+    const { container } = open(
+      lessonDetail(),
+      "/teacher/lessons/7?version=scaffolded&view=worksheet",
+    );
 
     await screen.findByRole("article", { name: "Scaffolded Learning handout" });
+    expect(await axeViolations(container)).toEqual([]);
+  });
+
+  it("groups the check list by kind, with full version names", async () => {
+    open(lessonDetail({ report: CHECKS }));
+
+    const box = await screen.findByRole("region", { name: "Please check before using" });
+    const list = within(box);
+    expect(list.getByText("For the whole lesson. Read once before you share.")).toBeVisible();
+    const groups = [...box.querySelectorAll("details")];
+    expect(groups.map((group) => group.querySelector("summary")?.textContent)).toEqual([
+      "Could not be read (1)",
+      "Noticed by the checks (1)",
+      "Goes beyond the textbook (2)",
+    ]);
+    // Problems are open; what goes beyond the textbook is one click away.
+    expect(groups.map((group) => group.open)).toEqual([true, true, false]);
+    const items = [...box.querySelectorAll("li")].map((item) => item.textContent);
+    expect(items).toEqual([
+      "Line 3 of the photo.",
+      "Scaffolded Learning: the summary is empty.",
+      "Curiosity Booster handout: the bus question is new.",
+      "Scaffolded Learning and Accessible Learning audio: lifting a bag.",
+    ]);
+    expect(list.queryByText("This version")).not.toBeInTheDocument();
+  });
+
+  it("puts the chosen version's items first in each group, and marks them", async () => {
+    const user = userEvent.setup();
+    open(lessonDetail({ report: CHECKS }));
+
+    await user.click(await screen.findByRole("tab", { name: /Scaffolded Learning/ }));
+
+    const box = screen.getByRole("region", { name: "Please check before using" });
+    const items = [...box.querySelectorAll("li")].map((item) => item.textContent);
+    expect(items).toEqual([
+      "Line 3 of the photo.",
+      "This versionScaffolded Learning: the summary is empty.",
+      "This versionScaffolded Learning and Accessible Learning audio: lifting a bag.",
+      "Curiosity Booster handout: the bus question is new.",
+    ]);
+
+    // The exit tickets are not a version of the lesson: nothing is marked.
+    await user.click(screen.getByRole("tab", { name: /Exit tickets/ }));
+    expect(within(box).queryByText("This version")).not.toBeInTheDocument();
+  });
+
+  it("opens a group of the check list", async () => {
+    const user = userEvent.setup();
+    open(lessonDetail());
+
+    const box = await screen.findByRole("region", { name: "Please check before using" });
+    const group = box.querySelector("details")!;
+    expect(group.open).toBe(false);
+
+    await user.click(within(box).getByText("Goes beyond the textbook"));
+
+    expect(group.open).toBe(true);
+    expect(within(box).getByText("The bus question goes beyond the book.")).toBeVisible();
+  });
+
+  it("has no accessibility problems in the check list", async () => {
+    const { container } = open(
+      lessonDetail({ report: CHECKS }),
+      "/teacher/lessons/7?version=curiosity",
+    );
+
+    await screen.findByRole("region", { name: "Please check before using" });
     expect(await axeViolations(container)).toEqual([]);
   });
 

@@ -158,6 +158,93 @@ def test_a_chapter_with_a_ready_made_pack_uses_it(
     assert english["generated_by"] == "fake"
 
 
+def test_a_lesson_teaches_one_part_of_a_chapter_and_is_named_for_it(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    sign_in_teacher(client)
+    packs_dir = tmp_path / "packs"
+    packs_dir.mkdir()
+    for name, part, covers in (
+        (f"{CHAPTER}.en.json", "Halves", "Cutting a whole into two equal parts."),
+        (f"{CHAPTER}.2.en.json", "Quarters", "Four equal parts."),
+    ):
+        stored = example_spec()
+        stored["meta"].update(part=part, covers=covers, title=f"Fractions: {part}")
+        (packs_dir / name).write_text(json.dumps(stored), encoding="utf-8")
+
+    chapters = client.get(
+        "/api/teacher/chapters", params={"board": "Samacheer Kalvi", "grade": 4}
+    ).json()
+    chapter = next(c for c in chapters if c["id"] == CHAPTER)
+    assert chapter["parts"] == [
+        {
+            "part": 1,
+            "name": "Halves",
+            "covers": "Cutting a whole into two equal parts.",
+            "languages": ["en"],
+        },
+        {"part": 2, "name": "Quarters", "covers": "Four equal parts.", "languages": ["en"]},
+    ]
+    assert chapter["ready_made"] == ["en"]
+    assert next(c for c in chapters if c["id"] != CHAPTER)["parts"] == []
+
+    def start(**body: object) -> Any:
+        return client.post("/api/teacher/lessons/preset", json={"chapter_id": CHAPTER, **body})
+
+    first, second = start().json(), start(part=2).json()
+    assert first["title"] == f"{chapter['title']}: Halves"
+    assert (second["title"], second["chapter_part"]) == (f"{chapter['title']}: Quarters", 2)
+    made = client.post(f"/api/teacher/lessons/{second['id']}/generate").json()
+    assert made["pack"]["meta"]["title"] == "Fractions: Quarters"
+    assert made["generated_by"] == "ready-made"
+
+    # A part that has no pack does not exist; nor does a part number out of range.
+    assert start(part=3).status_code == 404
+    assert start(part=10).status_code == 422
+
+
+def test_a_photo_is_linked_to_a_part_of_its_chapter(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    sign_in_teacher(client)
+    packs_dir = tmp_path / "packs"
+    packs_dir.mkdir()
+    stored = example_spec()
+    stored["meta"]["title"] = "The second part"
+    (packs_dir / f"{CHAPTER}.2.ta.json").write_text(json.dumps(stored), encoding="utf-8")
+    lesson = photo_lesson(client)
+
+    def link(**fields: object) -> Any:
+        body = {"title": "Page 12", "source_text": "Text.", "chapter_id": CHAPTER, **fields}
+        return client.patch(f"/api/teacher/lessons/{lesson['id']}", json=body).json()
+
+    assert link()["chapter_part"] == 1
+    linked = link(chapter_part=2)
+    assert (linked["chapter_id"], linked["chapter_part"]) == (CHAPTER, 2)
+    made = client.post(f"/api/teacher/lessons/{lesson['id']}/generate").json()
+    assert made["pack"]["meta"]["title"] == "The second part"
+    # Unlinked, the part goes too.
+    assert link(chapter_id=None, chapter_part=2)["chapter_part"] == 1
+
+
+def test_a_known_photo_can_belong_to_a_part_of_its_chapter(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    write_photo_library(
+        tmp_path / "demo_photos",
+        {"image": page_photo(1), "chapter_id": CHAPTER, "part": 3, "title": "T", "text": "Text."},
+    )
+    sign_in_teacher(client)
+
+    lesson = client.post(
+        "/api/teacher/lessons/image",
+        files={"image": ("page.png", page_photo(1), "image/png")},
+        data={"board": "NCERT", "grade": "6", "subject": "science", "language": "en"},
+    ).json()
+
+    assert (lesson["chapter_id"], lesson["chapter_part"]) == (CHAPTER, 3)
+
+
 def test_a_damaged_ready_made_pack_is_reported(
     client: TestClient, teacher: Teacher, tmp_path: Path
 ) -> None:
@@ -221,6 +308,7 @@ def test_the_whole_journey_from_preset_chapter_to_results(
     topics = client.get("/api/student/topics").json()
     assert [t["id"] for t in topics] == [lesson_id]
     assert topics[0]["answered"] == []
+    assert (topics[0]["chapter"], topics[0]["chapter_part"]) == (lesson["title"], 1)
 
     topic = client.get(f"/api/student/topics/{lesson_id}").json()
     assert [v["name"] for v in topic["versions"]] == [

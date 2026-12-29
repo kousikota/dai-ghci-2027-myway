@@ -35,6 +35,14 @@ handouts look alike, and the script checks for things that would give a tier awa
 
 ## Workflow
 
+### 0. One pack, one part of a chapter
+
+A pack is one lesson: one idea, about one class period, on one A4 page per handout. A textbook
+chapter is far bigger (often 15 to 20 pages), so never try to cover a whole chapter in one pack.
+Split the chapter along its own sections, give each part its own pack, and say in `meta.part` and
+`meta.covers` which part this one is. In `teacher.source_summary`, name the sections covered and
+what is left for other packs. From a single photographed page, the pack covers that page.
+
 ### 1. Read the source and say what you read
 
 Read the photo, scan or text closely. Handwriting, glare and cropped edges are normal.
@@ -215,7 +223,9 @@ teacher decides, topic by topic, and a handout is never a label for a child.
 See `assets/example-spec.json` for a complete working example; copy its shape.
 
 ```
-meta        title, subject, grade, board, language ("en" | "ta" | "hi"), slug
+meta        title, subject, grade, board, language ("en" | "ta" | "hi"), slug,
+            part (short name of the part of the chapter this pack teaches) and covers (one line
+            on what it covers), both for the teacher and in English
 symbols     curiosity / scaffolded / accessible -> circle | triangle | square | diamond | plus
 labels      optional: override section headings (big_idea, words, example, try_it, think, hint, feel)
 tiers       curiosity / scaffolded / accessible, each with:

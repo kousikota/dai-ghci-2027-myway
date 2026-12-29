@@ -23,3 +23,21 @@ def test_an_older_database_gains_the_class_board(tmp_path: Path) -> None:
     with engine.connect() as connection:
         assert connection.execute(text("SELECT board FROM classes")).scalar_one() == "NCERT"
     engine.dispose()
+
+
+def test_an_older_database_gains_the_lesson_part(tmp_path: Path) -> None:
+    engine = make_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE TABLE lessons (id INTEGER PRIMARY KEY, chapter_id VARCHAR(40), title TEXT)"
+            )
+        )
+        connection.execute(text("INSERT INTO lessons (id, title) VALUES (1, 'Equal Groups')"))
+
+    create_tables(engine)
+    create_tables(engine)
+
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT chapter_part FROM lessons")).scalar_one() == 1
+    engine.dispose()

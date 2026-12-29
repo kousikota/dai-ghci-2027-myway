@@ -113,6 +113,8 @@ export interface Pack {
 
 export interface LessonDetail extends LessonSummary {
   chapter_id: string | null;
+  /** Which part of the chapter the lesson teaches. */
+  chapter_part: number;
   has_image: boolean;
   source_text: string;
   source_unsure: string[];
@@ -121,6 +123,16 @@ export interface LessonDetail extends LessonSummary {
   generated_by: string | null;
   generation_ms: number | null;
   approved_at: string | null;
+}
+
+/** A prepared lesson of a chapter: it teaches one part of the chapter, not all of it. */
+export interface ChapterPart {
+  part: number;
+  /** The part's short name, such as "Groups and tens". */
+  name: string;
+  /** One line on what the lesson covers. */
+  covers: string;
+  languages: Language[];
 }
 
 export interface Chapter {
@@ -137,8 +149,10 @@ export interface Chapter {
   placeholder: boolean;
   /** False until the chapter's text is downloaded on the server. */
   text_available: boolean;
-  /** Languages with content made ahead of time. */
+  /** Languages with content made ahead of time, for any part. */
   ready_made: Language[];
+  /** The prepared lessons: one per part of the chapter that has content. */
+  parts: ChapterPart[];
 }
 
 const LESSONS = ["teacher", "lessons"] as const;
@@ -161,7 +175,7 @@ export function useChapters(board: Board, grade: number | null) {
 export function useStartChapterLesson() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: { chapter_id: string; language: Language }) => {
+    mutationFn: async (body: { chapter_id: string; language: Language; part?: number }) => {
       const lesson = await apiSend<LessonDetail>("POST", "/teacher/lessons/preset", body);
       try {
         return await apiSend<LessonDetail>("POST", `/teacher/lessons/${lesson.id}/generate`);
@@ -258,8 +272,12 @@ export function useUnshareLesson(lessonId: number) {
 export function useUpdateLessonSource(lessonId: number) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { title: string; source_text: string; chapter_id?: string | null }) =>
-      apiSend<LessonDetail>("PATCH", `/teacher/lessons/${lessonId}`, body),
+    mutationFn: (body: {
+      title: string;
+      source_text: string;
+      chapter_id?: string | null;
+      chapter_part?: number;
+    }) => apiSend<LessonDetail>("PATCH", `/teacher/lessons/${lessonId}`, body),
     onSuccess: (lesson) => queryClient.setQueryData([...LESSONS, lessonId], lesson),
     onSettled: () => queryClient.invalidateQueries({ queryKey: LESSONS, exact: true }),
   });

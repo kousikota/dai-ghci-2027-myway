@@ -17,6 +17,7 @@ import {
 import { useMyClasses } from "../../api/teacher";
 import { BookIcon, CameraIcon } from "../../components/icons";
 import { SelectField, type Choice } from "../../components/SelectField";
+import { chapterName, lessonTitle } from "./chapterParts";
 import { compressImage } from "./compressImage";
 
 const BOARD_CHOICES: Choice[] = BOARDS.map((board) => ({
@@ -81,19 +82,20 @@ function useClassChapters(source: Source) {
   };
 }
 
-function languageChoices(chapter: Chapter | undefined): Choice[] {
+function languageChoices(ready: Language[]): Choice[] {
   return LANGUAGES.map((language) => ({
     value: language,
-    label: chapter?.ready_made.includes(language)
+    label: ready.includes(language)
       ? `${LANGUAGE_NAMES[language]} (ready)`
       : LANGUAGE_NAMES[language],
   }));
 }
 
 function chapterLabel(chapter: Chapter) {
-  const name = chapter.number ? `${chapter.number}. ${chapter.title}` : chapter.title;
+  const name = chapterName(chapter);
   if (!chapter.text_available) return `${name} (text not downloaded)`;
   if (chapter.placeholder) return `${name} (sample)`;
+  if (chapter.parts.length > 1) return `${name} (ready: ${chapter.parts.length} lessons)`;
   if (chapter.ready_made.length > 0) return `${name} (ready)`;
   return name;
 }
@@ -112,6 +114,7 @@ export function StartLesson() {
   const [source, setSource] = useState<Source>("chapter");
   const pick = useClassChapters(source);
   const [chapterId, setChapterId] = useState("");
+  const [partNumber, setPartNumber] = useState("");
   const [photo, setPhoto] = useState<File | null>(null);
   const [language, setLanguage] = useState<Language>("en");
   const [problem, setProblem] = useState("");
@@ -126,7 +129,21 @@ export function StartLesson() {
     label: chapterLabel(c),
     disabled: !c.text_available,
   }));
-  const readyIn = chapter?.ready_made.map((l) => LANGUAGE_NAMES[l]).join(", ");
+  // A lesson teaches one part of a chapter. With one prepared lesson it is used; with several,
+  // the teacher picks the part they are teaching.
+  const parts = chapter?.parts ?? [];
+  const part = parts.length === 1 ? parts[0] : parts.find((p) => String(p.part) === partNumber);
+  const partChoices: Choice[] = parts.map((p) => ({
+    value: String(p.part),
+    label: `${p.part}. ${p.name}`,
+  }));
+  const ready = part?.languages ?? (parts.length > 1 ? [] : (chapter?.ready_made ?? []));
+  const readyIn = ready.map((l) => LANGUAGE_NAMES[l]).join(", ");
+
+  function chooseChapter(id: string) {
+    setChapterId(id);
+    setPartNumber("");
+  }
   const opened = {
     onSuccess: (lesson: { id: number }) => navigate(`/teacher/lessons/${lesson.id}`),
   };
@@ -143,8 +160,12 @@ export function StartLesson() {
         setProblem("Choose a board, a class, a subject and a chapter first.");
         return;
       }
+      if (parts.length > 1 && !part) {
+        setProblem("Choose which part of the chapter to teach.");
+        return;
+      }
       setProblem("");
-      startChapter.mutate({ chapter_id: chapter.id, language }, opened);
+      startChapter.mutate({ chapter_id: chapter.id, language, part: part?.part ?? 1 }, opened);
       return;
     }
     if (!photo || !pick.board || !pick.grade || !pick.subject) {
@@ -200,7 +221,7 @@ export function StartLesson() {
               value={pick.board ?? "NCERT"}
               onChange={(e) => {
                 pick.chooseBoard(e.target.value);
-                setChapterId("");
+                chooseChapter("");
               }}
             />
           )}
@@ -211,7 +232,7 @@ export function StartLesson() {
             value={pick.classValue}
             onChange={(e) => {
               pick.chooseClass(e.target.value);
-              setChapterId("");
+              chooseChapter("");
             }}
           />
           <SelectField
@@ -222,15 +243,15 @@ export function StartLesson() {
             disabled={!pick.grade}
             onChange={(e) => {
               pick.chooseSubject(e.target.value);
-              setChapterId("");
+              chooseChapter("");
             }}
           />
           <SelectField
             label="Language"
-            choices={languageChoices(source === "chapter" ? chapter : undefined)}
+            choices={languageChoices(source === "chapter" ? ready : [])}
             value={language}
             hint={
-              source === "chapter" && chapter
+              source === "chapter" && chapter && (part || parts.length <= 1)
                 ? readyIn
                   ? `Ready in ${readyIn}.`
                   : "Not prepared yet in any language."
@@ -247,9 +268,27 @@ export function StartLesson() {
                 value={chapterId}
                 disabled={!pick.subject}
                 hint="Chapters marked (ready) have content prepared for the demo."
-                onChange={(e) => setChapterId(e.target.value)}
+                onChange={(e) => chooseChapter(e.target.value)}
               />
             </div>
+          )}
+          {source === "chapter" && parts.length > 1 && (
+            <div className="start-field-wide">
+              <SelectField
+                label="Part of the chapter"
+                choices={partChoices}
+                placeholder="Choose a part"
+                value={partNumber}
+                hint="A lesson teaches one part of a chapter. Choose the part you are teaching."
+                onChange={(e) => setPartNumber(e.target.value)}
+              />
+            </div>
+          )}
+          {source === "chapter" && chapter && part && (
+            <p className="part-note start-field-wide" role="note">
+              <strong>{lessonTitle(chapter, part)}.</strong> This lesson teaches one part of the
+              chapter{part.covers ? `: ${part.covers}` : "."}
+            </p>
           )}
         </div>
 
