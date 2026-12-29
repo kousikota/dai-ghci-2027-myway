@@ -89,12 +89,15 @@ heading each part of it goes under, so the briefs differ while the handouts stil
 | Big idea | a real-world connection | a simple explanation | short sentences in small sections |
 | Key words | key terms | key terms | every unfamiliar word explained, split into syllables |
 | Let's see how | a hands-on activity | three small steps through one worked example | simple instructions |
-| Your turn (3) | application questions | guided practice with progressive `hints` | comprehension questions |
+| Your turn (3) | application questions | guided practice with progressive `hints` | comprehension questions, one short hint each |
 | Think about it | two curiosity questions | one question a step further | one simple reflection |
 | `audio` | a story or puzzle | a step-by-step walkthrough | a narration of the sheet |
 
 Every question has an `answer` and an `explanation` (one or two lines on why), both for the teacher
-key only. Only the scaffolded questions carry `hints`; they print under the question.
+key only. Two versions carry `hints`, printed under the question: scaffolded questions have one
+or two that get stronger, and accessible questions have one very short hint (a few words that
+point to the picture, the Big idea or the first move). Curiosity questions have none: they are
+meant to stretch. A hint never gives the answer.
 
 In the app, each pathway's skill is the pathway prompt, on top of a shared base prompt that carries
 everything in this file that must match across the three (sections, question count, length,

@@ -227,6 +227,48 @@ def test_a_photo_is_linked_to_a_part_of_its_chapter(
     assert link(chapter_id=None, chapter_part=2)["chapter_part"] == 1
 
 
+def test_a_known_photo_that_is_not_from_a_chapter_has_its_own_pack(
+    client: TestClient, teacher: Teacher, tmp_path: Path
+) -> None:
+    photos = tmp_path / "demo_photos"
+    write_photo_library(
+        photos,
+        {
+            "image": page_photo(1),
+            "title": "Decimals",
+            "text": "Tenths.",
+            "packs": {"en": "packs/decimals.en.json", "ta": "../outside.json"},
+        },
+        {"image": page_photo(2), "title": "Board", "text": "Notes."},
+    )
+    stored = example_spec()
+    stored["meta"]["title"] = "Made for this photo"
+    (photos / "packs").mkdir()
+    (photos / "packs" / "decimals.en.json").write_text(json.dumps(stored), encoding="utf-8")
+    (tmp_path / "outside.json").write_text(json.dumps(stored), encoding="utf-8")
+    sign_in_teacher(client)
+
+    def make(image: bytes, language: str = "en") -> Any:
+        lesson = upload(client, image, language=language)
+        assert lesson["chapter_id"] is None
+        return client.post(f"/api/teacher/lessons/{lesson['id']}/generate")
+
+    made = make(page_photo(1)).json()
+    assert made["generated_by"] == "ready-made"
+    assert made["pack"]["meta"]["title"] == "Made for this photo"
+    assert made["report"]["errors"] == []
+
+    # A known photo with no pack of its own, and any other photo, get the provider's pack.
+    assert make(page_photo(2)).json()["generated_by"] == "fake"
+    assert make(page_photo(3)).json()["generated_by"] == "fake"
+    # A pack may only come from inside the photos folder.
+    outside = make(page_photo(1), language="ta")
+    assert outside.status_code == 409
+    assert "could not be read" in outside.json()["detail"]
+    # A language the photo has no pack in falls back to the provider.
+    assert make(page_photo(1), language="hi").json()["generated_by"] == "fake"
+
+
 def test_a_known_photo_can_belong_to_a_part_of_its_chapter(
     client: TestClient, teacher: Teacher, tmp_path: Path
 ) -> None:

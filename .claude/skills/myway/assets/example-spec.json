@@ -182,16 +182,25 @@
       "try_it": [
         {
           "q": "A roti has 2 equal parts. Each part is one ______.",
+          "hints": [
+            "Look at the first roti in the picture."
+          ],
           "answer": "half",
           "explanation": "2 equal parts of one whole are halves."
         },
         {
           "q": "A roti has 4 equal parts. Each part is one ______.",
+          "hints": [
+            "Count the parts of the second roti."
+          ],
           "answer": "quarter",
           "explanation": "4 equal parts of one whole are quarters."
         },
         {
           "q": "Which is bigger: one half or one quarter?",
+          "hints": [
+            "Look at the picture. Which part is bigger?"
+          ],
           "answer": "One half",
           "explanation": "Fewer equal parts of the same whole means bigger parts."
         }

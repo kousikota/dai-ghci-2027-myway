@@ -21,7 +21,8 @@ export const SHEETS: SheetKey[] = [...PATHWAYS, "exit", "key"];
 export const PATHWAY_FOR: Record<PathwayKey, string> = {
   curiosity: "For children ready to go further: richer ideas and a challenge.",
   scaffolded: "For children who learn best in small steps: a worked example and hints.",
-  accessible: "For children who find reading hard: short sentences, to use with the audio.",
+  accessible:
+    "For children who find reading hard: short sentences and a short hint, with the audio.",
 };
 
 export interface HandoutLabels {
@@ -95,7 +96,9 @@ export function pictureSrc(svg: string): string {
 }
 
 /** An audio script's lines, each split at its [pause] marks. */
-export function scriptLines(script: string): { text: string; pause: "" | "pause" | "long pause" }[][] {
+export function scriptLines(
+  script: string,
+): { text: string; pause: "" | "pause" | "long pause" }[][] {
   return script
     .split("\n")
     .map((line) => line.trim())

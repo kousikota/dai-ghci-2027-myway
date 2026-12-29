@@ -165,11 +165,13 @@ def validate_pack(pack: Pack) -> ValidationReport:
                     "the teacher key.",
                 )
             )
-    scaffolded = pack.tiers.scaffolded.try_it or []
-    if scaffolded and not any(question.hints for question in scaffolded):
-        warnings.append(
-            Issue(rule="hints_missing", message="scaffolded: the questions have no hints.")
-        )
+    # Scaffolded questions carry hints that get stronger; accessible ones carry one short hint.
+    for key in ("scaffolded", "accessible"):
+        questions = getattr(pack.tiers, key).try_it or []
+        if questions and not any(question.hints for question in questions):
+            warnings.append(
+                Issue(rule="hints_missing", message=f"{key}: the questions have no hints.")
+            )
 
     please_check = [CheckItem(kind="unsure", message=m) for m in pack.teacher.unsure]
     please_check += [CheckItem(kind="warning", message=w.message) for w in warnings]

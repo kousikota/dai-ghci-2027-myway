@@ -177,16 +177,19 @@ class FakeContentGenerator:
             try_it=[
                 Question(
                     q="This lesson is about ______.",
+                    hints=["Look at the title."],
                     answer=topic,
                     explanation="The title names the lesson.",
                 ),
                 Question(
                     q="Circle one key word in the lesson.",
+                    hints=["Find the key words list."],
                     answer="Any key word.",
                     explanation="Any word from the key words list.",
                 ),
                 Question(
                     q=f"Draw one thing about {topic}.",
+                    hints=["Look at the picture first."],
                     answer="Any fitting drawing.",
                     explanation="Any drawing that matches the lesson.",
                 ),

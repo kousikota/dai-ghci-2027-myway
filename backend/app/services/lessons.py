@@ -33,13 +33,13 @@ from app.schemas.lessons import (
 from app.schemas.pack import Board, ExitQuestion, Language, Pack, PathwayKey
 from app.services.curriculum import Subject, chapter_text, get_chapter, subject_name
 from app.services.generation import generate_pack, symbols_for
-from app.services.ingestion import clean_image, store_image
+from app.services.ingestion import clean_image, store_image, stored_image
 from app.services.pack_library import (
     DamagedPack,
     ready_made_pack,
     ready_made_parts,
 )
-from app.services.photo_library import find_photo
+from app.services.photo_library import find_photo, photo_pack
 from app.services.validation import ValidationReport, validate_pack
 from app.storage.db import utcnow
 from app.storage.models import (
@@ -279,16 +279,23 @@ def source_content(lesson: Lesson) -> SourceContent:
 READY_MADE = "ready-made"
 
 
-def _ready_made(lesson: Lesson, packs_dir: Path) -> Pack | None:
-    if lesson.chapter_id is None:
-        return None
+def _ready_made(
+    lesson: Lesson, packs_dir: Path, photos_dir: Path | None, files_dir: Path | None
+) -> Pack | None:
+    """The pack prepared for the lesson: its chapter's, or, for a photo that is not from a
+    chapter, the one prepared for that photo (found again by the look of the stored photo)."""
+    language = cast(Language, lesson.language)
     try:
-        return ready_made_pack(
-            packs_dir, lesson.chapter_id, cast(Language, lesson.language), lesson.chapter_part
-        )
+        if lesson.chapter_id is not None:
+            return ready_made_pack(packs_dir, lesson.chapter_id, language, lesson.chapter_part)
+        if lesson.image_file is None or photos_dir is None or files_dir is None:
+            return None
+        stored = stored_image(lesson.image_file, files_dir)
+        known = find_photo(stored.read_bytes(), photos_dir) if stored else None
+        return photo_pack(known, photos_dir, language) if known else None
     except DamagedPack as error:
         raise Conflict(
-            f"The ready-made pack for this chapter could not be read ({error}). "
+            f"The ready-made pack for this lesson could not be read ({error}). "
             "Make it again, then try again."
         ) from error
 
@@ -300,6 +307,8 @@ def generate(
     *,
     packs_dir: Path,
     ready_made_only: bool = False,
+    photos_dir: Path | None = None,
+    files_dir: Path | None = None,
 ) -> Lesson:
     """Make (or remake) the draft pack. A new draft always needs a fresh approval.
 
@@ -308,7 +317,7 @@ def generate(
     """
     _not_published(lesson, "regenerated")
     started = time.perf_counter()
-    stored = _ready_made(lesson, packs_dir)
+    stored = _ready_made(lesson, packs_dir, photos_dir, files_dir)
     if stored is not None:
         # A new symbol order per lesson, as for generated packs.
         pack = stored.model_copy(update={"symbols": symbols_for(lesson.id)})

@@ -45,7 +45,7 @@ they have. Put each part of the brief under its shared heading:
 | `words` | Key words | **Every unfamiliar word explained**: 3-5 words, the textbook's own word split into syllables with a middle dot (`quar·ter`), each with a meaning in common words. |
 | `picture` | (drawing) | The lesson's shared drawing (see the `myway` skill). It carries meaning, so it is not decoration: point to it. |
 | `example` | Let's see how | **Simple instructions**: 3-4 steps of one action each ("Look at...", "Count...", "Point to..."), using the picture. Leave `title` empty so the shared heading prints. |
-| `try_it` | Your turn | **Three comprehension questions** about the content: prefer fill-the-gap, circle-one (`options`) or draw answers to long writing. Each has `answer` and `explanation` (one line on why, for the teacher key). No `hints`. |
+| `try_it` | Your turn | **Three comprehension questions** about the content: prefer fill-the-gap, circle-one (`options`) or draw answers to long writing. Each has one short hint in `hints`: a line of a few words that points to the picture, the Big idea or the first move, and never gives the answer. Each also has `answer` and `explanation` (one line on why, for the teacher key). |
 | `think` | Think about it | One simple reflection question, a list of one. |
 | `audio` | (played on screen) | **The audio-friendly narration** of the sheet: makes sense with no handout in front of the listener, describes the picture in words. |
 

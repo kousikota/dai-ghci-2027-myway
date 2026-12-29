@@ -3,6 +3,8 @@
 from collections.abc import Callable
 from typing import Any
 
+import pytest
+
 from app.schemas.pack import Pack
 from app.services.validation import ValidationReport, student_text, validate_pack
 from tests.helpers import example_spec
@@ -155,12 +157,23 @@ def test_a_question_without_an_explanation_is_a_warning() -> None:
     assert "question 2" in report.warnings[0].message
 
 
-def test_scaffolded_questions_need_hints() -> None:
+@pytest.mark.parametrize("pathway", ["scaffolded", "accessible"])
+def test_scaffolded_and_accessible_questions_need_hints(pathway: str) -> None:
     def no_hints(spec: Spec) -> None:
-        for question in spec["tiers"]["scaffolded"]["try_it"]:
+        for question in spec["tiers"][pathway]["try_it"]:
             question.pop("hints")
 
-    assert rules(report_for(no_hints).warnings) == ["hints_missing"]
+    report = report_for(no_hints)
+
+    assert rules(report.warnings) == ["hints_missing"]
+    assert report.warnings[0].message.startswith(f"{pathway}:")
+
+
+def test_curiosity_questions_need_no_hints() -> None:
+    def clean(spec: Spec) -> None:
+        assert not any(q.get("hints") for q in spec["tiers"]["curiosity"]["try_it"])
+
+    assert report_for(clean).warnings == []
 
 
 def test_the_summary_and_audio_do_not_count_towards_handout_length() -> None:

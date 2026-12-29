@@ -6,6 +6,9 @@ page is from. An uploaded photo is compared with them by a fingerprint of how it
 resized or re-saved copy of the same picture is still recognised. A different photograph of the
 same page is not: that needs a real text reader.
 
+A page that is not from a library chapter (another publisher's book, a blackboard) can carry its
+own prepared packs, one per language, as files in the same folder: "packs": {"en": "packs/x.json"}.
+
     {"photos": [{"file": "inbox/page.png", "chapter_id": "ncert-fecu112", "part": 1,
                  "title": "Stars and Constellations", "text": "...", "unsure": []}]}
 
@@ -20,6 +23,10 @@ from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageOps, UnidentifiedImageError
+from pydantic import ValidationError
+
+from app.schemas.pack import Language, Pack
+from app.services.pack_library import DamagedPack
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +49,9 @@ class KnownPhoto:
     chapter_id: str | None
     # Which part of that chapter the page belongs to (a chapter can have several lessons).
     part: int = 1
+    # The photo's own prepared packs, as (language, file inside the photos folder) pairs: for a
+    # page that is not from a library chapter.
+    packs: tuple[tuple[str, str], ...] = ()
 
 
 def fingerprint(image: bytes) -> int:
@@ -81,6 +91,10 @@ def _read_library(photos_dir: Path) -> tuple[KnownPhoto, ...]:
                     unsure=tuple(str(part) for part in entry.get("unsure", [])),
                     chapter_id=entry.get("chapter_id") or None,
                     part=int(entry.get("part", 1)),
+                    packs=tuple(
+                        (str(language), str(name))
+                        for language, name in (entry.get("packs") or {}).items()
+                    ),
                 )
             )
         except (OSError, KeyError, TypeError, ValueError, AttributeError, UnidentifiedImageError):
@@ -112,3 +126,18 @@ def find_photo(image: bytes, photos_dir: Path) -> KnownPhoto | None:
     if (closest.fingerprint ^ mine).bit_count() > MAX_DIFFERENT_BITS:
         return None
     return closest
+
+
+def photo_pack(photo: KnownPhoto, photos_dir: Path, language: Language) -> Pack | None:
+    """The photo's own prepared pack in a language, or None if it has none."""
+    name = dict(photo.packs).get(language)
+    if name is None:
+        return None
+    folder = photos_dir.resolve()
+    path = (folder / name).resolve()
+    try:
+        if folder not in path.parents:
+            raise OSError("outside the photos folder")
+        return Pack.model_validate_json(path.read_bytes())
+    except (ValidationError, OSError) as error:
+        raise DamagedPack(f"{Path(name).name} is not a valid pack") from error

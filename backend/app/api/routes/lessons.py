@@ -176,6 +176,8 @@ def generate_lesson(
         providers,
         packs_dir=Path(settings.packs_dir),
         ready_made_only=settings.ready_made_only,
+        photos_dir=Path(settings.demo_photos_dir),
+        files_dir=Path(settings.files_dir),
     )
     return lessons.to_out(generated)
 
