@@ -16,7 +16,8 @@ const TEACHER = {
 const CLASSES = [
   { id: 1, grade: 4, section: "A", board: "NCERT", label: "4A", students: [] },
   { id: 2, grade: 4, section: "B", board: "NCERT", label: "4B", students: [] },
-  { id: 3, grade: 6, section: "B", board: "NCERT", label: "6B", students: [] },
+  { id: 3, grade: 4, section: "C", board: "Samacheer Kalvi", label: "4C", students: [] },
+  { id: 4, grade: 6, section: "B", board: "NCERT", label: "6B", students: [] },
 ];
 
 const READY = lessonDetail({ status: "generated" });
@@ -57,9 +58,12 @@ describe("Publishing a lesson", () => {
     const fourA = await screen.findByRole("checkbox", { name: /Class 4A/ });
     expect(fourA).toBeChecked();
     expect(panel().getByRole("checkbox", { name: /Class 4B/ })).toBeChecked();
-    const sixB = panel().getByRole("checkbox", { name: /Class 6B/ });
-    expect(sixB).not.toBeChecked();
-    expect(sixB.closest("label")).toHaveTextContent("this lesson is for NCERT Class 4");
+    // A section on another board is offered, but not ticked.
+    const fourC = panel().getByRole("checkbox", { name: /Class 4C/ });
+    expect(fourC).not.toBeChecked();
+    expect(fourC.closest("label")).toHaveTextContent("this lesson follows the NCERT book");
+    // Other class numbers are not offered at all.
+    expect(panel().queryByRole("checkbox", { name: /Class 6B/ })).not.toBeInTheDocument();
     expect(panel().getByText(/stop sharing it at any time/)).toBeInTheDocument();
   });
 
@@ -68,18 +72,18 @@ describe("Publishing a lesson", () => {
       "POST /api/teacher/lessons/7/publish": (body) =>
         (body as { class_id: number }).class_id === 1
           ? [200, published([1, "4A"])]
-          : [200, published([1, "4A"], [3, "6B"])],
+          : [200, published([1, "4A"], [3, "4C"])],
     });
 
     await userEvent.click(await screen.findByRole("checkbox", { name: /Class 4B/ }));
-    await userEvent.click(panel().getByRole("checkbox", { name: /Class 6B/ }));
+    await userEvent.click(panel().getByRole("checkbox", { name: /Class 4C/ }));
     await userEvent.click(panel().getByRole("button", { name: "Publish" }));
 
     expect(
       await screen.findByRole("heading", { name: "Shared with your classes" }),
     ).toBeInTheDocument();
     expect(panel().getByText("Class 4A")).toBeInTheDocument();
-    expect(panel().getByText("Class 6B")).toBeInTheDocument();
+    expect(panel().getByText("Class 4C")).toBeInTheDocument();
     expect(screen.getAllByText("Published").length).toBeGreaterThan(0);
     const sent = fetchMock.mock.calls
       .filter(([url]) => url === "/api/teacher/lessons/7/publish")
@@ -115,9 +119,19 @@ describe("Publishing a lesson", () => {
   });
 
   it("offers nothing more once every class has it", async () => {
-    open(published([1, "4A"], [2, "4B"], [3, "6B"]));
+    open(published([1, "4A"], [2, "4B"], [3, "4C"]));
 
     await screen.findByRole("heading", { name: "Shared with your classes" });
+    expect(panel().queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
+  });
+
+  it("says so when the teacher has no class of the lesson's class number", async () => {
+    open(lessonDetail({ status: "generated", grade: 5 }));
+
+    expect(
+      await screen.findByText(/This lesson is for Class 5\. You have no Class 5 class/),
+    ).toBeInTheDocument();
+    expect(panel().queryByRole("checkbox")).not.toBeInTheDocument();
     expect(panel().queryByRole("button", { name: "Publish" })).not.toBeInTheDocument();
   });
 
@@ -129,40 +143,40 @@ describe("Publishing a lesson", () => {
   });
 
   it("asks before it stops sharing, and can keep sharing", async () => {
-    const { fetchMock } = open(published([1, "4A"], [3, "6B"]));
+    const { fetchMock } = open(published([1, "4A"], [3, "4C"]));
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Stop sharing with class 6B" }),
+      await screen.findByRole("button", { name: "Stop sharing with class 4C" }),
     );
 
-    expect(panel().getByText(/Stop sharing with class 6B\?/)).toHaveFocus();
+    expect(panel().getByText(/Stop sharing with class 4C\?/)).toHaveFocus();
     expect(panel().getByText(/answers are kept/)).toBeInTheDocument();
     await userEvent.click(panel().getByRole("button", { name: "Keep sharing" }));
 
-    expect(panel().getByRole("button", { name: "Stop sharing with class 6B" })).toBeVisible();
+    expect(panel().getByRole("button", { name: "Stop sharing with class 4C" })).toBeVisible();
     const deletes = fetchMock.mock.calls.filter(([, init]) => init?.method === "DELETE");
     expect(deletes).toEqual([]);
   });
 
   it("stops sharing with one class and keeps the others", async () => {
-    const { fetchMock } = open(published([1, "4A"], [3, "6B"]), {
+    const { fetchMock } = open(published([1, "4A"], [3, "4C"]), {
       "DELETE /api/teacher/lessons/7/publish/3": [200, published([1, "4A"])],
     });
 
     await userEvent.click(
-      await screen.findByRole("button", { name: "Stop sharing with class 6B" }),
+      await screen.findByRole("button", { name: "Stop sharing with class 4C" }),
     );
-    await userEvent.click(panel().getByRole("button", { name: "Yes, stop sharing with 6B" }));
+    await userEvent.click(panel().getByRole("button", { name: "Yes, stop sharing with 4C" }));
 
     expect(await panel().findByRole("status")).toHaveTextContent(
-      "Class 6B no longer sees this lesson. Their answers are kept.",
+      "Class 4C no longer sees this lesson. Their answers are kept.",
     );
     const shared = panel()
       .getAllByRole("listitem")
       .map((item) => item.querySelector("strong")?.textContent);
     expect(shared).toEqual(["Class 4A"]);
-    // 6B can be given the lesson again, but is not ticked.
-    expect(panel().getByRole("checkbox", { name: /Class 6B/ })).not.toBeChecked();
+    // 4C can be given the lesson again, but is not ticked.
+    expect(panel().getByRole("checkbox", { name: /Class 4C/ })).not.toBeChecked();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/teacher/lessons/7/publish/3",
       expect.objectContaining({ method: "DELETE" }),

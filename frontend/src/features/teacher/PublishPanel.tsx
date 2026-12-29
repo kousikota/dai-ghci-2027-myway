@@ -9,6 +9,7 @@ import {
 import { useMyClasses, type ClassSummary } from "../../api/teacher";
 import { formatDate } from "./format";
 
+/** A class of the lesson's class number and board: ticked to start with. */
 function suits(lesson: LessonDetail, schoolClass: ClassSummary) {
   return schoolClass.grade === lesson.grade && schoolClass.board === lesson.board;
 }
@@ -16,8 +17,9 @@ function suits(lesson: LessonDetail, schoolClass: ClassSummary) {
 /**
  * Give the lesson to the teacher's classes. Publishing is the teacher's approval: after it the
  * students of those classes see the lesson, and its content cannot be changed while it is shared.
- * Classes of the lesson's board and grade are ticked to start with. Sharing can be stopped per
- * class; the students' answers are kept.
+ * Only the sections of the lesson's own class number are offered (a Class 5 lesson: 5A, 5B...),
+ * and those on the lesson's board are ticked to start with. Sharing can be stopped per class; the
+ * students' answers are kept.
  */
 export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
   const classes = useMyClasses();
@@ -27,7 +29,8 @@ export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
   const [stopped, setStopped] = useState("");
 
   const publishedIds = new Set(lesson.published_to.map((p) => p.class_id));
-  const open = (classes.data ?? []).filter((c) => !publishedIds.has(c.id));
+  const sections = (classes.data ?? []).filter((c) => c.grade === lesson.grade);
+  const open = sections.filter((c) => !publishedIds.has(c.id));
   const published = lesson.published_to.length > 0;
   // At first the classes the lesson is for are ticked; once it is shared, nothing more is.
   const chosen =
@@ -90,6 +93,12 @@ export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
       {classes.data && classes.data.length === 0 && (
         <p>You have no classes yet, so there is no one to publish to.</p>
       )}
+      {classes.data && classes.data.length > 0 && sections.length === 0 && (
+        <p className="publish-none">
+          This lesson is for Class {lesson.grade}. You have no Class {lesson.grade} class, so there
+          is no one to share it with.
+        </p>
+      )}
 
       {open.length > 0 && (
         <form onSubmit={submit} noValidate>
@@ -103,7 +112,7 @@ export function PublishPanel({ lesson }: { lesson: LessonDetail }) {
                   {!suits(lesson, c) && (
                     <span className="publish-class-note">
                       {" "}
-                      · this lesson is for {lesson.board} Class {lesson.grade}
+                      · this lesson follows the {lesson.board} book
                     </span>
                   )}
                 </span>

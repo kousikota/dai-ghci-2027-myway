@@ -10,17 +10,19 @@ def count(db: Session, model: type[Teacher] | type[SchoolClass] | type[Student])
     return db.scalar(select(func.count()).select_from(model)) or 0
 
 
-def test_seed_creates_three_classes_and_six_students(db: Session) -> None:
+def test_seed_creates_four_classes_and_eight_students(db: Session) -> None:
     created = seed(db)
 
-    assert len(created) == 7
+    assert len(created) == 9
     assert count(db, Teacher) == 1
-    assert sorted(c.label for c in db.scalars(select(SchoolClass))) == ["3A", "4A", "6B"]
+    assert sorted(c.label for c in db.scalars(select(SchoolClass))) == ["3A", "4A", "4B", "6B"]
     assert sorted(db.scalars(select(Student.username))) == [
         "3A12",
         "3A5",
         "4A24",
         "4A7",
+        "4B15",
+        "4B3",
         "6B17",
         "6B3",
     ]
@@ -39,7 +41,7 @@ def test_seed_is_idempotent_and_reset_recreates(db: Session) -> None:
     seed(db)
 
     assert seed(db) == []
-    assert count(db, Student) == 6
+    assert count(db, Student) == 8
 
-    assert len(seed(db, reset=True)) == 7
-    assert count(db, Student) == 6
+    assert len(seed(db, reset=True)) == 9
+    assert count(db, Student) == 8

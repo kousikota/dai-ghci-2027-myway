@@ -618,6 +618,31 @@ def test_publishing_twice_to_the_same_class_is_harmless(
     assert [p["label"] for p in lesson["published_to"]] == ["4A"]
 
 
+def test_a_lesson_goes_only_to_sections_of_its_own_class_number(
+    client: TestClient, db: Session, teacher: Teacher, class_4a: SchoolClass
+) -> None:
+    class_4b = create_class(db, teacher, 4, "B")
+    class_6b = create_class(db, teacher, 6, "B")
+    sign_in_teacher(client)
+    lesson_id = create_lesson(client)  # a class 4 chapter
+    client.post(f"/api/teacher/lessons/{lesson_id}/generate")
+
+    refused = client.post(
+        f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_6b.id}
+    )
+    assert refused.status_code == 422
+    assert refused.json()["detail"] == (
+        "This lesson is for Class 4, so it cannot be shared with class 6B."
+    )
+
+    for school_class in (class_4a, class_4b):
+        shared = client.post(
+            f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": school_class.id}
+        )
+        assert shared.status_code == 200
+    assert [p["label"] for p in shared.json()["published_to"]] == ["4A", "4B"]
+
+
 def test_stopping_sharing_hides_the_lesson_and_keeps_the_answers(
     client: TestClient, class_4a: SchoolClass, student: Student
 ) -> None:

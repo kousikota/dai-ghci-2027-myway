@@ -78,7 +78,7 @@ dai-ghci-2027-myway/
 │   │   ├── prompts/             # versioned prompt files
 │   │   ├── storage/             # SQLite models and queries
 │   │   └── templates/print/     # handout, exit-ticket, teacher-key templates
-│   ├── app/seed.py              # demo teacher, classes 3A, 4A and 6B, 6 fictional students
+│   ├── app/seed.py              # demo teacher, classes 3A, 4A, 4B and 6B, 8 fictional students
 │   ├── app/library/             # chapter lists (committed) and the one-time NCERT download
 │   ├── data/                    # git-ignored: textbooks/, packs/ (+ preview/), demo_photos/
 │   └── tests/                   # unit/, api/, fixtures/
@@ -137,7 +137,7 @@ or push without the user's confirmation.
 - 1.1 User and class models; teacher (email) and student (username) records; optional display name with a consent flag.
 - 1.2 Username generator (`4A24`), with tests for format, duplicates and invalid input.
 - 1.3 Argon2 password hashing, sign-in and sign-out, session cookie, and role guards.
-- 1.4 Seed script: one teacher, 6 fictional students in three classes (3A, 4A and 6B). 3A was added for the class 3 demo photo.
+- 1.4 Seed script: one teacher, 8 fictional students in four classes (3A, 4A, 4B and 6B). 3A was added for the class 3 demo photo, and 4B to show a lesson shared with two sections.
 - 1.5 Sign-in screens for teacher and student, routed to separate home screens.
 - 1.6 Teacher sign-up page, as a preview: it checks the details but creates no account, and says so. The prototype signs in with the seeded demo accounts. A later phase makes sign-up create real teacher accounts, then lets teachers create classes and students (the roster, P1).
 
@@ -230,7 +230,7 @@ services (section 1).
 **Done when:** every combination of print parts works; each handout fits one A4 page; each version's audio plays in each language.
 
 ### M7: Publishing and student screens
-- 7.1 Publish a topic to a class (teacher only). On the lesson page, once its content is made: the teacher ticks their classes (those of the lesson's board and grade are ticked to start with) and publishes; publishing approves the lesson after the same checks, and a published lesson can no longer be changed.
+- 7.1 Publish a topic to a class (teacher only). On the lesson page, once its content is made: the teacher ticks their classes and publishes. Only the sections of the lesson's own class number are offered (a Class 4 lesson: 4A and 4B, never 3A or 6B), and the server refuses any other; those on the lesson's board are ticked to start with. A teacher with no class of that number is told so; publishing approves the lesson after the same checks, and a published lesson can no longer be changed.
 - 7.2 Student home: topics published to their class, as stops on "My trail" (oldest first), each marked New, Keep going or Finished, with a count of exit tickets to do.
 - 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF. Each trail page has its audio (play, pause, stop, and the words), its summary and its worksheet, and prints the worksheet on one A4 page.
 - 7.4 Exit tickets on screen, with answers stored per username: slip A "before you start" and slip B "when you finish", each answered once. Interface words are English for now; Tamil and Hindi interface words are to be agreed (SKILL.md section 1).

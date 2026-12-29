@@ -102,8 +102,9 @@ Always follow these principles:
 6. Teacher then does any of:
    - **Print**: chooses any combination of the three handouts, the exit tickets and the teacher key.
    - **Download**: PDF, through the browser's print. (MP3 is dropped for the prototype.)
-   - **Publish** (teachers only): ticks their classes; those of the lesson's board and grade are
-     ticked to start with. **Publishing is the teacher's approval**: it runs the content checks,
+   - **Publish** (teachers only): ticks their classes. Only the sections of the lesson's own class
+     number are offered (a Class 4 lesson: 4A and 4B, never 3A or 6B), and the server refuses any
+     other; those on the lesson's board are ticked to start with. **Publishing is the teacher's approval**: it runs the content checks,
      and there is no separate approve step on screen. While a lesson is shared it cannot be changed.
    - **Stop sharing**, per class, after a confirm step. That class no longer sees the lesson; its
      exit-ticket answers are kept and show again if the lesson is shared again. With no class left,

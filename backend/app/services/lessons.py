@@ -349,10 +349,16 @@ def approve(db: Session, lesson: Lesson) -> Lesson:
 
 def publish(db: Session, teacher: Teacher, lesson: Lesson, class_id: int) -> Lesson:
     """Give the lesson to a class. Publishing approves it too, after the same checks: the teacher
-    has reviewed it on the lesson page, and Publish is their approval (plan, 5.4)."""
+    has reviewed it on the lesson page, and Publish is their approval (plan, 5.4). A lesson goes
+    only to sections of its own class number: a Class 5 lesson to 5A or 5B, never to 4A."""
     school_class = db.get(SchoolClass, class_id)
     if school_class is None or school_class.teacher_id != teacher.id:
         raise NotFound("Class not found.")
+    if school_class.grade != lesson.grade:
+        raise Invalid(
+            f"This lesson is for Class {lesson.grade}, so it cannot be shared with class "
+            f"{school_class.label}."
+        )
     if lesson.status == "draft":
         raise Conflict("Make the lesson's content before publishing it.")
     approve(db, lesson)
