@@ -58,7 +58,7 @@ Key decisions:
 - **One prompt per pathway** on a shared base prompt; pathways run in parallel within rate limits. Exit tickets are generated once. The validator (ported from `build_worksheets.py`) compares the three results.
 - **Teacher approval comes first:** nothing is printed or published before the teacher approves.
 - **Sign-in:** teachers use email and password; students use a username (`<grade><section><roll>`, such as `4A24`) and password. Passwords are Argon2 hashes, sessions use HTTP-only cookies, and access is checked by role on every request.
-- **No AI model in the app.** Content is made ahead of time (above); audio uses the browser's built-in voices; printing and PDFs use the browser's print dialog. Nothing new is installed on the laptop.
+- **No AI model in the app.** Content is made ahead of time (above); audio uses the browser's built-in voices; printing and PDFs use the browser's print dialog. The only thing added to the laptop is Windows' own Tamil and Hindi voices (see 6.3).
 
 ## 3. Repository structure
 
@@ -226,7 +226,7 @@ services (section 1).
 ### M6: Outputs
 - 6.1 Print templates for handouts, exit tickets and the teacher key, in the app's style (as `build_worksheets.py` makes them); print with part selection. Each handout must fit one A4 page, in Tamil and Hindi too (they run about 20-26% longer than English); the picture may then be shown larger.
 - 6.2 PDF through the browser's print dialog ("Save as PDF"), with fonts bundled in the app.
-- 6.3 Audio: each version's own script read aloud by the browser's built-in voices (Web Speech API), choosing an English, Tamil or Hindi voice; play, pause and replay. If the laptop has no Tamil or Hindi voice, say so on screen and show the script. MP3 download is dropped for the prototype.
+- 6.3 Audio: each version's own script read aloud by the browser's built-in voices (Web Speech API), choosing an English, Tamil or Hindi voice; play, pause and replay. If the laptop has no Tamil or Hindi voice, say so on screen and show the script. The demo laptop has Windows' Tamil (Valluvar) and Hindi (Hemant, Kalpana) voices installed from Windows Settings, and all three languages were heard reading aloud in Chrome on 2026-12-29; the demo runs on this laptop. MP3 download is dropped for the prototype.
 - 6.4 Downloads for teachers: PDF of the chosen parts and the audio scripts as text; teacher-key access restricted to teachers.
 
 **Done when:** every combination of print parts works; each handout fits one A4 page; each version's audio plays in each language.
@@ -257,7 +257,7 @@ If time runs short, M0-M6 is already a complete teacher-only demo, and M7 is add
 | Only prepared chapters and photos work in the demo | The demo script uses only those; `MYWAY_READY_MADE_ONLY=true` gives a clear message for anything else. Say in the video that content was prepared ahead. |
 | The packs live only on the laptop (not in git) | Keep a backup copy of `backend/data`; the generator scripts can rebuild the packs. |
 | Tamil and Hindi wording or grade level is off | Native-speaker read of the six packs before recording; the teacher edits before approving. |
-| The laptop has no Tamil or Hindi browser voice | Check installed voices early (M6); adding a Windows language voice is a software install, so ask first. Fallback: show the script. |
+| The laptop has no Tamil or Hindi browser voice | Closed for the demo laptop: the Windows voices are installed and confirmed in Chrome (6.3). Any other machine needs the same two voices; adding a Windows language voice is a software install, so ask first. Fallback: show the script. |
 | A demo photo doesn't match its stored copy | Take the demo photos once and upload the same files; test each in a rehearsal. |
 | Judges ask how this scales without ready-made content | Section 8 and `providers.md`: open-weight models on a server, behind the same interfaces. |
 | Copyright of NCERT text in a public video | Show brief excerpts only, or ask NCERT's Publication Division first. |
