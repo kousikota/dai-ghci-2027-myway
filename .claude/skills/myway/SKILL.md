@@ -122,10 +122,15 @@ shared. To replace a lesson, the teacher stops sharing the old one.
 Students use a classroom device or a parent's phone; no student needs their own device.
 
 1. Student signs in with a username and password. The username is grade, section and roll number, such as `4A24`.
-2. Student sees "My trail": the topics published to their class as numbered stops, oldest first,
-   each marked New, Keep going or Finished, with a count of exit tickets still to do.
-3. Student opens a topic and chooses any or all of the three versions. Each has "Listen" (the
-   device's voice, with the words available), a short summary and the worksheet with its hints.
+2. Student sees "My progress" (a bar and "N of M lessons finished") and "My trail": the lessons
+   published to their class under three tabs, New, In progress and Finished, grouped by subject
+   and then by chapter. A lesson is finished when both of its slips are answered. A Tamil or Hindi
+   lesson appears under its own title and chapter name (the pack's `meta.title` and
+   `meta.chapter`); the teacher's list keeps the English names.
+3. Student opens a lesson and follows three numbered steps: "Before you start", "Pick a trail"
+   (any or all of the three versions) and "When you finish". The words "exit ticket" are not shown
+   to students. Each version has "Listen" (the device's voice, with "Show the words" to open and
+   close the text), a short summary and the worksheet with its hints.
 4. Student prints the worksheet, or saves it as a PDF, on one A4 page.
 5. Student answers the exit tickets on screen: "Before you start" (after reading the textbook page)
    and "When you finish" (after a version). Each slip is answered once, every question needs an
@@ -306,6 +311,8 @@ Each pathway has its own track, in the topic's language:
 - **Curiosity**: a short story or puzzle that takes the idea further.
 - **Scaffolded**: a warm, slow walkthrough of the idea and the worked example.
 - **Accessible**: a narration of the sheet, warm and slow, for children who struggle with the page or cannot see it well. It makes sense without the handout and describes the picture in words.
+
+On screen, for teacher and student alike, a track plays in a one-row player: play or pause, a speed button that cycles 1x, 1.5x and 2x and takes effect while the audio plays, and a bar to move back or forward, with times estimated from the length of the text. The words shown beside it never include pause marks.
 
 The detailed content standard (reading levels, local analogies, look-alike handouts, audio scripts, exit tickets, Tamil and Hindi register) is in `references/content-generation.md`. Read it before working on generation prompts, the output schema, validation, visuals, export or audio.
 
