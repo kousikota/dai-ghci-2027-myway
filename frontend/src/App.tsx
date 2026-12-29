@@ -2,6 +2,7 @@ import { Link, Route, Routes } from "react-router-dom";
 
 import { ApiStatus } from "./components/ApiStatus";
 import { Logo } from "./components/Logo";
+import { StudentsPage } from "./features/teacher/StudentsPage";
 import { TeacherSignUpPage } from "./features/auth/TeacherSignUp";
 import { Home } from "./features/home/Home";
 import { StudentArea } from "./features/student/StudentHome";
@@ -22,6 +23,7 @@ export function App() {
           <Route path="/" element={<Home />} />
           <Route path="/teacher" element={<TeacherArea />} />
           <Route path="/teacher/sign-up" element={<TeacherSignUpPage />} />
+          <Route path="/teacher/students" element={<StudentsPage />} />
           <Route path="/teacher/lessons/:lessonId" element={<LessonPage />} />
           <Route path="/student" element={<StudentArea />} />
           <Route path="/student/topics/:topicId" element={<TopicPage />} />

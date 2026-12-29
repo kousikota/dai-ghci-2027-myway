@@ -32,6 +32,7 @@ class StudentOut(BaseModel):
     username: str
     grade: int
     section: str
+    roll_number: int
 
 
 CurrentUser = Annotated[TeacherOut | StudentOut, Field(discriminator="role")]
@@ -44,6 +45,31 @@ class StudentSummary(BaseModel):
     username: str
     roll_number: int
     display_name: str | None
+
+
+class StudentCreate(BaseModel):
+    """What a teacher gives to add a student. The username is worked out from these."""
+
+    grade: int
+    section: Annotated[str, Field(min_length=1, max_length=2)]
+    roll_number: int
+    password: Password
+
+
+class PasswordChange(BaseModel):
+    current_password: Password
+    new_password: Password
+
+
+class StudentPassword(BaseModel):
+    password: Password
+
+
+class StudentCreated(BaseModel):
+    student: StudentSummary
+    class_label: str
+    # True when the section did not exist and was made for this student.
+    class_created: bool
 
 
 class ClassOut(BaseModel):

@@ -146,7 +146,7 @@ level or the symbol mapping.
 
 ## 4. MVP Scope
 
-The prototype has at most 3-5 users, seeded by a script. Roster management is not in P0.
+The prototype's demo accounts are seeded by a script. A teacher can also add students on screen (see P1); the rest of roster management is not in P0.
 
 ### P0 — Must have
 
@@ -171,7 +171,8 @@ in the app, and the end-to-end browser tests.
 
 ### P1 — High value
 
-- Teacher creates, edits and deletes student accounts, and resets passwords (the class roster).
+- Teacher creates, edits and deletes student accounts, and resets passwords (the class roster). (Prototype: creating, and giving a student a new password; no editing or deleting. On the "Manage students" page the teacher gives class, section, roll number and a password; the username is made from the first three, a section the teacher does not have yet is added, and no name is asked for. The password is shown once. A second panel, "Change a student's password", is for a child who forgot theirs: the teacher chooses the class, then the student, and sets a new password, also shown once.)
+- Account menu: a round user button at the top of the teacher's and the student's pages opens a panel with their own details and Sign out. Teacher: name, email, number of classes and students, and the link to "Manage students". Student: username, class, section and roll number, never a name. Both can change their own password there, by giving the current one; they stay signed in.
 - Paper exit-ticket tallies entered by the teacher.
 - Question-level hints and feedback on the student screen.
 - Teacher dashboard: before and after exit-ticket results per topic and per version.

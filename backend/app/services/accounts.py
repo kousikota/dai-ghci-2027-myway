@@ -91,6 +91,57 @@ def create_student(
     return student
 
 
+def add_student(
+    db: Session, teacher: Teacher, grade: int, section: str, roll_number: int, password: str
+) -> tuple[Student, bool]:
+    """A teacher adds a student to one of their classes, from the class, section and roll number.
+
+    A section the teacher does not have yet is made along the way. Returns the student and
+    whether the class is new. No name is taken: a name needs recorded parental consent.
+    """
+    _check_password(password)
+    try:
+        section = normalise_section(section)
+        username = make_username(grade, section, roll_number)
+    except InvalidStudentDetails as error:
+        raise AccountError(str(error)) from error
+    if db.scalar(select(Student).where(Student.username == username)):
+        raise AccountError(
+            f"Class {grade}{section} already has a student with roll number {roll_number}."
+        )
+    school_class = db.scalar(
+        select(SchoolClass).where(SchoolClass.grade == grade, SchoolClass.section == section)
+    )
+    if school_class is not None and school_class.teacher_id != teacher.id:
+        raise AccountError(f"Class {grade}{section} belongs to another teacher.")
+    new_class = school_class is None
+    if school_class is None:
+        school_class = create_class(db, teacher, grade, section)
+    return create_student(db, school_class, roll_number, password), new_class
+
+
+def change_password(db: Session, user: Teacher | Student, current: str, new: str) -> None:
+    """A signed-in teacher or student changes their own password, proving the current one."""
+    if not verify_password(user.password_hash, current):
+        raise AccountError("The current password is not right.")
+    _check_password(new)
+    if new == current:
+        raise AccountError("The new password is the same as the current one.")
+    user.password_hash = hash_password(new)
+    db.commit()
+
+
+def set_student_password(db: Session, teacher: Teacher, student_id: int, password: str) -> Student:
+    """A teacher gives one of their own students a new password, for a child who forgot theirs."""
+    student = db.get(Student, student_id)
+    if student is None or student.school_class.teacher_id != teacher.id:
+        raise AccountError("This student is not in your classes.")
+    _check_password(password)
+    student.password_hash = hash_password(password)
+    db.commit()
+    return student
+
+
 def authenticate_teacher(db: Session, email: str, password: str) -> Teacher | None:
     teacher = db.scalar(select(Teacher).where(Teacher.email == normalise_email(email)))
     ok = verify_password(teacher.password_hash if teacher else None, password)

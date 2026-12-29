@@ -11,12 +11,18 @@ from app.api.deps import AppSettings, CurrentUserDep, DbSession
 from app.auth.sessions import COOKIE_NAME, Role, end_session, start_session
 from app.schemas.accounts import (
     CurrentUser,
+    PasswordChange,
     StudentLoginRequest,
     StudentOut,
     TeacherLoginRequest,
     TeacherOut,
 )
-from app.services.accounts import authenticate_student, authenticate_teacher
+from app.services.accounts import (
+    AccountError,
+    authenticate_student,
+    authenticate_teacher,
+    change_password,
+)
 from app.storage.models import Student, Teacher
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -30,6 +36,7 @@ def to_current_user(user: Teacher | Student) -> TeacherOut | StudentOut:
         username=user.username,
         grade=user.school_class.grade,
         section=user.school_class.section,
+        roll_number=user.roll_number,
     )
 
 
@@ -83,3 +90,12 @@ def logout(request: Request, response: Response, db: DbSession, settings: AppSet
 @router.get("/me")
 def read_me(user: CurrentUserDep) -> CurrentUser:
     return to_current_user(user)
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT)
+def change_my_password(body: PasswordChange, user: CurrentUserDep, db: DbSession) -> None:
+    """The signed-in teacher or student changes their own password. They stay signed in."""
+    try:
+        change_password(db, user, body.current_password, body.new_password)
+    except AccountError as error:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error

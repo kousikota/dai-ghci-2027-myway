@@ -1,7 +1,9 @@
+import { Link } from "react-router-dom";
+
 import type { TeacherUser } from "../../api/auth";
 import { useMyClasses } from "../../api/teacher";
-import { SignOutButton } from "../auth/SignOutButton";
-import { Fold } from "./Fold";
+import { UserFacts, UserMenu } from "../auth/UserMenu";
+import { ClassList } from "./ClassList";
 import { countOf } from "./format";
 import { LessonList } from "./LessonList";
 import { StartLesson } from "./StartLesson";
@@ -16,7 +18,7 @@ function TeacherHome({ teacher }: { teacher: TeacherUser }) {
     <section className="page">
       <div className="page-title-row">
         <h1>Welcome, {teacher.display_name}</h1>
-        <SignOutButton />
+        <TeacherMenu teacher={teacher} />
       </div>
 
       <p className="lead">Start a lesson: choose a chapter, or upload a photo of a page.</p>
@@ -28,57 +30,24 @@ function TeacherHome({ teacher }: { teacher: TeacherUser }) {
   );
 }
 
-function ClassList() {
+/** Who is signed in, and the way to the page for adding students. */
+export function TeacherMenu({ teacher }: { teacher: TeacherUser }) {
   const classes = useMyClasses();
-
-  if (classes.isPending) {
-    return (
-      <Fold title="Your classes" open>
-        <p role="status">Loading your classes…</p>
-      </Fold>
-    );
+  const facts: [string, string][] = [
+    ["Name", teacher.display_name],
+    ["Email", teacher.email],
+  ];
+  if (classes.data) {
+    const students = classes.data.reduce((sum, c) => sum + c.students.length, 0);
+    facts.push(["Classes", countOf(classes.data.length, "class", "classes")]);
+    facts.push(["Students", countOf(students, "student")]);
   }
-  if (classes.isError) {
-    return (
-      <Fold title="Your classes" open>
-        <p role="alert" className="form-error">
-          {classes.error.message}
-        </p>
-      </Fold>
-    );
-  }
-  if (classes.data.length === 0) {
-    return (
-      <Fold title="Your classes">
-        <p>You have no classes yet.</p>
-      </Fold>
-    );
-  }
-  const students = classes.data.reduce((sum, c) => sum + c.students.length, 0);
   return (
-    <Fold
-      title="Your classes"
-      note={`${countOf(classes.data.length, "class", "classes")}, ${countOf(students, "student")}`}
-    >
-      <div className="card-grid">
-        {classes.data.map((schoolClass) => (
-          <div key={schoolClass.id} className="panel card">
-            <h3>Class {schoolClass.label}</h3>
-            {schoolClass.students.length === 0 ? (
-              <p>No students yet.</p>
-            ) : (
-              <ul>
-                {schoolClass.students.map((student) => (
-                  <li key={student.id}>
-                    <strong>{student.username}</strong>
-                    {student.display_name && <> · {student.display_name}</>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-      </div>
-    </Fold>
+    <UserMenu title="Teacher">
+      <UserFacts facts={facts} />
+      <Link className="btn btn-primary user-menu-link" to="/teacher/students">
+        Manage students
+      </Link>
+    </UserMenu>
   );
 }

@@ -6,7 +6,7 @@ import { useMyTopics, type TopicSummary } from "../../api/student";
 import { Gaja, Hills } from "../../components/illustrations";
 import { TabPanel, Tabs } from "../../components/Tabs";
 import { RoleArea } from "../auth/RoleArea";
-import { SignOutButton } from "../auth/SignOutButton";
+import { UserFacts, UserMenu } from "../auth/UserMenu";
 import { StudentSignIn } from "../auth/StudentSignIn";
 
 /** Every student page: the sign-in form until a student is signed in, then the page. */
@@ -129,7 +129,16 @@ function StudentHome({ student }: { student: StudentUser }) {
             <strong>To do:</strong> {toDo} exit {toDo === 1 ? "ticket" : "tickets"}
           </p>
         )}
-        <SignOutButton />
+        <UserMenu title="Student">
+          <UserFacts
+            facts={[
+              ["Username", student.username],
+              ["Class", String(student.grade)],
+              ["Section", student.section],
+              ["Roll number", String(student.roll_number)],
+            ]}
+          />
+        </UserMenu>
       </div>
 
       {all.length > 0 && (

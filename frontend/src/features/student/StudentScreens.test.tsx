@@ -6,7 +6,14 @@ import { App } from "../../App";
 import { timing } from "../../audio/speech";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 
-const STUDENT = { role: "student", id: 2, username: "4A24", grade: 4, section: "A" };
+const STUDENT = {
+  role: "student",
+  id: 2,
+  username: "4A24",
+  grade: 4,
+  section: "A",
+  roll_number: 24,
+};
 
 function summary(
   id: number,

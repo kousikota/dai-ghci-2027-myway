@@ -15,6 +15,7 @@ export interface StudentUser {
   username: string;
   grade: number;
   section: string;
+  roll_number: number;
 }
 
 export type CurrentUser = TeacherUser | StudentUser;
@@ -64,5 +65,13 @@ export function useSignOut() {
       queryClient.setQueryData(ME, null);
       queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== ME[0] });
     },
+  });
+}
+
+/** The signed-in teacher or student changes their own password. They stay signed in. */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: (body: { current_password: string; new_password: string }) =>
+      apiSend<void>("POST", "/auth/password", body),
   });
 }

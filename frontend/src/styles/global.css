@@ -911,6 +911,228 @@ button:disabled {
   margin-top: 0.5rem;
 }
 
+/* The round "who am I" button and its panel. */
+
+.user-menu {
+  position: relative;
+}
+
+.user-menu summary {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+
+.user-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.user-menu[open] summary {
+  background: var(--sun);
+}
+
+.user-menu summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.user-menu-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  z-index: 20;
+  width: min(23rem, 90vw);
+  padding: 1.1rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 6px 0 var(--ink);
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.user-menu-panel h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.15rem;
+}
+
+.user-facts {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+
+.user-facts div {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 0.5rem;
+}
+
+.user-facts dt {
+  color: var(--ink-soft);
+}
+
+.user-facts dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.6rem;
+  text-decoration: none;
+}
+
+.user-menu-panel .sign-out .btn {
+  width: 100%;
+}
+
+.change-password {
+  margin-bottom: 0.6rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.change-password summary {
+  display: list-item;
+  width: auto;
+  height: auto;
+  padding: 0.6rem 0.1rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-weight: 700;
+  list-style: revert;
+}
+
+.user-menu[open] .change-password summary {
+  background: none;
+}
+
+.change-password summary::-webkit-details-marker {
+  display: revert;
+}
+
+.change-password .form {
+  padding-bottom: 0.9rem;
+}
+
+/* Help behind a small "i" beside a field's label. */
+
+.field-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.info-tip {
+  position: relative;
+  display: inline-flex;
+}
+
+.info-tip-button {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--ink);
+  font:
+    italic 700 0.7rem/1 Georgia,
+    serif;
+  cursor: help;
+}
+
+.info-tip-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.info-tip-text {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.5rem);
+  z-index: 15;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.4;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.info-tip:hover .info-tip-text,
+.info-tip:focus-within .info-tip-text {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* Teacher: add a student */
+
+.add-student h2 {
+  margin-top: 0;
+}
+
+.add-student-help {
+  margin-top: 0;
+  color: var(--ink-soft);
+}
+
+.add-student-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: end;
+}
+
+.add-student-username {
+  margin: 0;
+}
+
+.add-student-done {
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--sun);
+}
+
+.add-student-done h3 {
+  margin: 0 0 0.4rem;
+}
+
+.add-student-done .user-facts {
+  margin: 0.6rem 0;
+}
+
+.add-student-done .user-facts dt {
+  color: var(--ink);
+}
+
+.add-student-done p:last-child {
+  margin-bottom: 0;
+}
+
 /* Footer status */
 
 .status {

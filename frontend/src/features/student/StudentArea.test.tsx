@@ -5,7 +5,14 @@ import { describe, expect, it } from "vitest";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 import { StudentArea } from "./StudentHome";
 
-const STUDENT = { role: "student", id: 2, username: "4A24", grade: 4, section: "A" };
+const STUDENT = {
+  role: "student",
+  id: 2,
+  username: "4A24",
+  grade: 4,
+  section: "A",
+  roll_number: 24,
+};
 
 async function fillAndSubmit(username: string, password: string) {
   if (username) await userEvent.type(screen.getByLabelText(/Username/), username);
@@ -40,6 +47,13 @@ describe("Student area", () => {
 
     expect(await screen.findByRole("heading", { name: "Hello, 4A24!" })).toBeInTheDocument();
     expect(screen.getByText("Class 4A")).toBeInTheDocument();
+    // The account menu shows the student's own details, and never a name.
+    const menu = screen.getByLabelText("Your account").closest("details")!;
+    await userEvent.click(screen.getByLabelText("Your account"));
+    expect(menu).toHaveAttribute("open");
+    expect(menu).toHaveTextContent("Username4A24");
+    expect(menu).toHaveTextContent("Roll number24");
+    expect(menu).toHaveTextContent("SectionA");
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/student/login",
       expect.objectContaining({ body: JSON.stringify({ username: "4A24", password: "kite17" }) }),
