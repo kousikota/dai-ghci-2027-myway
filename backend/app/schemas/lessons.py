@@ -11,6 +11,8 @@ from app.services.validation import ValidationReport
 
 LessonStatus = Literal["draft", "generated", "approved", "published"]
 Slip = Literal["a", "b"]
+# The three faces on a slip, for "How did this feel?".
+Feeling = Literal["easy", "okay", "hard"]
 
 
 # --- teacher: chapter library and lessons ---------------------------------------------------
@@ -168,6 +170,8 @@ class ExitAnswersIn(BaseModel):
         list[Annotated[str, StringConstraints(strip_whitespace=True, max_length=300)]],
         Field(min_length=1, max_length=5),
     ]
+    # Optional: a child may send the answers without choosing a face.
+    feeling: Feeling | None = None
 
 
 class ExitAnswersSaved(BaseModel):
@@ -182,6 +186,7 @@ class SlipResult(BaseModel):
     answers: list[str]
     correct: int
     total: int
+    feeling: Feeling | None = None
     submitted_at: datetime
 
 

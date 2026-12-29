@@ -292,6 +292,8 @@ export interface SlipResult {
   answers: string[];
   correct: number;
   total: number;
+  /** The face the student chose for "How did this feel?", or null when none was chosen. */
+  feeling: "easy" | "okay" | "hard" | null;
   submitted_at: string;
 }
 

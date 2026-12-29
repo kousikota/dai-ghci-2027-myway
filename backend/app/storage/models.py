@@ -154,6 +154,8 @@ class ExitTicketAnswer(Base):
     slip: Mapped[str] = mapped_column(String(1))
     answers: Mapped[list[str]] = mapped_column(JSON)
     correct: Mapped[int]
+    # The face the child chose for "How did this feel?": easy, okay or hard. None when skipped.
+    feeling: Mapped[str | None] = mapped_column(String(5), default=None)
     submitted_at: Mapped[datetime] = mapped_column(default=utcnow)
 
     student: Mapped[Student] = relationship()

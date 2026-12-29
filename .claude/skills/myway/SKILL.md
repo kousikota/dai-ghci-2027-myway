@@ -135,6 +135,10 @@ Students use a classroom device or a parent's phone; no student needs their own 
 5. Student answers the exit tickets on screen: "Before you start" (after reading the textbook page)
    and "When you finish" (after a version). Each slip is answered once, every question needs an
    answer, and the child is told "It is not a test". Answers are not marked for the child.
+   Under the questions, "How did this feel?" offers three faces (Easy, Okay, Hard), as on the
+   printed slip. Choosing one is optional and is not one of the two questions. The teacher's
+   results show the count of each face per slip and each child's choice: this is the measure of
+   reading confidence, before and after.
 6. Application provides supportive hints and feedback (P1).
 
 Words on student screens follow the same rule as the handouts: never an answer, a pathway name, a
@@ -162,9 +166,8 @@ The prototype has at most 3-5 users, seeded by a script. Roster management is no
 - Teacher results view: exit-ticket answers per topic and class, by student username.
 - English, Tamil and Hindi. (Prototype: lesson content in all three; the screens' own words in English.)
 
-Not built yet in the prototype: the three "how did it feel" faces on the on-screen exit ticket,
-recording which version a student opened, deleting a draft lesson in the app, and the end-to-end
-browser tests.
+Not built yet in the prototype: recording which version a student opened, deleting a draft lesson
+in the app, and the end-to-end browser tests.
 
 ### P1 — High value
 

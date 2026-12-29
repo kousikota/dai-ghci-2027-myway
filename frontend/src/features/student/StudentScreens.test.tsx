@@ -304,12 +304,44 @@ describe("Student screens", () => {
 
     await userEvent.click(screen.getByRole("radio", { name: "50" }));
     await userEvent.type(screen.getByLabelText("2. Write 3 × 4."), "12");
+    const faces = within(screen.getByRole("group", { name: "How did this feel?" }));
+    expect(faces.getAllByRole("radio").map((face) => face.getAttribute("value"))).toEqual([
+      "easy",
+      "okay",
+      "hard",
+    ]);
+    await userEvent.click(faces.getByRole("radio", { name: "Hard" }));
     await userEvent.click(screen.getByRole("button", { name: "Send my answers" }));
 
     expect(await screen.findByRole("heading", { name: "Thank you!" })).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/student/topics/3/exit-tickets/a",
-      expect.objectContaining({ method: "POST", body: JSON.stringify({ answers: ["50", "12"] }) }),
+      expect.objectContaining({
+        method: "POST",
+        body: JSON.stringify({ answers: ["50", "12"], feeling: "hard" }),
+      }),
+    );
+  });
+
+  it("sends a slip without a face when the student chooses none", async () => {
+    const fetchMock = signedIn({
+      "POST /api/student/topics/3/exit-tickets/a": [
+        201,
+        { slip: "a", submitted_at: "2026-12-26T11:00:00Z" },
+      ],
+    });
+    renderWithProviders(<App />, { route: "/student/topics/3/exit/a" });
+
+    await userEvent.click(await screen.findByRole("radio", { name: "50" }));
+    await userEvent.type(screen.getByLabelText("2. Write 3 × 4."), "12");
+    await userEvent.click(screen.getByRole("button", { name: "Send my answers" }));
+
+    expect(await screen.findByRole("heading", { name: "Thank you!" })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/student/topics/3/exit-tickets/a",
+      expect.objectContaining({
+        body: JSON.stringify({ answers: ["50", "12"], feeling: null }),
+      }),
     );
   });
 

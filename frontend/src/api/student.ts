@@ -67,15 +67,18 @@ export function useTopic(topicId: number) {
   });
 }
 
-/** Send one exit-ticket slip. Each slip is answered once. */
+/** The three faces on a slip, for "How did this feel?". */
+export type Feeling = "easy" | "okay" | "hard";
+
+/** Send one exit-ticket slip. Each slip is answered once. Choosing a face is optional. */
 export function useAnswerSlip(topicId: number, slip: Slip) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (answers: string[]) =>
+    mutationFn: ({ answers, feeling }: { answers: string[]; feeling: Feeling | null }) =>
       apiSend<{ slip: Slip; submitted_at: string }>(
         "POST",
         `/student/topics/${topicId}/exit-tickets/${slip}`,
-        { answers },
+        { answers, feeling },
       ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: TOPICS }),
   });

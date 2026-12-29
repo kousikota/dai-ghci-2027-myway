@@ -7,6 +7,7 @@ import {
   VERSION_KEYS,
   useAnswerSlip,
   useTopic,
+  type Feeling,
   type Slip,
   type StudentPathway,
   type StudentQuestion,
@@ -441,9 +442,17 @@ export function ExitTicketPage() {
   );
 }
 
+/** The three faces under a slip's questions, as on the printed slip. Choosing one is optional. */
+const FACES: { value: Feeling; picture: string; word: string }[] = [
+  { value: "easy", picture: "🙂", word: "Easy" },
+  { value: "okay", picture: "😐", word: "Okay" },
+  { value: "hard", picture: "🙁", word: "Hard" },
+];
+
 function ExitTicket({ topic, slip }: { topic: Topic; slip: Slip }) {
   const questions = topic.exit_ticket[slip];
   const [answers, setAnswers] = useState<string[]>(() => questions.map(() => ""));
+  const [feeling, setFeeling] = useState<Feeling | null>(null);
   const [problem, setProblem] = useState("");
   const send = useAnswerSlip(topic.id, slip);
   const back = `/student/topics/${topic.id}`;
@@ -456,7 +465,7 @@ function ExitTicket({ topic, slip }: { topic: Topic; slip: Slip }) {
       return;
     }
     setProblem("");
-    send.mutate(answers);
+    send.mutate({ answers, feeling });
   }
 
   function answer(index: number, value: string) {
@@ -499,6 +508,26 @@ function ExitTicket({ topic, slip }: { topic: Topic; slip: Slip }) {
               onChange={(value) => answer(index, value)}
             />
           ))}
+          <fieldset className="exit-question exit-feel">
+            <legend lang={topic.language}>{labelsFor(topic.language).feel}</legend>
+            <div className="exit-faces">
+              {FACES.map((face) => (
+                <label key={face.value} className="exit-face">
+                  <input
+                    type="radio"
+                    name="exit-feeling"
+                    value={face.value}
+                    checked={feeling === face.value}
+                    onChange={() => setFeeling(face.value)}
+                  />
+                  <span className="exit-face-picture" aria-hidden="true">
+                    {face.picture}
+                  </span>
+                  <span>{face.word}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           {problem && (
             <p role="alert" className="form-error">
               {problem}

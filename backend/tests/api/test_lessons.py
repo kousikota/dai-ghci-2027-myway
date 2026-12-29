@@ -400,7 +400,8 @@ def test_the_whole_journey_from_preset_chapter_to_results(
     ]
     slip_a = [q["options"][0] for q in topic["exit_ticket"]["a"]]
     response = client.post(
-        f"/api/student/topics/{lesson_id}/exit-tickets/a", json={"answers": slip_a}
+        f"/api/student/topics/{lesson_id}/exit-tickets/a",
+        json={"answers": slip_a, "feeling": "hard"},
     )
     assert response.status_code == 201
     response = client.post(
@@ -420,6 +421,9 @@ def test_the_whole_journey_from_preset_chapter_to_results(
     assert row["slip_a"]["answers"] == slip_a
     assert row["slip_a"]["total"] == 2
     assert row["slip_b"]["correct"] == 0
+    # The face the child chose comes with the slip; choosing one is optional.
+    assert row["slip_a"]["feeling"] == "hard"
+    assert row["slip_b"]["feeling"] is None
 
 
 def test_a_lesson_from_a_photo_returns_the_text_read_from_it(
@@ -1021,3 +1025,20 @@ def test_results_show_names_only_with_consent(
         ("4A24", None),
     ]
     assert all(r["slip_a"] is None and r["slip_b"] is None for r in rows)
+
+
+def test_a_face_that_is_not_one_of_the_three_is_refused(
+    client: TestClient, class_4a: SchoolClass, student: Student
+) -> None:
+    sign_in_teacher(client)
+    lesson_id = published_lesson(client, class_4a.id)
+    client.post("/api/auth/logout")
+    sign_in_student(client)
+
+    response = client.post(
+        f"/api/student/topics/{lesson_id}/exit-tickets/a",
+        json={"answers": ["x", "y"], "feeling": "angry"},
+    )
+
+    assert response.status_code == 422
+    assert client.get("/api/student/topics").json()[0]["answered"] == []

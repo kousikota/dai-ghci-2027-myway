@@ -1,4 +1,5 @@
-"""Create the demo accounts: one teacher, classes 3A, 4A, 4B and 6B, and eight fictional students.
+"""Create the demo accounts: one teacher, classes 3A, 4A, 4B, 5A and 6B, and ten fictional
+students.
 
     python -m app.seed            # create anything missing; leave existing accounts alone
     python -m app.seed --reset    # delete all accounts and sessions first
@@ -40,6 +41,8 @@ DEMO_STUDENTS = (
     DemoStudent(4, "A", 24, "kite17", display_name="Meena (demo)"),
     DemoStudent(4, "B", 3, "pearl84"),
     DemoStudent(4, "B", 15, "comet26"),
+    DemoStudent(5, "A", 9, "maple47"),
+    DemoStudent(5, "A", 21, "robin35"),
     DemoStudent(6, "B", 3, "river58"),
     DemoStudent(6, "B", 17, "tiger31"),
 )

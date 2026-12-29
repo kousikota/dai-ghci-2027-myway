@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 from app.providers.base import Providers, SourceContent
 from app.schemas.lessons import (
     ClassResults,
+    Feeling,
     LessonOut,
     LessonResults,
     LessonStatus,
@@ -570,7 +571,12 @@ def _same_answer(given: str, expected: str) -> bool:
 
 
 def submit_answers(
-    db: Session, student: Student, lesson_id: int, slip: Slip, answers: list[str]
+    db: Session,
+    student: Student,
+    lesson_id: int,
+    slip: Slip,
+    answers: list[str],
+    feeling: Feeling | None = None,
 ) -> ExitTicketAnswer:
     publication = _student_publication(db, student, lesson_id)
     pack = load_pack(publication.lesson)
@@ -582,7 +588,12 @@ def submit_answers(
         raise Conflict(f"You have already answered slip {slip.upper()}.")
     correct = sum(_same_answer(a, q.answer) for a, q in zip(answers, questions, strict=True))
     record = ExitTicketAnswer(
-        student_id=student.id, lesson_id=lesson_id, slip=slip, answers=answers, correct=correct
+        student_id=student.id,
+        lesson_id=lesson_id,
+        slip=slip,
+        answers=answers,
+        correct=correct,
+        feeling=feeling,
     )
     db.add(record)
     db.commit()
@@ -608,6 +619,7 @@ def results(db: Session, lesson: Lesson) -> LessonResults:
             answers=record.answers,
             correct=record.correct,
             total=totals[slip],
+            feeling=cast("Feeling | None", record.feeling),
             submitted_at=record.submitted_at,
         )
 

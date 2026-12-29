@@ -19,8 +19,8 @@ const SHARED = lessonDetail({
   published_to: [{ class_id: 1, label: "4A", published_at: "2026-12-26T10:00:00Z" }],
 });
 
-function slip(answers: string[], correct: number) {
-  return { answers, correct, total: 1, submitted_at: "2026-12-27T09:00:00Z" };
+function slip(answers: string[], correct: number, feeling: string | null = null) {
+  return { answers, correct, total: 1, feeling, submitted_at: "2026-12-27T09:00:00Z" };
 }
 
 const RESULTS = {
@@ -35,15 +35,15 @@ const RESULTS = {
           student_id: 1,
           username: "4A7",
           display_name: null,
-          slip_a: slip(["15"], 0),
-          slip_b: slip([" 60 "], 1),
+          slip_a: slip(["15"], 0, "hard"),
+          slip_b: slip([" 60 "], 1, "easy"),
         },
         {
           student_id: 2,
           username: "4A24",
           display_name: "Asha",
           slip_a: slip(["50"], 1),
-          slip_b: slip(["16"], 0),
+          slip_b: slip(["16"], 0, "okay"),
         },
         { student_id: 3, username: "4A9", display_name: null, slip_a: null, slip_b: null },
       ],
@@ -101,9 +101,22 @@ describe("Exit ticket results", () => {
     expect(asha.getByText(/16/)).toHaveTextContent("16 (not right)");
     expect(table.getByRole("row", { name: /4A7/ })).toBeInTheDocument();
     expect(table.queryByText(/4A24/)).toBeNull();
-    expect(within(table.getByRole("row", { name: /4A9/ })).getAllByText("Not yet")).toHaveLength(
-      2,
-    );
+    expect(within(table.getByRole("row", { name: /4A9/ })).getAllByText("Not yet")).toHaveLength(2);
+  });
+
+  it("shows how each slip felt, for the class and for each student", async () => {
+    open(SHARED);
+
+    const before = (await screen.findByText("Before you start:")).parentElement;
+    expect(before).toHaveTextContent(/Easy 0.*Okay 0.*Hard 1/);
+    const after = screen.getByText("When you finish:").parentElement;
+    expect(after).toHaveTextContent(/Easy 1.*Okay 1.*Hard 0/);
+
+    const table = within(screen.getByRole("table", { name: /class 4A/ }));
+    const asha = within(table.getByRole("row", { name: /Asha/ }));
+    // Asha chose no face before the lesson, and "Okay" after it.
+    expect(asha.getAllByText(/Felt:/)).toHaveLength(1);
+    expect(asha.getByText(/Felt:/)).toHaveTextContent("Okay");
   });
 
   it("names the students who may need help after the lesson", async () => {

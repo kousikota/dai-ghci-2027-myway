@@ -73,3 +73,8 @@ def _add_missing_columns(engine: Engine) -> None:
             connection.execute(
                 text("ALTER TABLE lessons ADD COLUMN chapter_part INTEGER NOT NULL DEFAULT 1")
             )
+    if "feeling" not in {c["name"] for c in inspect(engine).get_columns("exit_ticket_answers")}:
+        with engine.begin() as connection:
+            connection.execute(
+                text("ALTER TABLE exit_ticket_answers ADD COLUMN feeling VARCHAR(5)")
+            )

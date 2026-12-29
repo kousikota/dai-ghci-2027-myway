@@ -1,10 +1,16 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
 
 import { App } from "../../App";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 
-const TEACHER = { role: "teacher", id: 1, email: "teacher@myway.demo", display_name: "Demo Teacher" };
+const TEACHER = {
+  role: "teacher",
+  id: 1,
+  email: "teacher@myway.demo",
+  display_name: "Demo Teacher",
+};
 
 function lesson(overrides: Record<string, unknown>) {
   return {
@@ -56,13 +62,56 @@ describe("Teacher lessons", () => {
       "href",
       "/teacher/lessons/3",
     );
-    expect(river).toHaveTextContent("Class 5 · The World Around Us · Tamil · From the textbook");
+    expect(river).toHaveTextContent("Class 5 · Tamil · From the textbook");
     expect(river).toHaveTextContent("Updated 24 Dec 2026 · Published to 4A");
     expect(within(river).getByText("Published")).toBeInTheDocument();
 
     const photo = items.find((item) => within(item).queryByText("Photo of page 12"))!;
     expect(photo).toHaveTextContent("From a photo");
     expect(within(photo).getByText("Ready to review")).toBeInTheDocument();
+  });
+
+  it("groups the lessons by subject, and each part opens and closes", async () => {
+    mockApi({
+      ...SIGNED_IN,
+      "GET /api/teacher/lessons": [200, LESSONS],
+      "GET /api/teacher/classes": [
+        200,
+        [
+          {
+            id: 1,
+            label: "4A",
+            grade: 4,
+            section: "A",
+            board: "NCERT",
+            students: [{ id: 1, username: "4A7", display_name: null }],
+          },
+        ],
+      ],
+    });
+    renderWithProviders(<App />, { route: "/teacher" });
+
+    const evs = (await screen.findByRole("heading", { name: "The World Around Us" })).closest(
+      "details",
+    )!;
+    expect(evs).toHaveAttribute("open");
+    expect(evs).toHaveTextContent("1 lesson");
+    expect(within(evs).getAllByRole("listitem")).toHaveLength(1);
+    const maths = screen
+      .getByRole("heading", { name: LESSONS[2]!.subject_name })
+      .closest("details")!;
+    expect(maths).toHaveTextContent("2 lessons");
+
+    const recent = screen.getByRole("heading", { name: "Recent lessons" }).closest("details")!;
+    expect(recent).toHaveAttribute("open");
+    expect(recent).toContainElement(evs);
+
+    // The classes come before the lessons, closed until the teacher opens them.
+    const classes = (await screen.findByText("1 class, 1 student")).closest("details")!;
+    expect(classes).not.toHaveAttribute("open");
+    expect(classes.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.click(screen.getByRole("heading", { name: "Your classes" }));
+    expect(classes).toHaveAttribute("open");
   });
 
   it("explains how to start when there are no lessons", async () => {

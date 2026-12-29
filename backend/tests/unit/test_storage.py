@@ -41,3 +41,19 @@ def test_an_older_database_gains_the_lesson_part(tmp_path: Path) -> None:
     with engine.connect() as connection:
         assert connection.execute(text("SELECT chapter_part FROM lessons")).scalar_one() == 1
     engine.dispose()
+
+
+def test_an_older_database_gains_the_feeling_on_an_exit_ticket(tmp_path: Path) -> None:
+    engine = make_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    with engine.begin() as connection:
+        connection.execute(
+            text("CREATE TABLE exit_ticket_answers (id INTEGER PRIMARY KEY, slip VARCHAR(1))")
+        )
+        connection.execute(text("INSERT INTO exit_ticket_answers (id, slip) VALUES (1, 'a')"))
+
+    create_tables(engine)
+    create_tables(engine)
+
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT feeling FROM exit_ticket_answers")).scalar() is None
+    engine.dispose()

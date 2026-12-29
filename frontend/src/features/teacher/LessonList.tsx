@@ -1,40 +1,68 @@
 import { Link } from "react-router-dom";
 
 import { LANGUAGE_NAMES, STATUS_NAMES, useMyLessons, type LessonSummary } from "../../api/lessons";
-import { formatDate } from "./format";
+import { Fold } from "./Fold";
+import { countOf, formatDate } from "./format";
 
-/** The teacher's lessons, newest first, each with its status in words (not colour alone). */
+/** Lessons grouped by subject, subjects in alphabetical order, each keeping the newest first. */
+function bySubject(lessons: LessonSummary[]) {
+  const groups = new Map<string, LessonSummary[]>();
+  for (const lesson of lessons) {
+    groups.set(lesson.subject_name, [...(groups.get(lesson.subject_name) ?? []), lesson]);
+  }
+  return [...groups].sort(([a], [b]) => a.localeCompare(b));
+}
+
+/**
+ * The teacher's lessons under their subjects, newest first, each with its status in words (not
+ * colour alone). The whole section and each subject open and close.
+ */
 export function LessonList() {
   const lessons = useMyLessons();
 
-  if (lessons.isPending) return <p role="status">Loading your lessons…</p>;
+  if (lessons.isPending) {
+    return (
+      <Fold title="Recent lessons" open>
+        <p role="status">Loading your lessons…</p>
+      </Fold>
+    );
+  }
   if (lessons.isError) {
     return (
-      <p role="alert" className="form-error">
-        {lessons.error.message}
-      </p>
+      <Fold title="Recent lessons" open>
+        <p role="alert" className="form-error">
+          {lessons.error.message}
+        </p>
+      </Fold>
     );
   }
   if (lessons.data.length === 0) {
     return (
-      <div className="panel empty-state">
-        <p>No lessons yet. Start one from a textbook chapter or a photo of a page.</p>
-      </div>
+      <Fold title="Recent lessons" open>
+        <div className="panel empty-state">
+          <p>No lessons yet. Start one from a textbook chapter or a photo of a page.</p>
+        </div>
+      </Fold>
     );
   }
   return (
-    <ul className="lesson-list">
-      {lessons.data.map((lesson) => (
-        <LessonRow key={lesson.id} lesson={lesson} />
+    <Fold title="Recent lessons" note={countOf(lessons.data.length, "lesson")} open>
+      {bySubject(lessons.data).map(([subject, group]) => (
+        <Fold key={subject} title={subject} note={countOf(group.length, "lesson")} level={3} open>
+          <ul className="lesson-list">
+            {group.map((lesson) => (
+              <LessonRow key={lesson.id} lesson={lesson} />
+            ))}
+          </ul>
+        </Fold>
       ))}
-    </ul>
+    </Fold>
   );
 }
 
 function LessonRow({ lesson }: { lesson: LessonSummary }) {
   const details = [
     `Class ${lesson.grade}`,
-    lesson.subject_name,
     LANGUAGE_NAMES[lesson.language],
     lesson.source === "image" ? "From a photo" : "From the textbook",
   ];
@@ -43,9 +71,9 @@ function LessonRow({ lesson }: { lesson: LessonSummary }) {
   return (
     <li className="panel lesson-row">
       <div className="lesson-row-main">
-        <h3>
+        <h4>
           <Link to={`/teacher/lessons/${lesson.id}`}>{lesson.title}</Link>
-        </h3>
+        </h4>
         <p className="lesson-meta">{details.join(" · ")}</p>
         <p className="lesson-meta">
           Updated {formatDate(lesson.updated_at)}

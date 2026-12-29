@@ -15,6 +15,15 @@ const SLIP_NAMES: Record<Slip, string> = {
   b: "When you finish",
 };
 
+type Feeling = NonNullable<SlipResult["feeling"]>;
+
+/** The faces a student can choose under a slip, in the order they are shown. */
+const FEELINGS: { value: Feeling; picture: string; word: string }[] = [
+  { value: "easy", picture: "🙂", word: "Easy" },
+  { value: "okay", picture: "😐", word: "Okay" },
+  { value: "hard", picture: "🙁", word: "Hard" },
+];
+
 /** The same rule the server marks with: spaces around and capital letters do not matter. */
 function sameAnswer(given: string, expected: string) {
   return given.trim().toLocaleLowerCase() === expected.trim().toLocaleLowerCase();
@@ -59,7 +68,8 @@ export function ResultsPanel({ lesson }: { lesson: LessonDetail }) {
       </div>
       <p className="results-help">
         Students answer “{SLIP_NAMES.a}” after reading the textbook page, and “{SLIP_NAMES.b}” after
-        one of the trails. They are told it is not a test and never see these marks.
+        one of the trails. They are told it is not a test and never see these marks. Each slip also
+        asks how it felt, with three faces; choosing one is optional.
       </p>
       {results.isPending ? (
         <p role="status">Loading the answers…</p>
@@ -100,6 +110,7 @@ function ClassResultsView({
               <li key={slip}>
                 <strong>{SLIP_NAMES[slip]}:</strong> {answered(slip).length} of {students.length}{" "}
                 answered
+                <FeelingCounts results={answered(slip).map((s) => slipOf(s, slip)!)} />
               </li>
             ))}
           </ul>
@@ -123,6 +134,23 @@ function ClassResultsView({
         </>
       )}
     </section>
+  );
+}
+
+/** How many students chose each face on a slip. Nothing is shown until someone has chosen one. */
+function FeelingCounts({ results }: { results: SlipResult[] }) {
+  const chosen = results.filter((result) => result.feeling !== null);
+  if (chosen.length === 0) return null;
+  return (
+    <span className="results-feelings">
+      How it felt:{" "}
+      {FEELINGS.map((face) => (
+        <span key={face.value} className="results-feeling">
+          <span aria-hidden="true">{face.picture} </span>
+          {face.word} {chosen.filter((result) => result.feeling === face.value).length}
+        </span>
+      ))}
+    </span>
   );
 }
 
@@ -204,6 +232,7 @@ function StudentTable({
 
 function SlipCell({ result, questions }: { result: SlipResult | null; questions: PackQuestion[] }) {
   if (!result) return <span className="results-not-yet">Not yet</span>;
+  const face = FEELINGS.find((f) => f.value === result.feeling);
   return (
     <>
       <strong>
@@ -222,6 +251,12 @@ function SlipCell({ result, questions }: { result: SlipResult | null; questions:
           );
         })}
       </ol>
+      {face && (
+        <p className="results-felt">
+          Felt: <span aria-hidden="true">{face.picture} </span>
+          {face.word}
+        </p>
+      )}
     </>
   );
 }

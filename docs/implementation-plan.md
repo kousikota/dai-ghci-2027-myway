@@ -78,7 +78,7 @@ dai-ghci-2027-myway/
 │   │   ├── prompts/             # versioned prompt files
 │   │   ├── storage/             # SQLite models and queries
 │   │   └── templates/print/     # handout, exit-ticket, teacher-key templates
-│   ├── app/seed.py              # demo teacher, classes 3A, 4A, 4B and 6B, 8 fictional students
+│   ├── app/seed.py              # demo teacher, classes 3A, 4A, 4B, 5A and 6B, 10 fictional students
 │   ├── app/library/             # chapter lists (committed) and the one-time NCERT download
 │   ├── data/                    # git-ignored: textbooks/, packs/ (+ preview/), demo_photos/
 │   └── tests/                   # unit/, api/, fixtures/
@@ -137,7 +137,7 @@ or push without the user's confirmation.
 - 1.1 User and class models; teacher (email) and student (username) records; optional display name with a consent flag.
 - 1.2 Username generator (`4A24`), with tests for format, duplicates and invalid input.
 - 1.3 Argon2 password hashing, sign-in and sign-out, session cookie, and role guards.
-- 1.4 Seed script: one teacher, 8 fictional students in four classes (3A, 4A, 4B and 6B). 3A was added for the class 3 demo photo, and 4B to show a lesson shared with two sections.
+- 1.4 Seed script: one teacher, 10 fictional students in five classes (3A, 4A, 4B, 5A and 6B), so every class from 3 to 6 has students. 3A was added for the class 3 demo photo, and 4B to show a lesson shared with two sections.
 - 1.5 Sign-in screens for teacher and student, routed to separate home screens.
 - 1.6 Teacher sign-up page, as a preview: it checks the details but creates no account, and says so. The prototype signs in with the seeded demo accounts. A later phase makes sign-up create real teacher accounts, then lets teachers create classes and students (the roster, P1).
 
@@ -235,8 +235,8 @@ services (section 1).
 - 7.1 Publish a topic to a class (teacher only). On the lesson page, once its content is made: the teacher ticks their classes and publishes. Only the sections of the lesson's own class number are offered (a Class 4 lesson: 4A and 4B, never 3A or 6B), and the server refuses any other; those on the lesson's board are ticked to start with. A teacher with no class of that number is told so; publishing approves the lesson after the same checks, and a published lesson can no longer be changed.
 - 7.2 Student home: "My progress" (a bar and "2 of 6 lessons finished") and "My trail", with three tabs, New, In progress and Finished, each with its count. A tab lists its lessons by subject and then by chapter, a chapter's parts in book order, as compact rows; finished lessons can be opened again. A lesson is finished once both sets of questions are answered. A count of exit tickets to do stays in the greeting. A Tamil or Hindi lesson appears under its own-language title and chapter name, taken from its content; the teacher's screens keep the library's English names.
 - 7.3 Topic view: any or all of the three versions under student-facing names, read aloud by the browser's voice, print and download as PDF. Each trail page has its audio (play, pause, stop, and the words), its summary and its worksheet, and prints the worksheet on one A4 page.
-- 7.4 Exit tickets on screen, with answers stored per username: slip A "before you start" and slip B "when you finish", each answered once. Interface words are English for now; Tamil and Hindi interface words are to be agreed (SKILL.md section 1).
-- 7.5 Teacher results view per topic. On the lesson page, once it is shared: per class, how many students answered each slip, each question with its answer and how many got it right, each student's answers marked right or not, and the students with fewer than half right after the lesson ("may need help"). Names only where consent is recorded, usernames otherwise. "Check for new answers" fetches them again.
+- 7.4 Exit tickets on screen, with answers stored per username: slip A "before you start" and slip B "when you finish", each answered once. Under the questions, "How did this feel?" with three faces (Easy, Okay, Hard), as on the printed slip: optional, stored with the slip, and not one of the two questions. Interface words are English for now; Tamil and Hindi interface words are to be agreed (SKILL.md section 1).
+- 7.5 Teacher results view per topic. On the lesson page, once it is shared: per class, how many students answered each slip, each question with its answer and how many got it right, each student's answers marked right or not, and the students with fewer than half right after the lesson ("may need help"). Also how each slip felt: a count of each face per class, and each student's choice. Names only where consent is recorded, usernames otherwise. "Check for new answers" fetches them again.
 - 7.6 Stop sharing: on the lesson page, each class it is shared with has "Stop sharing", which asks first. That class's students no longer see the lesson; their exit-ticket answers are kept and show again if it is shared again. Once no class has it, the lesson is approved but not published, and can be changed again (then it needs the checks again before sharing).
 
 **Done when:** a student uses published content and answers the exit tickets; the teacher sees the results; the student screens match the chosen design (D2).

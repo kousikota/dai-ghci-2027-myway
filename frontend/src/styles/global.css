@@ -38,7 +38,8 @@
 
   /* Type */
   --font-display: "Baloo 2", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-body: Lexend, "Noto Sans Tamil", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
+  --font-body:
+    Lexend, "Noto Sans Tamil", "Noto Sans Devanagari", "Nirmala UI", system-ui, sans-serif;
 
   /* Shape */
   --radius-sm: 12px;
@@ -177,8 +178,7 @@ a:hover {
 
 .area-teacher {
   background:
-    var(--leaves),
-    linear-gradient(to bottom, var(--sky) 0, #eef9f0 22rem, var(--mint) 100%);
+    var(--leaves), linear-gradient(to bottom, var(--sky) 0, #eef9f0 22rem, var(--mint) 100%);
 }
 
 .area-teacher .panel {
@@ -679,6 +679,50 @@ a:hover {
   border: 0;
 }
 
+/* Sections of the teacher's home page that open and close. */
+
+.fold {
+  margin-top: 1.75rem;
+}
+
+.fold summary {
+  padding: 0.35rem 0.25rem;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.fold summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.fold summary h2,
+.fold summary h3 {
+  display: inline;
+  margin: 0 0 0 0.3rem;
+}
+
+.fold-note {
+  margin-left: 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.fold-body {
+  margin-top: 0.75rem;
+}
+
+/* A subject inside "Recent lessons". */
+.fold-3 {
+  margin-top: 1rem;
+  margin-left: 2rem;
+}
+
+.fold-3 + .fold-3 {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
 /* Teacher lessons */
 
 .lesson-list {
@@ -703,15 +747,15 @@ a:hover {
   min-width: 14rem;
 }
 
-.lesson-row h3 {
+.lesson-row h4 {
   margin-bottom: 0.2rem;
 }
 
-.lesson-row h3 a {
+.lesson-row h4 a {
   color: var(--ink);
 }
 
-.lesson-row h3 a:hover {
+.lesson-row h4 a:hover {
   color: var(--leaf-dark);
 }
 
@@ -1124,7 +1168,9 @@ button:disabled {
   padding: 1.5rem 1.75rem 3rem;
   border: 2px solid var(--grass-deep);
   border-radius: var(--radius-sm);
-  background: var(--hills) bottom / 100% 2.25rem no-repeat, #fffdf6;
+  background:
+    var(--hills) bottom / 100% 2.25rem no-repeat,
+    #fffdf6;
   box-shadow: 0 2px 10px rgb(26 46 31 / 0.08);
   line-height: 1.65;
 }
@@ -1500,7 +1546,9 @@ button:disabled {
   padding: 11mm 14mm 8mm;
   break-after: page;
   /* The hills sit inside the bottom margin, so they never take room from the text. */
-  background: var(--hills) bottom / 100% 7mm no-repeat, #fff;
+  background:
+    var(--hills) bottom / 100% 7mm no-repeat,
+    #fff;
 }
 
 .print-key {
@@ -2504,6 +2552,51 @@ button:disabled {
   accent-color: var(--ink);
 }
 
+/* "How did this feel?": three faces to choose from, as on the printed slip. */
+.exit-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.exit-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 5.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.exit-face:has(input:checked) {
+  background: var(--sun);
+  border-width: 3px;
+}
+
+.exit-face:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The radio button is there for the keyboard and screen readers; the face is what is seen. */
+.exit-face input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.exit-face-picture {
+  font-size: 2rem;
+  line-height: 1.1;
+}
+
 .exit-thanks h2 {
   margin-top: 0;
 }
@@ -2519,6 +2612,20 @@ button:disabled {
 }
 
 /* --- Teacher: exit-ticket results ------------------------------------------------------------ */
+
+.results-feelings {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.results-feeling + .results-feeling::before {
+  content: " · ";
+}
+
+.results-felt {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+}
 
 .results-panel {
   margin-bottom: 1.25rem;

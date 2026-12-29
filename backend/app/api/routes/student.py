@@ -32,5 +32,5 @@ def answer_exit_ticket(
     lesson_id: int, slip: Slip, body: ExitAnswersIn, student: CurrentStudent, db: DbSession
 ) -> ExitAnswersSaved:
     """Save the student's answers. They are not marked here: the teacher sees the results."""
-    record = lessons.submit_answers(db, student, lesson_id, slip, body.answers)
+    record = lessons.submit_answers(db, student, lesson_id, slip, body.answers, body.feeling)
     return ExitAnswersSaved(slip=slip, submitted_at=record.submitted_at)
