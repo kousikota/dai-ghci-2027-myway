@@ -492,10 +492,18 @@ def _answered(db: Session, student: Student, lesson_id: int) -> list[Slip]:
 def _topic_fields(db: Session, student: Student, publication: Publication) -> dict[str, object]:
     lesson = publication.lesson
     chapter = get_chapter(lesson.chapter_id) if lesson.chapter_id else None
+    title, chapter_name = lesson.title, chapter.title if chapter else None
+    # The library names chapters in English, and so does the teacher's list. A child reading a
+    # Tamil or Hindi lesson sees the names its own content carries. A photo lesson keeps the
+    # title its teacher typed.
+    meta = (lesson.pack or {}).get("meta") or {}
+    if lesson.language != "en" and lesson.source == "preset" and meta.get("title"):
+        title = str(meta["title"])
+        chapter_name = str(meta.get("chapter") or chapter_name or "") or None
     return {
         "id": lesson.id,
-        "title": lesson.title,
-        "chapter": chapter.title if chapter else None,
+        "title": title,
+        "chapter": chapter_name,
         "chapter_part": lesson.chapter_part,
         "subject": lesson.subject,
         "subject_name": _subject_name(lesson),

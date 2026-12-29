@@ -228,7 +228,8 @@ See `assets/example-spec.json` for a complete working example; copy its shape.
 ```
 meta        title, subject, grade, board, language ("en" | "ta" | "hi"), slug,
             part (short name of the part of the chapter this pack teaches) and covers (one line
-            on what it covers), both for the teacher and in English
+            on what it covers), both for the teacher and in English; and, in a Tamil or Hindi
+            pack, chapter (the chapter's name in that language: students see it, with title)
 symbols     curiosity / scaffolded / accessible -> circle | triangle | square | diamond | plus
 labels      optional: override section headings (big_idea, words, example, try_it, think, hint, feel)
 tiers       curiosity / scaffolded / accessible, each with:

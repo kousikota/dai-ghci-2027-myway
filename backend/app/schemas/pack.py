@@ -44,6 +44,9 @@ class PackMeta(_Strict):
     # part's short name ("Groups and tens") and one line on what it covers.
     part: ShortText | None = None
     covers: ShortText | None = None
+    # The chapter's name in the pack's own language, for a pack that is not in English: students
+    # see it, with `title`, in place of the English names the library and the teacher use.
+    chapter: ShortText | None = None
 
 
 class Symbols(_Strict):

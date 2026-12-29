@@ -203,6 +203,46 @@ def test_a_lesson_teaches_one_part_of_a_chapter_and_is_named_for_it(
     assert start(part=10).status_code == 422
 
 
+def test_students_see_a_tamil_lesson_under_its_own_names(
+    client: TestClient, class_4a: SchoolClass, student: Student, tmp_path: Path
+) -> None:
+    packs_dir = tmp_path / "packs"
+    packs_dir.mkdir()
+    for language, title, chapter_name in (
+        ("ta", "இரட்டிப்பு மாயம்", "சம குழுக்கள்"),
+        ("hi", "दुगुने का जादू", None),  # no chapter name of its own
+        ("en", "The Doubling Magic", "Not used for English"),
+    ):
+        stored = example_spec()
+        stored["meta"].update(title=title, language=language, part="The doubling magic")
+        if chapter_name:
+            stored["meta"]["chapter"] = chapter_name
+        (packs_dir / f"{CHAPTER}.{language}.json").write_text(json.dumps(stored), encoding="utf-8")
+    sign_in_teacher(client)
+    made = {}
+    for language in ("ta", "hi", "en"):
+        lesson_id = create_lesson(client, language=language)
+        client.post(f"/api/teacher/lessons/{lesson_id}/generate")
+        shared = client.post(
+            f"/api/teacher/lessons/{lesson_id}/publish", json={"class_id": class_4a.id}
+        ).json()
+        made[language] = shared
+    english_chapter = made["en"]["title"].removesuffix(": The doubling magic")
+    # The teacher's list keeps the library's English names, whatever the lesson's language.
+    assert made["ta"]["title"] == f"{english_chapter}: The doubling magic"
+    client.post("/api/auth/logout")
+
+    sign_in_student(client)
+    topics = {t["language"]: t for t in client.get("/api/student/topics").json()}
+
+    assert (topics["ta"]["title"], topics["ta"]["chapter"]) == ("இரட்டிப்பு மாயம்", "சம குழுக்கள்")
+    assert (topics["hi"]["title"], topics["hi"]["chapter"]) == ("दुगुने का जादू", english_chapter)
+    assert topics["en"]["title"] == f"{english_chapter}: The doubling magic"
+    assert topics["en"]["chapter"] == english_chapter
+    topic = client.get(f"/api/student/topics/{made['ta']['id']}").json()
+    assert topic["title"] == "இரட்டிப்பு மாயம்"
+
+
 def test_a_photo_is_linked_to_a_part_of_its_chapter(
     client: TestClient, teacher: Teacher, tmp_path: Path
 ) -> None:
