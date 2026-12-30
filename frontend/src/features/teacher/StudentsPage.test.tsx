@@ -36,7 +36,7 @@ async function fillIn(grade: string, section: string, roll: string) {
 }
 
 describe("The teacher's account menu", () => {
-  it("shows who is signed in and leads to the page for adding students", async () => {
+  it("shows who is signed in, and the icon strip leads to the students page", async () => {
     mockApi(SIGNED_IN);
     renderWithProviders(<App />, { route: "/teacher" });
 
@@ -53,7 +53,9 @@ describe("The teacher's account menu", () => {
     await userEvent.keyboard("{Escape}");
     expect(menu).not.toHaveAttribute("open");
 
-    await userEvent.click(within(menu).getByRole("link", { name: "Manage students" }));
+    // "Manage students" is reached from the strip of icons, not from this menu.
+    expect(within(menu).queryByRole("link", { name: "Manage students" })).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Manage students" }));
     expect(await screen.findByRole("heading", { name: "Manage students" })).toBeInTheDocument();
   });
 });

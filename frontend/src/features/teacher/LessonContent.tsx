@@ -186,6 +186,7 @@ function LessonOverview({
               kind={kind}
               items={checks.filter((item) => item.kind === kind)}
               version={version}
+              symbols={pack.symbols}
             />
           ))}
         </section>
@@ -205,14 +206,16 @@ function CheckGroup({
   kind,
   items,
   version,
+  symbols,
 }: {
   kind: CheckItem["kind"];
   items: CheckItem[];
   version: PathwayKey | null;
+  symbols: Pack["symbols"];
 }) {
   if (items.length === 0) return null;
   const about = (item: CheckItem) =>
-    version !== null && checkVersions(item.message).includes(version);
+    version !== null && checkVersions(item.message, symbols).includes(version);
   const ordered = [...items.filter(about), ...items.filter((item) => !about(item))];
   return (
     <details className="check-group" open={kind !== "enrichment"}>
@@ -221,7 +224,7 @@ function CheckGroup({
       </summary>
       <ul>
         {ordered.map((item, index) => {
-          const { lead, rest } = checkParts(checkText(item.message));
+          const { lead, rest } = checkParts(checkText(item.message, symbols));
           return (
             <li key={index}>
               {about(item) && <span className="check-mine">This version</span>}

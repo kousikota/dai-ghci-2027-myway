@@ -15,21 +15,21 @@ function bySubject(lessons: LessonSummary[]) {
 
 /**
  * The teacher's lessons under their subjects, newest first, each with its status in words (not
- * colour alone). The whole section and each subject open and close.
+ * colour alone). Each subject opens and closes.
  */
 export function LessonList() {
   const lessons = useMyLessons();
 
   if (lessons.isPending) {
     return (
-      <Fold title="Recent lessons" open>
+      <Fold title="Recent lessons" bare>
         <p role="status">Loading your lessons…</p>
       </Fold>
     );
   }
   if (lessons.isError) {
     return (
-      <Fold title="Recent lessons" open>
+      <Fold title="Recent lessons" bare>
         <p role="alert" className="form-error">
           {lessons.error.message}
         </p>
@@ -38,7 +38,7 @@ export function LessonList() {
   }
   if (lessons.data.length === 0) {
     return (
-      <Fold title="Recent lessons" open>
+      <Fold title="Recent lessons" bare>
         <div className="panel empty-state">
           <p>No lessons yet. Start one from a textbook chapter or a photo of a page.</p>
         </div>
@@ -46,9 +46,9 @@ export function LessonList() {
     );
   }
   return (
-    <Fold title="Recent lessons" note={countOf(lessons.data.length, "lesson")} open>
+    <Fold title="Recent lessons" note={countOf(lessons.data.length, "lesson")} bare>
       {bySubject(lessons.data).map(([subject, group]) => (
-        <Fold key={subject} title={subject} note={countOf(group.length, "lesson")} level={3} open>
+        <Fold key={subject} title={subject} note={countOf(group.length, "lesson")} open>
           <ul className="lesson-list">
             {group.map((lesson) => (
               <LessonRow key={lesson.id} lesson={lesson} />
@@ -71,9 +71,9 @@ function LessonRow({ lesson }: { lesson: LessonSummary }) {
   return (
     <li className="panel lesson-row">
       <div className="lesson-row-main">
-        <h4>
+        <h3>
           <Link to={`/teacher/lessons/${lesson.id}`}>{lesson.title}</Link>
-        </h4>
+        </h3>
         <p className="lesson-meta">{details.join(" · ")}</p>
         <p className="lesson-meta">
           Updated {formatDate(lesson.updated_at)}

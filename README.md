@@ -30,7 +30,7 @@ npm run seed           # creates the demo accounts below (npm run seed:reset sta
 
 ### Demo accounts
 
-Fictional demo data only. These passwords are public on purpose. A teacher can add more students from the account menu (the round button at the top right), under "Manage students", and anyone signed in can change their own password there. If you change a demo password, `npm run seed:reset` puts the ones below back (it also removes added students).
+Fictional demo data only. These passwords are public on purpose. A teacher can add more students under "Manage students" (the last icon on the left), and anyone signed in can change their own password from the account menu (the round button at the top right). If you change a demo password, `npm run seed:reset` puts the ones below back (it also removes added students).
 
 | Who | Sign in with | Password |
 |---|---|---|

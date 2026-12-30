@@ -1,4 +1,4 @@
-import { PATHWAYS, type CheckItem, type PathwayKey } from "../../api/lessons";
+import { PATHWAYS, type CheckItem, type PathwayKey, type Shape } from "../../api/lessons";
 import { PATHWAY_CODES, PATHWAY_NAMES } from "./packText";
 
 /** What each kind of item on the teacher's "please check" list is about. */
@@ -23,20 +23,42 @@ const CODE = new RegExp(
 // The checks name a version by its key at the start of a message: "curiosity: ...".
 const KEY = new RegExp(`^(${PATHWAYS.join("|")}):`);
 
+// Some notes name a version by the shape printed on its handout: "Square handout: ...",
+// "the circle handout's first question". Which shape is which differs from lesson to lesson.
+const SHAPE =
+  /\b(circle|triangle|square|diamond|plus)(?=\s+(?:handout|worksheet|sheet|audio|version)\b)/gi;
+
+type Symbols = Record<PathwayKey, Shape>;
+
+function byShape(symbols: Symbols | undefined, shape: string): PathwayKey | undefined {
+  return symbols && PATHWAYS.find((pathway) => symbols[pathway] === shape.toLowerCase());
+}
+
 /** The versions an item is about; none when it is about the whole lesson. */
-export function checkVersions(message: string): PathwayKey[] {
+export function checkVersions(message: string, symbols?: Symbols): PathwayKey[] {
   const found = new Set<PathwayKey>();
   for (const match of message.matchAll(CODE)) found.add(BY_CODE[match[1]!]!);
+  for (const match of message.matchAll(SHAPE)) {
+    const pathway = byShape(symbols, match[1]!);
+    if (pathway) found.add(pathway);
+  }
   const key = KEY.exec(message);
   if (key) found.add(key[1] as PathwayKey);
   return PATHWAYS.filter((pathway) => found.has(pathway));
 }
 
-/** The item with each version's full name in place of its short code or key. */
-export function checkText(message: string): string {
+/**
+ * The item with each version's full name in place of its short code, its key, or the shape on
+ * its handout (when the lesson's shapes are given).
+ */
+export function checkText(message: string, symbols?: Symbols): string {
   return message
     .replace(KEY, (_, key: PathwayKey) => `${PATHWAY_NAMES[key]}:`)
-    .replace(CODE, (_, code: string) => PATHWAY_NAMES[BY_CODE[code]!]);
+    .replace(CODE, (_, code: string) => PATHWAY_NAMES[BY_CODE[code]!])
+    .replace(SHAPE, (shape: string) => {
+      const pathway = byShape(symbols, shape);
+      return pathway ? PATHWAY_NAMES[pathway] : shape;
+    });
 }
 
 /** Split "Curiosity Booster handout: the bus question" into its subject and the rest. */

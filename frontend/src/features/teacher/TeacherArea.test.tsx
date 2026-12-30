@@ -5,7 +5,12 @@ import { describe, expect, it } from "vitest";
 import { SIGNED_OUT, axeViolations, mockApi, renderWithProviders } from "../../test/render";
 import { TeacherArea } from "./TeacherHome";
 
-const TEACHER = { role: "teacher", id: 1, email: "teacher@myway.demo", display_name: "Demo Teacher" };
+const TEACHER = {
+  role: "teacher",
+  id: 1,
+  email: "teacher@myway.demo",
+  display_name: "Demo Teacher",
+};
 const CLASSES = [
   {
     id: 1,
@@ -60,16 +65,23 @@ describe("Teacher area", () => {
       "GET /api/teacher/classes": [200, CLASSES],
       "GET /api/teacher/lessons": [200, []],
     });
-    renderWithProviders(<TeacherArea />);
+    const { container } = renderWithProviders(<TeacherArea />);
     await screen.findByRole("heading", { name: "Teacher sign in" });
 
     await fillAndSubmit(" teacher@myway.demo ", "teach-demo-2027");
 
-    expect(await screen.findByRole("heading", { name: "Welcome, Demo Teacher" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "Welcome, Demo Teacher" }),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("link", { name: "Your classes" }));
+    expect(await screen.findByRole("heading", { name: "Your classes", level: 1 })).toBeVisible();
     const class4a = (await screen.findByRole("heading", { name: "Class 4A" })).parentElement!;
-    expect(within(class4a).getByText("4A24").parentElement).toHaveTextContent("4A24 · Meena (demo)");
+    expect(within(class4a).getByText("4A24").parentElement).toHaveTextContent(
+      "4A24 · Meena (demo)",
+    );
     expect(within(class4a).getByText("4A7").parentElement).toHaveTextContent(/^4A7$/);
     expect(screen.getByText("No students yet.")).toBeInTheDocument();
+    expect(await axeViolations(container)).toEqual([]);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/auth/teacher/login",
       expect.objectContaining({
@@ -98,7 +110,10 @@ describe("Teacher area", () => {
   it("tells a signed-in student this page is not for them", async () => {
     mockApi({
       ...SIGNED_OUT,
-      "GET /api/auth/me": [200, { role: "student", id: 2, username: "4A24", grade: 4, section: "A" }],
+      "GET /api/auth/me": [
+        200,
+        { role: "student", id: 2, username: "4A24", grade: 4, section: "A" },
+      ],
     });
     renderWithProviders(<TeacherArea />);
 

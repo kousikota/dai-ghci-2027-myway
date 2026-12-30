@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import type { TeacherUser } from "../../api/auth";
 import { useMyClasses } from "../../api/teacher";
@@ -7,30 +7,44 @@ import { ClassList } from "./ClassList";
 import { countOf } from "./format";
 import { LessonList } from "./LessonList";
 import { StartLesson } from "./StartLesson";
+import { homeView, type HomeView } from "./homeView";
+import { TeacherFrame } from "./TeacherRail";
 import { TeacherShell } from "./TeacherShell";
 
 export function TeacherArea() {
   return <TeacherShell>{(teacher) => <TeacherHome teacher={teacher} />}</TeacherShell>;
 }
 
+const TITLES: Record<HomeView, string> = {
+  start: "",
+  lessons: "Recent lessons",
+  classes: "Your classes",
+};
+
+/** The teacher's home: one of three parts at a time, chosen from the icons on the left. */
 function TeacherHome({ teacher }: { teacher: TeacherUser }) {
+  const view = homeView(useLocation().search);
   return (
-    <section className="page">
-      <div className="page-title-row">
-        <h1>Welcome, {teacher.display_name}</h1>
-        <TeacherMenu teacher={teacher} />
-      </div>
-
-      <p className="lead">Start a lesson: choose a chapter, or upload a photo of a page.</p>
-      <StartLesson />
-
-      <ClassList />
-      <LessonList />
-    </section>
+    <TeacherFrame>
+      <section className="page">
+        <div className="page-title-row">
+          <h1>{view === "start" ? `Welcome, ${teacher.display_name}` : TITLES[view]}</h1>
+          <TeacherMenu teacher={teacher} />
+        </div>
+        {view === "start" && (
+          <>
+            <p className="lead">Start a lesson: choose a chapter, or upload a photo of a page.</p>
+            <StartLesson />
+          </>
+        )}
+        {view === "lessons" && <LessonList />}
+        {view === "classes" && <ClassList bare />}
+      </section>
+    </TeacherFrame>
   );
 }
 
-/** Who is signed in, and the way to the page for adding students. */
+/** Who is signed in. The way to "Manage students" is on the strip of icons. */
 export function TeacherMenu({ teacher }: { teacher: TeacherUser }) {
   const classes = useMyClasses();
   const facts: [string, string][] = [
@@ -45,9 +59,6 @@ export function TeacherMenu({ teacher }: { teacher: TeacherUser }) {
   return (
     <UserMenu title="Teacher">
       <UserFacts facts={facts} />
-      <Link className="btn btn-primary user-menu-link" to="/teacher/students">
-        Manage students
-      </Link>
     </UserMenu>
   );
 }

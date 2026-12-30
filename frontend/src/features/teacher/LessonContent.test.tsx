@@ -21,6 +21,7 @@ const CHECKS = {
     { kind: "unsure", message: "Line 3 of the photo." },
     { kind: "warning", message: "scaffolded: the summary is empty." },
     { kind: "enrichment", message: "SL and AL audio: lifting a bag." },
+    { kind: "enrichment", message: "Circle handout: the circle handout's last question is new." },
   ],
 };
 
@@ -203,7 +204,7 @@ describe("Lesson content", () => {
     expect(groups.map((group) => group.querySelector("summary")?.textContent)).toEqual([
       "Could not be read (1)",
       "Noticed by the checks (1)",
-      "Goes beyond the textbook (2)",
+      "Goes beyond the textbook (3)",
     ]);
     // Problems are open; what goes beyond the textbook is one click away.
     expect(groups.map((group) => group.open)).toEqual([true, true, false]);
@@ -213,6 +214,8 @@ describe("Lesson content", () => {
       "Scaffolded Learning: the summary is empty.",
       "Curiosity Booster handout: the bus question is new.",
       "Scaffolded Learning and Accessible Learning audio: lifting a bag.",
+      // A shape on a handout becomes the name of its version (the circle is Accessible Learning).
+      "Accessible Learning handout: the Accessible Learning handout's last question is new.",
     ]);
     expect(list.queryByText("This version")).not.toBeInTheDocument();
   });
@@ -230,6 +233,7 @@ describe("Lesson content", () => {
       "This versionScaffolded Learning: the summary is empty.",
       "This versionScaffolded Learning and Accessible Learning audio: lifting a bag.",
       "Curiosity Booster handout: the bus question is new.",
+      "Accessible Learning handout: the Accessible Learning handout's last question is new.",
     ]);
 
     // The exit tickets are not a version of the lesson: nothing is marked.

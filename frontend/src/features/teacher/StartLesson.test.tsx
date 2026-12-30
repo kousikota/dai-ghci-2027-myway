@@ -126,7 +126,18 @@ describe("Starting a lesson from the teacher home", () => {
     expect(form.getByRole("radio", { name: /A photo/ })).not.toBeChecked();
     expect(form.getByLabelText("Chapter")).toBeInTheDocument();
     expect(form.queryByLabelText(/Upload textbook page/)).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Recent lessons" })).toBeInTheDocument();
+    // The other parts of the home page are one press away, on the strip of icons.
+    const rail = within(screen.getByRole("navigation", { name: "Teacher pages" }));
+    expect(rail.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual([
+      "Start a lesson",
+      "Recent lessons",
+      "Your classes",
+      "Manage students",
+    ]);
+    expect(rail.getByRole("link", { name: "Start a lesson" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   it("asks for board and class for a chapter, and the teacher's own class for a photo", async () => {

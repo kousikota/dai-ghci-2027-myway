@@ -54,9 +54,10 @@ const SIGNED_IN: Parameters<typeof mockApi>[0] = {
 describe("Teacher lessons", () => {
   it("lists the teacher's lessons with their details and status in words", async () => {
     mockApi({ ...SIGNED_IN, "GET /api/teacher/lessons": [200, LESSONS] });
-    renderWithProviders(<App />, { route: "/teacher" });
+    renderWithProviders(<App />, { route: "/teacher?view=lessons" });
 
-    const items = await screen.findAllByRole("listitem");
+    await screen.findByRole("link", { name: "Journey of a River" });
+    const items = screen.getAllByRole("listitem");
     const river = items.find((item) => within(item).queryByText("Journey of a River"))!;
     expect(within(river).getByRole("link", { name: "Journey of a River" })).toHaveAttribute(
       "href",
@@ -71,7 +72,7 @@ describe("Teacher lessons", () => {
     expect(within(photo).getByText("Ready to review")).toBeInTheDocument();
   });
 
-  it("groups the lessons by subject, and each part opens and closes", async () => {
+  it("groups the lessons by subject, and the icons move between the parts of the home page", async () => {
     mockApi({
       ...SIGNED_IN,
       "GET /api/teacher/lessons": [200, LESSONS],
@@ -89,7 +90,7 @@ describe("Teacher lessons", () => {
         ],
       ],
     });
-    renderWithProviders(<App />, { route: "/teacher" });
+    renderWithProviders(<App />, { route: "/teacher?view=lessons" });
 
     const evs = (await screen.findByRole("heading", { name: "The World Around Us" })).closest(
       "details",
@@ -102,28 +103,36 @@ describe("Teacher lessons", () => {
       .closest("details")!;
     expect(maths).toHaveTextContent("2 lessons");
 
-    const recent = screen.getByRole("heading", { name: "Recent lessons" }).closest("details")!;
-    expect(recent).toHaveAttribute("open");
-    expect(recent).toContainElement(evs);
+    // The page is "Recent lessons"; its icon on the strip is marked, and the others lead away.
+    expect(screen.getByRole("heading", { name: "Recent lessons", level: 1 })).toBeVisible();
+    expect(screen.getByText("3 lessons")).toBeVisible();
+    const rail = within(screen.getByRole("navigation", { name: "Teacher pages" }));
+    expect(rail.getByRole("link", { name: "Recent lessons" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.queryByRole("heading", { name: "Make a new lesson" })).toBeNull();
 
-    // The classes come before the lessons, closed until the teacher opens them.
-    const classes = (await screen.findByText("1 class, 1 student")).closest("details")!;
-    expect(classes).not.toHaveAttribute("open");
-    expect(classes.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    await userEvent.click(screen.getByRole("heading", { name: "Your classes" }));
-    expect(classes).toHaveAttribute("open");
+    await userEvent.click(rail.getByRole("link", { name: "Your classes" }));
+    expect(await screen.findByRole("heading", { name: "Your classes", level: 1 })).toBeVisible();
+    expect(screen.getByText("1 class, 1 student")).toBeVisible();
+    expect(screen.getByText("4A7")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "The World Around Us" })).toBeNull();
+
+    await userEvent.click(rail.getByRole("link", { name: "Start a lesson" }));
+    expect(await screen.findByRole("heading", { name: "Make a new lesson" })).toBeVisible();
   });
 
   it("explains how to start when there are no lessons", async () => {
     mockApi({ ...SIGNED_IN, "GET /api/teacher/lessons": [200, []] });
-    renderWithProviders(<App />, { route: "/teacher" });
+    renderWithProviders(<App />, { route: "/teacher?view=lessons" });
 
     expect(await screen.findByText(/No lessons yet/)).toBeInTheDocument();
   });
 
   it("shows the server's message when the lessons cannot be loaded", async () => {
     mockApi({ ...SIGNED_IN, "GET /api/teacher/lessons": [500, { detail: "Database is busy." }] });
-    renderWithProviders(<App />, { route: "/teacher" });
+    renderWithProviders(<App />, { route: "/teacher?view=lessons" });
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Database is busy.");
   });
@@ -179,7 +188,7 @@ describe("Teacher lessons", () => {
 
   it("has no detectable accessibility violations on the lesson list", async () => {
     mockApi({ ...SIGNED_IN, "GET /api/teacher/lessons": [200, LESSONS] });
-    const { container } = renderWithProviders(<App />, { route: "/teacher" });
+    const { container } = renderWithProviders(<App />, { route: "/teacher?view=lessons" });
     await screen.findByText("Journey of a River");
 
     expect(await axeViolations(container)).toEqual([]);

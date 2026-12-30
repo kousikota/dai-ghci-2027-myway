@@ -4,6 +4,7 @@ import type { Pack, PackQuestion, PathwayKey } from "../../api/lessons";
 import { PATHWAYS } from "../../api/lessons";
 import { ShapeMark } from "../../components/ShapeMark";
 import { PATHWAY_NAMES, handoutLabels, pictureSrc } from "./packText";
+import { checkText } from "./pleaseCheck";
 
 // The printable sheets of a pack, shown on screen as they print: the three handouts, the exit
 // tickets and the teacher key.
@@ -187,7 +188,7 @@ export function TeacherKey({ pack }: { pack: Pack }) {
           <h2>Notes</h2>
           <ul>
             {notes.map((note, index) => (
-              <li key={index}>{note}</li>
+              <li key={index}>{checkText(note, pack.symbols)}</li>
             ))}
           </ul>
         </section>

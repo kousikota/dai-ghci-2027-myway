@@ -62,3 +62,26 @@ export const SendIcon = ({ size }: { size?: number }) => (
     <path d="M4 12l16-8-6 16-3-7z" />
   </Icon>
 );
+
+export const PlusIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 8v8M8 12h8" />
+  </Icon>
+);
+
+export const UsersIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+    <path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18.5 14.6c1.9.9 3 2.7 3 5.4" />
+  </Icon>
+);
+
+export const UserPlusIcon = ({ size }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="10" cy="8" r="3.5" />
+    <path d="M3 20c0-3.6 3.1-6 7-6 1.5 0 2.9.4 4 1" />
+    <path d="M19 14v6M16 17h6" />
+  </Icon>
+);

@@ -1,6 +1,4 @@
 import { useState, type FormEvent } from "react";
-import { Link } from "react-router-dom";
-
 import {
   useAddStudent,
   useMyClasses,
@@ -8,11 +6,11 @@ import {
   type StudentCreated,
 } from "../../api/teacher";
 import { Field } from "../../components/Field";
-import { ArrowLeftIcon } from "../../components/icons";
 import { SelectField } from "../../components/SelectField";
 import { ClassList } from "./ClassList";
 import { MIN_PASSWORD_LENGTH, suggestPassword } from "./passwords";
 import { TeacherMenu } from "./TeacherHome";
+import { TeacherFrame } from "./TeacherRail";
 import { TeacherShell } from "./TeacherShell";
 
 const GRADES = [3, 4, 5, 6].map((grade) => ({ value: String(grade), label: `Class ${grade}` }));
@@ -21,21 +19,17 @@ export function StudentsPage() {
   return (
     <TeacherShell>
       {(teacher) => (
-        <section className="page">
-          <div className="page-title-row">
-            <div>
-              <Link to="/teacher" className="back-link">
-                <ArrowLeftIcon size={20} />
-                Back to your lessons
-              </Link>
+        <TeacherFrame>
+          <section className="page">
+            <div className="page-title-row">
               <h1>Manage students</h1>
+              <TeacherMenu teacher={teacher} />
             </div>
-            <TeacherMenu teacher={teacher} />
-          </div>
-          <AddStudent />
-          <StudentPassword />
-          <ClassList open />
-        </section>
+            <AddStudent />
+            <StudentPassword />
+            <ClassList open />
+          </section>
+        </TeacherFrame>
       )}
     </TeacherShell>
   );
