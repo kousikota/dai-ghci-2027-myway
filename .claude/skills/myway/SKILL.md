@@ -111,8 +111,24 @@ Always follow these principles:
      exit-ticket answers are kept and show again if the lesson is shared again. With no class left,
      the lesson can be changed again, and is checked again when next published.
 7. Teacher reviews exit-ticket results on the lesson page, per class: how many answered each slip,
-   each question with its answer and how many got it right, each student's answers, and who "may
-   need help" (fewer than half right on the slip answered after the lesson).
+   each question with its answer and how many got it right, how each slip felt (easy, okay or
+   hard), each student's answers, and who "may need help" (fewer than half right on the slip
+   answered after the lesson).
+
+**Moving around.** The teacher's home and "Manage students" pages have a narrow strip of icons
+down the left (along the top on a narrow screen), in this order: Start a lesson, Recent lessons,
+Your classes, Manage students. Each icon names itself on hover or focus, and the one for the page
+on screen is marked. The first three are views of the home page, one at a time, so nothing sits
+below a long form: "Start a lesson" is what a teacher sees after signing in; "Recent lessons"
+lists lessons by subject, each subject opening and closing; "Your classes" shows each class with
+its students' usernames. A lesson's own page has a back link in place of the strip. The round
+account button at the top right is separate: it shows who is signed in, Change password and Sign
+out, and does not lead to other pages.
+
+**Notes name versions, not shapes.** In "Please check before using" and in the teacher key's
+notes, a note written as "Square handout: ..." or "the circle handout's first question" is shown
+with the version's name, looked up from that lesson's own shapes, because which shape is which
+changes from lesson to lesson.
 
 A new lesson made from the same chapter is a separate lesson: it never overwrites one already
 shared. To replace a lesson, the teacher stops sharing the old one.
