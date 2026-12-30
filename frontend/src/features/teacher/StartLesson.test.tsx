@@ -129,12 +129,12 @@ describe("Starting a lesson from the teacher home", () => {
     // The other parts of the home page are one press away, on the strip of icons.
     const rail = within(screen.getByRole("navigation", { name: "Teacher pages" }));
     expect(rail.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual([
-      "Start a lesson",
+      "Make a new lesson",
       "Recent lessons",
       "Your classes",
       "Manage students",
     ]);
-    expect(rail.getByRole("link", { name: "Start a lesson" })).toHaveAttribute(
+    expect(rail.getByRole("link", { name: "Make a new lesson" })).toHaveAttribute(
       "aria-current",
       "page",
     );

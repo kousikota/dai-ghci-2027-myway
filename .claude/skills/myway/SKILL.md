@@ -116,10 +116,10 @@ Always follow these principles:
    answered after the lesson).
 
 **Moving around.** The teacher's home and "Manage students" pages have a narrow strip of icons
-down the left (along the top on a narrow screen), in this order: Start a lesson, Recent lessons,
+down the left (along the top on a narrow screen), in this order: Make a new lesson, Recent lessons,
 Your classes, Manage students. Each icon names itself on hover or focus, and the one for the page
 on screen is marked. The first three are views of the home page, one at a time, so nothing sits
-below a long form: "Start a lesson" is what a teacher sees after signing in; "Recent lessons"
+below a long form: "Make a new lesson" is what a teacher sees after signing in; "Recent lessons"
 lists lessons by subject, each subject opening and closing; "Your classes" shows each class with
 its students' usernames. A lesson's own page has a back link in place of the strip. The round
 account button at the top right is separate: it shows who is signed in, Change password and Sign

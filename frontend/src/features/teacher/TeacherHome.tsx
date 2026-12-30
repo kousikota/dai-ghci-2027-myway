@@ -33,7 +33,7 @@ function TeacherHome({ teacher }: { teacher: TeacherUser }) {
         </div>
         {view === "start" && (
           <>
-            <p className="lead">Start a lesson: choose a chapter, or upload a photo of a page.</p>
+            <p className="lead">Choose a chapter, or upload a photo of a page.</p>
             <StartLesson />
           </>
         )}

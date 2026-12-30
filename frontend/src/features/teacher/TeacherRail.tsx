@@ -5,7 +5,7 @@ import { BookIcon, PlusIcon, UserPlusIcon, UsersIcon } from "../../components/ic
 import { homeView } from "./homeView";
 
 const ITEMS: { to: string; label: string; icon: ReactNode }[] = [
-  { to: "/teacher", label: "Start a lesson", icon: <PlusIcon size={26} /> },
+  { to: "/teacher", label: "Make a new lesson", icon: <PlusIcon size={26} /> },
   { to: "/teacher?view=lessons", label: "Recent lessons", icon: <BookIcon size={26} /> },
   { to: "/teacher?view=classes", label: "Your classes", icon: <UsersIcon size={26} /> },
   { to: "/teacher/students", label: "Manage students", icon: <UserPlusIcon size={26} /> },

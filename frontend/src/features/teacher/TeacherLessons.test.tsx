@@ -119,7 +119,7 @@ describe("Teacher lessons", () => {
     expect(screen.getByText("4A7")).toBeVisible();
     expect(screen.queryByRole("heading", { name: "The World Around Us" })).toBeNull();
 
-    await userEvent.click(rail.getByRole("link", { name: "Start a lesson" }));
+    await userEvent.click(rail.getByRole("link", { name: "Make a new lesson" }));
     expect(await screen.findByRole("heading", { name: "Make a new lesson" })).toBeVisible();
   });
 
