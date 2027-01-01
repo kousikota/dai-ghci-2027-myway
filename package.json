@@ -3,7 +3,7 @@
   "private": true,
   "description": "MyWay: one textbook page in, a learning pathway for every child out.",
   "scripts": {
-    "setup": "node scripts/backend.mjs setup && npm --prefix frontend ci",
+    "setup": "node scripts/backend.mjs setup && npm --prefix frontend ci && node scripts/backend.mjs seed",
     "dev": "node scripts/dev.mjs",
     "dev:backend": "node scripts/backend.mjs dev",
     "seed": "node scripts/backend.mjs seed",

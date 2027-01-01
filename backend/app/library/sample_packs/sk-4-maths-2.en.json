@@ -1,0 +1,285 @@
+{
+  "meta": {
+    "title": "Sharing equally: division",
+    "subject": "Mathematics",
+    "grade": 4,
+    "board": "Samacheer Kalvi",
+    "language": "en",
+    "slug": "sharing-equally-division",
+    "part": "Equal shares",
+    "covers": "Division as sharing equally, the ÷ sign, and checking a division with multiplication. Not covered: remainders and long division."
+  },
+  "symbols": {
+    "curiosity": "circle",
+    "scaffolded": "diamond",
+    "accessible": "triangle"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "Division means sharing equally, so that everyone gets the same number.",
+        "It is the opposite of multiplication, so a multiplication fact can check any division."
+      ],
+      "big_idea": [
+        "When you hand out biscuits to friends, everyone should get the same number. That fair sharing is called division.",
+        "Division means sharing equally. 12 mangoes shared equally among 3 children gives each child 4 mangoes, so 12 ÷ 3 = 4. Division is the opposite of multiplication, because 3 × 4 = 12."
+      ],
+      "words": [
+        {
+          "word": "division",
+          "help": "sharing equally"
+        },
+        {
+          "word": "equally",
+          "help": "so that everyone gets the same number"
+        },
+        {
+          "word": "opposite",
+          "help": "something that undoes another thing"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 150' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three children, each with a plate of four mangoes: twelve mangoes shared equally'><circle cx='55' cy='22' r='15' fill='#f6dcb4'/><circle cx='50' cy='19' r='1.4' fill='#111'/><circle cx='60' cy='19' r='1.4' fill='#111'/><path d='M49 26Q55 32 61 26'/><rect x='10' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='36' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 74)'/><path d='M42 59q3 -5 8 -4' /><ellipse cx='74' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 74)'/><path d='M80 59q3 -5 8 -4' /><ellipse cx='36' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 116)'/><path d='M42 101q3 -5 8 -4' /><ellipse cx='74' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 116)'/><path d='M80 101q3 -5 8 -4' /><circle cx='165' cy='22' r='15' fill='#f6dcb4'/><circle cx='160' cy='19' r='1.4' fill='#111'/><circle cx='170' cy='19' r='1.4' fill='#111'/><path d='M159 26Q165 32 171 26'/><rect x='120' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='146' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 74)'/><path d='M152 59q3 -5 8 -4' /><ellipse cx='184' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 74)'/><path d='M190 59q3 -5 8 -4' /><ellipse cx='146' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 116)'/><path d='M152 101q3 -5 8 -4' /><ellipse cx='184' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 116)'/><path d='M190 101q3 -5 8 -4' /><circle cx='275' cy='22' r='15' fill='#f6dcb4'/><circle cx='270' cy='19' r='1.4' fill='#111'/><circle cx='280' cy='19' r='1.4' fill='#111'/><path d='M269 26Q275 32 281 26'/><rect x='230' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='256' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 74)'/><path d='M262 59q3 -5 8 -4' /><ellipse cx='294' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 74)'/><path d='M300 59q3 -5 8 -4' /><ellipse cx='256' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 116)'/><path d='M262 101q3 -5 8 -4' /><ellipse cx='294' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 116)'/><path d='M300 101q3 -5 8 -4' /></svg>",
+        "caption": "12 mangoes shared equally among 3 children: each child gets 4 mangoes."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Count out 12 seeds, pebbles or buttons.",
+          "Share them one by one into 3 groups. Count one group: 4.",
+          "Push the groups together and count them all: 12.",
+          "Now share the same 12 things into 4 groups. How many are in each group?",
+          "Notice: multiplication puts equal groups together, and division shares them out again."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "20 marbles are shared equally among 5 friends. How many does each get? Write the multiplication that checks it.",
+          "answer": "4 marbles each. 5 × 4 = 20.",
+          "explanation": "20 ÷ 5 = 4, and multiplying back gives 5 × 4 = 20.",
+          "hints": []
+        },
+        {
+          "q": "18 crayons are shared equally among 3 tables, and later among 6 tables. Which time does a table get more crayons? Why?",
+          "answer": "With 3 tables: 6 crayons each. With 6 tables, each gets only 3.",
+          "explanation": "18 ÷ 3 = 6 and 18 ÷ 6 = 3. When more groups share the same number, each group gets fewer.",
+          "hints": []
+        },
+        {
+          "q": "Kavya knows that 7 × 3 = 21. How many sweets does each of 7 children get when 21 sweets are shared equally?",
+          "answer": "3 sweets",
+          "explanation": "Division is the opposite of multiplication: 7 × 3 = 21, so 21 ÷ 7 = 3.",
+          "hints": []
+        }
+      ],
+      "think": [
+        "12 mangoes can be shared equally among 3 children. What happens when 5 children try to share them equally?",
+        "Why does knowing your multiplication tables help you to divide?"
+      ],
+      "audio": "Here is a puzzle for you. [pause]\nA fruit seller has twelve mangoes. Three children come to her stall. She shares the mangoes equally. [pause]\nHow many mangoes does each child get? [long pause]\nEach child gets four. Twelve divided by three is four. [pause]\nNow the puzzle. The next day she has twelve mangoes again. But this time four children come. [pause]\nDoes each child get more mangoes, or fewer? [long pause]\nFewer. Each child gets three. Twelve divided by four is three. [pause]\nDid you spot something? Three fours are twelve. Four threes are twelve. Division is the opposite of multiplication. [pause]\nHere is one to try at home. Take twelve seeds or pebbles. In how many different ways can you share them equally, with none left over? Try two groups, then three, then four, and keep going."
+    },
+    "scaffolded": {
+      "summary": [
+        "Division means sharing equally: everyone gets the same number.",
+        "12 mangoes shared equally among 3 children is 4 each, so 12 ÷ 3 = 4. We can check with 3 × 4 = 12."
+      ],
+      "big_idea": [
+        "When you share and everyone gets the same number, you have shared equally.",
+        "Division means sharing equally. The sign ÷ means divided by.",
+        "12 mangoes are shared equally among 3 children. Each child gets 4 mangoes. We write 12 ÷ 3 = 4.",
+        "Division is the opposite of multiplication. We can check: 3 × 4 = 12."
+      ],
+      "words": [
+        {
+          "word": "division",
+          "help": "sharing equally"
+        },
+        {
+          "word": "equally",
+          "help": "everyone gets the same number"
+        },
+        {
+          "word": "÷",
+          "help": "the division sign; we say divided by"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 150' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three children, each with a plate of four mangoes: twelve mangoes shared equally'><circle cx='55' cy='22' r='15' fill='#f6dcb4'/><circle cx='50' cy='19' r='1.4' fill='#111'/><circle cx='60' cy='19' r='1.4' fill='#111'/><path d='M49 26Q55 32 61 26'/><rect x='10' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='36' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 74)'/><path d='M42 59q3 -5 8 -4' /><ellipse cx='74' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 74)'/><path d='M80 59q3 -5 8 -4' /><ellipse cx='36' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 116)'/><path d='M42 101q3 -5 8 -4' /><ellipse cx='74' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 116)'/><path d='M80 101q3 -5 8 -4' /><circle cx='165' cy='22' r='15' fill='#f6dcb4'/><circle cx='160' cy='19' r='1.4' fill='#111'/><circle cx='170' cy='19' r='1.4' fill='#111'/><path d='M159 26Q165 32 171 26'/><rect x='120' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='146' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 74)'/><path d='M152 59q3 -5 8 -4' /><ellipse cx='184' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 74)'/><path d='M190 59q3 -5 8 -4' /><ellipse cx='146' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 116)'/><path d='M152 101q3 -5 8 -4' /><ellipse cx='184' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 116)'/><path d='M190 101q3 -5 8 -4' /><circle cx='275' cy='22' r='15' fill='#f6dcb4'/><circle cx='270' cy='19' r='1.4' fill='#111'/><circle cx='280' cy='19' r='1.4' fill='#111'/><path d='M269 26Q275 32 281 26'/><rect x='230' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='256' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 74)'/><path d='M262 59q3 -5 8 -4' /><ellipse cx='294' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 74)'/><path d='M300 59q3 -5 8 -4' /><ellipse cx='256' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 116)'/><path d='M262 101q3 -5 8 -4' /><ellipse cx='294' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 116)'/><path d='M300 101q3 -5 8 -4' /></svg>",
+        "caption": "12 mangoes shared equally among 3 children: each child gets 4 mangoes."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Step 1: There are 12 mangoes and 3 children. Give 1 mango to each child.",
+          "Step 2: Keep going until none are left. Each child has 4 mangoes.",
+          "Step 3: Write 12 ÷ 3 = 4. Check with multiplication: 3 × 4 = 12."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "6 bananas are shared equally between 2 children. How many does each child get?",
+          "answer": "3 bananas",
+          "explanation": "6 ÷ 2 = 3, because 2 × 3 = 6.",
+          "hints": [
+            "Give 1 banana to each child, again and again.",
+            "Think: 2 times which number makes 6?"
+          ]
+        },
+        {
+          "q": "10 pencils are shared equally among 5 children. Write the division and its answer.",
+          "answer": "10 ÷ 5 = 2",
+          "explanation": "Each child gets 2 pencils, because 5 × 2 = 10.",
+          "hints": [
+            "Begin with 10 ÷ 5.",
+            "5 times which number makes 10?"
+          ]
+        },
+        {
+          "q": "15 laddus are shared equally onto 3 plates. How many are on each plate? Write the multiplication that checks it.",
+          "answer": "5 laddus. 3 × 5 = 15.",
+          "explanation": "15 ÷ 3 = 5, and multiplying back gives 3 × 5 = 15.",
+          "hints": [
+            "Share them one by one onto the 3 plates.",
+            "Use the 3 times table to check."
+          ]
+        }
+      ],
+      "think": [
+        "8 idlis are shared equally. Each child gets 2 idlis. How many children are there?"
+      ],
+      "audio": "Hello! Today we will learn about division. [pause]\nDivision means sharing equally. Say it with me: division. [pause]\nSharing equally means everyone gets the same number. [pause]\nLet us share twelve mangoes among three children. [pause]\nFirst, give one mango to each child. Then one more to each child. Keep going until no mangoes are left. [pause]\nNow count. Each child has four mangoes. [pause]\nWe say, twelve divided by three is four. Say it with me: twelve divided by three is four. [pause]\nWe can check with multiplication. Three fours are twelve. So we are right. [pause]\nDivision is the opposite of multiplication. [pause]\nNow a question for you. Six bananas are shared equally between two children. How many does each child get? [long pause]\nEach child gets three. Two threes are six. Well done!"
+    },
+    "accessible": {
+      "summary": [
+        "Division means sharing equally.",
+        "12 mangoes shared among 3 children is 4 each.",
+        "We write 12 ÷ 3 = 4."
+      ],
+      "big_idea": [
+        "Division means sharing equally.",
+        "Equally means each child gets the same number.",
+        "Share 12 mangoes among 3 children. Each child gets 4. We write 12 ÷ 3 = 4.",
+        "Division is the opposite of multiplication. Check: 3 × 4 = 12."
+      ],
+      "words": [
+        {
+          "word": "di·vi·sion",
+          "help": "sharing equally"
+        },
+        {
+          "word": "e·qual·ly",
+          "help": "the same number for everyone"
+        },
+        {
+          "word": "op·po·site",
+          "help": "the other way round"
+        },
+        {
+          "word": "mul·ti·pli·ca·tion",
+          "help": "putting equal groups together"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 150' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three children, each with a plate of four mangoes: twelve mangoes shared equally'><circle cx='55' cy='22' r='15' fill='#f6dcb4'/><circle cx='50' cy='19' r='1.4' fill='#111'/><circle cx='60' cy='19' r='1.4' fill='#111'/><path d='M49 26Q55 32 61 26'/><rect x='10' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='36' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 74)'/><path d='M42 59q3 -5 8 -4' /><ellipse cx='74' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 74)'/><path d='M80 59q3 -5 8 -4' /><ellipse cx='36' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 116)'/><path d='M42 101q3 -5 8 -4' /><ellipse cx='74' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 116)'/><path d='M80 101q3 -5 8 -4' /><circle cx='165' cy='22' r='15' fill='#f6dcb4'/><circle cx='160' cy='19' r='1.4' fill='#111'/><circle cx='170' cy='19' r='1.4' fill='#111'/><path d='M159 26Q165 32 171 26'/><rect x='120' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='146' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 74)'/><path d='M152 59q3 -5 8 -4' /><ellipse cx='184' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 74)'/><path d='M190 59q3 -5 8 -4' /><ellipse cx='146' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 116)'/><path d='M152 101q3 -5 8 -4' /><ellipse cx='184' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 116)'/><path d='M190 101q3 -5 8 -4' /><circle cx='275' cy='22' r='15' fill='#f6dcb4'/><circle cx='270' cy='19' r='1.4' fill='#111'/><circle cx='280' cy='19' r='1.4' fill='#111'/><path d='M269 26Q275 32 281 26'/><rect x='230' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='256' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 74)'/><path d='M262 59q3 -5 8 -4' /><ellipse cx='294' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 74)'/><path d='M300 59q3 -5 8 -4' /><ellipse cx='256' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 116)'/><path d='M262 101q3 -5 8 -4' /><ellipse cx='294' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 116)'/><path d='M300 101q3 -5 8 -4' /></svg>",
+        "caption": "12 mangoes shared equally among 3 children: each child gets 4 mangoes."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Look at the picture. Count all the mangoes: 12.",
+          "Count the plates: 1, 2, 3. There is one plate for each child.",
+          "Count the mangoes on one plate: 1, 2, 3, 4.",
+          "Say it aloud: 12 divided by 3 is 4."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "12 ÷ 3 = ______",
+          "answer": "4",
+          "explanation": "12 mangoes shared equally among 3 children gives 4 each.",
+          "hints": [
+            "Count the mangoes on one plate."
+          ]
+        },
+        {
+          "q": "Division means sharing ______. Circle one.",
+          "answer": "equally",
+          "explanation": "Division means sharing equally.",
+          "hints": [
+            "Read the first line of the Big idea."
+          ],
+          "options": [
+            "equally",
+            "quickly",
+            "slowly"
+          ]
+        },
+        {
+          "q": "8 mangoes are shared equally between 2 children. Draw 2 plates and the mangoes. Each child gets ______.",
+          "answer": "4",
+          "explanation": "8 ÷ 2 = 4, because 2 × 4 = 8.",
+          "hints": [
+            "Draw 1 mango on each plate, then 1 more."
+          ]
+        }
+      ],
+      "think": [
+        "What did you share equally with someone this week?"
+      ],
+      "audio": "Hello! Let us learn about division. [pause]\nDivision means sharing equally. Say it with me: division. [pause]\nEqually means each child gets the same number. [pause]\nThe picture on your page shows three children. Each child has a plate. [pause]\nThere are twelve mangoes in all. They are shared equally on the three plates. [pause]\nCount the mangoes on one plate. One, two, three, four. [pause]\nEvery plate has four mangoes. So each child gets four. [pause]\nWe say, twelve divided by three is four. Say it with me: twelve divided by three is four. [pause]\nWe can check by multiplying. Three fours are twelve. [pause]\nDivision is the opposite of multiplication. [pause]\nHere is a question. Eight mangoes are shared equally between two children. How many does each child get? [long pause]\nEach child gets four. Well done!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "12 mangoes are shared equally among 3 children. Each child gets:",
+        "options": [
+          "3",
+          "4",
+          "6"
+        ],
+        "answer": "4"
+      },
+      {
+        "q": "Which multiplication checks 12 ÷ 3 = 4?",
+        "options": [
+          "3 × 4 = 12",
+          "3 + 4 = 7",
+          "12 × 3 = 36"
+        ],
+        "answer": "3 × 4 = 12"
+      }
+    ],
+    "b": [
+      {
+        "q": "10 mangoes are shared equally between 2 children. Each child gets:",
+        "options": [
+          "2",
+          "5",
+          "8"
+        ],
+        "answer": "5"
+      },
+      {
+        "q": "Which multiplication checks 10 ÷ 2 = 5?",
+        "options": [
+          "2 × 5 = 10",
+          "2 + 5 = 7",
+          "10 × 2 = 20"
+        ],
+        "answer": "2 × 5 = 10"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: division as sharing equally, 12 ÷ 3 = 4, and division as the opposite of multiplication. Remainders and long division are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "The seeds activity, the questions with other numbers (marbles, crayons, sweets, bananas, pencils, laddus, idlis) and the fruit seller's puzzle are not in the chapter text; they use the same idea with new numbers.",
+      "The question about 5 children sharing 12 mangoes leads towards remainders, which this lesson does not teach."
+    ],
+    "notes": [
+      "The questions need the 2, 3, 5 and 7 times tables."
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 """NCERT textbooks for classes 3-6, English editions: the catalogue and a one-time download.
 
     python -m app.library.ncert                  # download missing books, extract chapter text
+    python -m app.library.ncert --class 4        # one class only (repeat --class for more)
     python -m app.library.ncert --force          # extract the text again from the stored PDFs
     python -m app.library.ncert --write-index    # also rewrite the committed chapter list
 
@@ -313,9 +314,14 @@ def fetch_book(book: Book, root: Path, *, force: bool) -> list[str]:
     return failed
 
 
-def fetch_all(root: Path, *, force: bool = False) -> list[str]:
+def books_for(grades: list[int] | None) -> tuple[Book, ...]:
+    """The books of the chosen classes, or every book when no class is chosen."""
+    return tuple(b for b in BOOKS if not grades or b.grade in grades)
+
+
+def fetch_all(root: Path, *, force: bool = False, books: tuple[Book, ...] = BOOKS) -> list[str]:
     failed: list[str] = []
-    for book in BOOKS:
+    for book in books:
         print(f"Class {book.grade} {book.title} ({book.chapters} chapters)")
         try:
             failed += fetch_book(book, root, force=force)
@@ -371,14 +377,23 @@ def main() -> int:
         action="store_true",
         help=f"also rewrite the committed chapter list ({INDEX_FILE.name}) from the PDFs",
     )
+    parser.add_argument(
+        "--class",
+        dest="grades",
+        type=int,
+        action="append",
+        choices=sorted({book.grade for book in BOOKS}),
+        help="download this class only (repeat for more classes); the default is every class",
+    )
     args = parser.parse_args()
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
 
     root = Path(get_settings().textbooks_dir)
-    failed = fetch_all(root, force=args.force)
-    total = sum(book.chapters for book in BOOKS)
+    books = books_for(args.grades)
+    failed = fetch_all(root, force=args.force, books=books)
+    total = sum(book.chapters for book in books)
     print(f"Done: {total - len(failed)} of {total} chapters in {root.resolve()}")
     if args.write_index:
         write_index(build_index(root))

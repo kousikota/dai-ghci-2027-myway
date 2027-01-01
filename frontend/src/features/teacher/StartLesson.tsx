@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import {
@@ -50,15 +56,26 @@ function useClassChapters(source: Source) {
   const classValue = picked || (onlyClass ? String(onlyClass.id) : "");
   const ownClass = own.find((c) => String(c.id) === classValue);
   const classChoices: Choice[] = byClass
-    ? own.map((c) => ({ value: String(c.id), label: `Class ${c.label} (${c.board})` }))
+    ? own.map((c) => ({
+        value: String(c.id),
+        label: `Class ${c.label} (${c.board})`,
+      }))
     : GRADE_CHOICES;
   const board = byClass ? (ownClass?.board ?? null) : chosenBoard;
-  const grade = byClass ? (ownClass?.grade ?? null) : chosenGrade ? Number(chosenGrade) : null;
+  const grade = byClass
+    ? (ownClass?.grade ?? null)
+    : chosenGrade
+      ? Number(chosenGrade)
+      : null;
   const chapters = useChapters(board ?? "NCERT", board ? grade : null);
 
   const subjects = new Map<string, string>();
-  for (const chapter of chapters.data ?? []) subjects.set(chapter.subject, chapter.subject_name);
-  const subjectChoices: Choice[] = [...subjects].map(([value, label]) => ({ value, label }));
+  for (const chapter of chapters.data ?? [])
+    subjects.set(chapter.subject, chapter.subject_name);
+  const subjectChoices: Choice[] = [...subjects].map(([value, label]) => ({
+    value,
+    label,
+  }));
   const subject = subjects.has(chosenSubject) ? chosenSubject : "";
 
   return {
@@ -94,9 +111,11 @@ function languageChoices(ready: Language[]): Choice[] {
 function chapterLabel(chapter: Chapter) {
   const name = chapterName(chapter);
   if (!chapter.text_available) return `${name} (text not downloaded)`;
-  if (chapter.placeholder) return `${name} (sample)`;
-  if (chapter.parts.length > 1) return `${name} (ready: ${chapter.parts.length} lessons)`;
+  // A sample chapter that has a prepared lesson is marked ready, like any other.
+  if (chapter.parts.length > 1)
+    return `${name} (ready: ${chapter.parts.length} lessons)`;
   if (chapter.ready_made.length > 0) return `${name} (ready)`;
+  if (chapter.placeholder) return `${name} (sample)`;
   return name;
 }
 
@@ -122,7 +141,9 @@ export function StartLesson() {
   const startPhoto = useStartPhotoLesson();
   const start = source === "chapter" ? startChapter : startPhoto;
 
-  const subjectChapters = (pick.chapters.data ?? []).filter((c) => c.subject === pick.subject);
+  const subjectChapters = (pick.chapters.data ?? []).filter(
+    (c) => c.subject === pick.subject,
+  );
   const chapter = subjectChapters.find((c) => c.id === chapterId);
   const chapterChoices: Choice[] = subjectChapters.map((c) => ({
     value: c.id,
@@ -132,12 +153,16 @@ export function StartLesson() {
   // A lesson teaches one part of a chapter. With one prepared lesson it is used; with several,
   // the teacher picks the part they are teaching.
   const parts = chapter?.parts ?? [];
-  const part = parts.length === 1 ? parts[0] : parts.find((p) => String(p.part) === partNumber);
+  const part =
+    parts.length === 1
+      ? parts[0]
+      : parts.find((p) => String(p.part) === partNumber);
   const partChoices: Choice[] = parts.map((p) => ({
     value: String(p.part),
     label: `${p.part}. ${p.name}`,
   }));
-  const ready = part?.languages ?? (parts.length > 1 ? [] : (chapter?.ready_made ?? []));
+  const ready =
+    part?.languages ?? (parts.length > 1 ? [] : (chapter?.ready_made ?? []));
   const readyIn = ready.map((l) => LANGUAGE_NAMES[l]).join(", ");
 
   function chooseChapter(id: string) {
@@ -145,7 +170,8 @@ export function StartLesson() {
     setPartNumber("");
   }
   const opened = {
-    onSuccess: (lesson: { id: number }) => navigate(`/teacher/lessons/${lesson.id}`),
+    onSuccess: (lesson: { id: number }) =>
+      navigate(`/teacher/lessons/${lesson.id}`),
   };
 
   function chooseSource(next: Source) {
@@ -165,7 +191,10 @@ export function StartLesson() {
         return;
       }
       setProblem("");
-      startChapter.mutate({ chapter_id: chapter.id, language, part: part?.part ?? 1 }, opened);
+      startChapter.mutate(
+        { chapter_id: chapter.id, language, part: part?.part ?? 1 },
+        opened,
+      );
       return;
     }
     if (!photo || !pick.board || !pick.grade || !pick.subject) {
@@ -228,7 +257,9 @@ export function StartLesson() {
           <SelectField
             label="Class"
             choices={pick.classChoices}
-            placeholder={pick.classesLoading ? "Loading classes…" : "Choose a class"}
+            placeholder={
+              pick.classesLoading ? "Loading classes…" : "Choose a class"
+            }
             value={pick.classValue}
             onChange={(e) => {
               pick.chooseClass(e.target.value);
@@ -238,7 +269,11 @@ export function StartLesson() {
           <SelectField
             label="Subject"
             choices={pick.subjectChoices}
-            placeholder={pick.chapters.isFetching ? "Loading subjects…" : "Choose a subject"}
+            placeholder={
+              pick.chapters.isFetching
+                ? "Loading subjects…"
+                : "Choose a subject"
+            }
             value={pick.subject}
             disabled={!pick.grade}
             onChange={(e) => {
@@ -286,8 +321,8 @@ export function StartLesson() {
           )}
           {source === "chapter" && chapter && part && (
             <p className="part-note start-field-wide" role="note">
-              <strong>{lessonTitle(chapter, part)}.</strong> This lesson teaches one part of the
-              chapter{part.covers ? `: ${part.covers}` : "."}
+              <strong>{lessonTitle(chapter, part)}.</strong> This lesson teaches
+              one part of the chapter{part.covers ? `: ${part.covers}` : "."}
             </p>
           )}
         </div>
@@ -308,15 +343,26 @@ export function StartLesson() {
             {start.error instanceof LessonStartError && (
               <p>
                 The lesson is saved as a draft:{" "}
-                <Link to={`/teacher/lessons/${start.error.lessonId}`}>open it</Link>.
+                <Link to={`/teacher/lessons/${start.error.lessonId}`}>
+                  open it
+                </Link>
+                .
               </p>
             )}
           </div>
         )}
         {start.isPending && (
-          <p role="status">{source === "chapter" ? "Making your lesson…" : "Reading the photo…"}</p>
+          <p role="status">
+            {source === "chapter"
+              ? "Making your lesson…"
+              : "Reading the photo…"}
+          </p>
         )}
-        <button type="submit" className="btn btn-primary start-submit" disabled={start.isPending}>
+        <button
+          type="submit"
+          className="btn btn-primary start-submit"
+          disabled={start.isPending}
+        >
           Make the lesson
         </button>
       </form>
@@ -381,7 +427,9 @@ function PhotoDrop({
   function choose(file: File | null) {
     if (shown.current) URL.revokeObjectURL(shown.current);
     shown.current =
-      file && typeof URL.createObjectURL === "function" ? URL.createObjectURL(file) : null;
+      file && typeof URL.createObjectURL === "function"
+        ? URL.createObjectURL(file)
+        : null;
     setPreview(shown.current);
     onPhoto(file);
   }

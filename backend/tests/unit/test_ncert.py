@@ -174,3 +174,9 @@ def test_the_index_holds_facts_about_chapters_but_never_their_text(tmp_path: Pat
         "source_url",
         "text_file",
     }
+
+
+def test_one_class_can_be_chosen_for_a_shorter_download() -> None:
+    assert ncert.books_for(None) == BOOKS
+    assert {b.grade for b in ncert.books_for([4])} == {4}
+    assert {b.grade for b in ncert.books_for([4, 6])} == {4, 6}

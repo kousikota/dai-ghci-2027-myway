@@ -1,0 +1,284 @@
+{
+  "meta": {
+    "title": "The four directions",
+    "subject": "Social Science",
+    "grade": 3,
+    "board": "Samacheer Kalvi",
+    "language": "en",
+    "slug": "the-four-directions",
+    "part": "Facing the rising sun",
+    "covers": "The four main directions, and finding them by facing the rising sun. Not covered: maps, the compass and the in-between directions."
+  },
+  "symbols": {
+    "curiosity": "square",
+    "scaffolded": "triangle",
+    "accessible": "circle"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "The four main directions are north, south, east and west.",
+        "The rising sun shows you east, and from east you can work out the other three."
+      ],
+      "big_idea": [
+        "Every morning the sun comes up on the same side of your school. That side helps you find every direction.",
+        "North, south, east and west are the four main directions. Face the rising sun in the morning and you are facing east. West is behind you, north is on your left and south is on your right."
+      ],
+      "words": [
+        {
+          "word": "direction",
+          "help": "the way something faces or moves"
+        },
+        {
+          "word": "east",
+          "help": "the way you face when you face the rising sun"
+        },
+        {
+          "word": "west",
+          "help": "the way behind you when you face east"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 240 200' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='A child seen from behind, facing the rising sun, with arrows to east in front, west behind, north on the left and south on the right'><path d='M94 48A26 26 0 0 1 146 48Z' fill='#ffe08a'/><path d='M120 16V7M99 25L92 18M141 25L148 18M88 40H78M152 40H162'/><path d='M56 48H184'/><path d='M120 96V62M113 71L120 60L127 71'/><circle cx='120' cy='110' r='10' fill='#f6dcb4'/><path d='M110 106Q120 96 130 106' fill='#6b4a2b'/><path d='M112 122H128L132 150H108Z' fill='#bfe3f7'/><path d='M112 126L98 132M128 126L142 132M114 150V166M126 150V166'/><path d='M92 132H44M55 125L42 132L55 139'/><path d='M148 132H196M185 125L198 132L185 139'/><path d='M120 172V190M113 182L120 193L127 182'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='140' y='84'>E</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='26' y='138'>N</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='214' y='138'>S</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='140' y='192'>W</text></svg>",
+        "caption": "A child faces the rising sun. East is in front, west is behind, north is on the left and south is on the right."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "In the morning, turn towards the rising sun. Never look straight at it.",
+          "Hold out your arms. Your left hand points north and your right hand south. Your back is to the west.",
+          "Pick one thing you can see in each direction, such as a tree or a gate.",
+          "Notice: those things stay in the same directions every day."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Meena faces the rising sun. Her school gate is behind her. In which direction is the gate?",
+          "answer": "West",
+          "explanation": "Facing the rising sun means facing east, and west is behind you.",
+          "hints": []
+        },
+        {
+          "q": "Ravi faces east, then turns to face his left. Which direction does he face now?",
+          "answer": "North",
+          "explanation": "When you face east, north is on your left.",
+          "hints": []
+        },
+        {
+          "q": "Anbu faces north. Is east in front of him, behind him, on his left or on his right?",
+          "answer": "On his right",
+          "explanation": "Facing east, north is on the left. Turning left to face north brings east round to the right.",
+          "hints": []
+        }
+      ],
+      "think": [
+        "Why is it useful that people everywhere use the same four directions?",
+        "How could you find the directions in the evening, when the sun is going down?"
+      ],
+      "audio": "Here is a puzzle for you. [pause]\nKavin woke up early and went to the playground. The sun was just coming up in front of him. [pause]\nHe knew one thing. When you face the rising sun, you are facing east. [pause]\nHis friend Nila called out from behind him. Which direction was Nila in? [long pause]\nShe was in the west. West is behind you when you face east. [pause]\nThen Kavin held out his arms. His left hand pointed to a big banyan tree. His right hand pointed to the water tank. [pause]\nWhich one was in the north, and which was in the south? [long pause]\nThe tree was in the north, on his left. The tank was in the south, on his right. [pause]\nNow here is one to try at home. Tomorrow morning, turn towards the rising sun, but never look straight at it. What can you see to your north?"
+    },
+    "scaffolded": {
+      "summary": [
+        "There are four main directions: north, south, east and west.",
+        "Face the rising sun to find east. West is behind you, north is on your left and south is on your right."
+      ],
+      "big_idea": [
+        "You know your left and right hands. They help you find directions.",
+        "There are four main directions: north, south, east and west.",
+        "Face the rising sun in the morning and you are facing east. West is behind you, north is on your left and south is on your right."
+      ],
+      "words": [
+        {
+          "word": "direction",
+          "help": "which way: north, south, east or west"
+        },
+        {
+          "word": "east",
+          "help": "the way you face when you face the rising sun"
+        },
+        {
+          "word": "rising sun",
+          "help": "the sun as it comes up in the morning"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 240 200' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='A child seen from behind, facing the rising sun, with arrows to east in front, west behind, north on the left and south on the right'><path d='M94 48A26 26 0 0 1 146 48Z' fill='#ffe08a'/><path d='M120 16V7M99 25L92 18M141 25L148 18M88 40H78M152 40H162'/><path d='M56 48H184'/><path d='M120 96V62M113 71L120 60L127 71'/><circle cx='120' cy='110' r='10' fill='#f6dcb4'/><path d='M110 106Q120 96 130 106' fill='#6b4a2b'/><path d='M112 122H128L132 150H108Z' fill='#bfe3f7'/><path d='M112 126L98 132M128 126L142 132M114 150V166M126 150V166'/><path d='M92 132H44M55 125L42 132L55 139'/><path d='M148 132H196M185 125L198 132L185 139'/><path d='M120 172V190M113 182L120 193L127 182'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='140' y='84'>E</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='26' y='138'>N</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='214' y='138'>S</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='140' y='192'>W</text></svg>",
+        "caption": "A child faces the rising sun. East is in front, west is behind, north is on the left and south is on the right."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Step 1: Selvi faces the rising sun in the morning. She is facing east.",
+          "Step 2: She thinks about her back. West is behind her.",
+          "Step 3: She holds out her arms. Her left hand points north and her right hand points south."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "You face the rising sun in the morning. Which direction are you facing?",
+          "answer": "East",
+          "explanation": "Facing the rising sun means facing east.",
+          "hints": [
+            "Look at the child in the picture.",
+            "Read the letter next to the sun."
+          ]
+        },
+        {
+          "q": "You face east. Which direction is behind you?",
+          "answer": "West",
+          "explanation": "West is behind you when you face east.",
+          "hints": [
+            "Find the arrow behind the child.",
+            "Read the letter next to it."
+          ]
+        },
+        {
+          "q": "Arun faces east. A well is on his left and a shop is on his right. In which directions are the well and the shop?",
+          "answer": "The well is in the north. The shop is in the south.",
+          "explanation": "Facing east, north is on the left and south is on the right.",
+          "hints": [
+            "Start with his left hand.",
+            "The shop is in the direction that is left over."
+          ]
+        }
+      ],
+      "think": [
+        "Face east, then turn right round. Which direction is on your left now?"
+      ],
+      "audio": "Hello! Today we will find the four directions. [pause]\nThere are four main directions. North, south, east and west. Say them with me. North, south, east, west. [pause]\nNow think of a morning in the playground. Selvi faces the rising sun. [pause]\nWhen you face the rising sun, you are facing east. Say it with me: east. [pause]\nNext, Selvi thinks about her back. West is behind her. Say it with me: west. [pause]\nThen she holds out her arms. Her left hand points north. Her right hand points south. [pause]\nSo east is in front. West is behind. North is on the left. South is on the right. [pause]\nNow a question for you. You face the rising sun. Which direction is on your right? [long pause]\nSouth is on your right. Well done!"
+    },
+    "accessible": {
+      "summary": [
+        "There are four main directions.",
+        "Face the rising sun to face east.",
+        "West is behind you. North is on your left. South is on your right."
+      ],
+      "big_idea": [
+        "There are four main directions.",
+        "They are north, south, east and west.",
+        "Face the rising sun in the morning. You are facing east.",
+        "West is behind you. North is on your left. South is on your right."
+      ],
+      "words": [
+        {
+          "word": "di·rec·tion",
+          "help": "which way something is"
+        },
+        {
+          "word": "east",
+          "help": "the way you face when you face the rising sun"
+        },
+        {
+          "word": "west",
+          "help": "the way behind you when you face east"
+        },
+        {
+          "word": "ris·ing",
+          "help": "coming up"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 240 200' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='A child seen from behind, facing the rising sun, with arrows to east in front, west behind, north on the left and south on the right'><path d='M94 48A26 26 0 0 1 146 48Z' fill='#ffe08a'/><path d='M120 16V7M99 25L92 18M141 25L148 18M88 40H78M152 40H162'/><path d='M56 48H184'/><path d='M120 96V62M113 71L120 60L127 71'/><circle cx='120' cy='110' r='10' fill='#f6dcb4'/><path d='M110 106Q120 96 130 106' fill='#6b4a2b'/><path d='M112 122H128L132 150H108Z' fill='#bfe3f7'/><path d='M112 126L98 132M128 126L142 132M114 150V166M126 150V166'/><path d='M92 132H44M55 125L42 132L55 139'/><path d='M148 132H196M185 125L198 132L185 139'/><path d='M120 172V190M113 182L120 193L127 182'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='140' y='84'>E</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='26' y='138'>N</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='214' y='138'>S</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='140' y='192'>W</text></svg>",
+        "caption": "A child faces the rising sun. East is in front, west is behind, north is on the left and south is on the right."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Look at the child in the picture. The child faces the sun.",
+          "Point to the arrow in front of the child. It shows east. Find the letter E.",
+          "Point to the arrow behind the child. It shows west. Find the letter W.",
+          "Point to the left arrow, N for north. Point to the right arrow, S for south."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Face the rising sun. You are facing ______.",
+          "answer": "east",
+          "explanation": "Facing the rising sun means facing east.",
+          "hints": [
+            "Look at the letter near the sun."
+          ]
+        },
+        {
+          "q": "You face east. Where is west? Circle one.",
+          "answer": "Behind you",
+          "explanation": "West is behind you when you face east.",
+          "hints": [
+            "Find the letter W in the picture."
+          ],
+          "options": [
+            "In front of you",
+            "Behind you",
+            "On your left"
+          ]
+        },
+        {
+          "q": "You face east. North is on your ______ hand.",
+          "answer": "left",
+          "explanation": "Facing east, north is on the left and south is on the right.",
+          "hints": [
+            "Find the letter N in the picture."
+          ]
+        }
+      ],
+      "think": [
+        "Draw yourself facing the sun. Write N, S, E and W around you."
+      ],
+      "audio": "Hello! Let us learn the four directions. [pause]\nThere are four main directions. [pause]\nThey are north, south, east and west. Say them with me. North, south, east, west. [pause]\nThe picture on your page shows a child. The child is standing and facing the rising sun. [pause]\nThere are four arrows around the child. [pause]\nOne arrow points to the sun, in front of the child. That is east. Say it with me: east. [pause]\nOne arrow points behind the child. That is west. [pause]\nOne arrow points to the child's left. That is north. [pause]\nOne arrow points to the child's right. That is south. [pause]\nSo, face the rising sun. East is in front. West is behind. North is on your left. South is on your right. [pause]\nHere is a question. You face the rising sun. Which direction is behind you? [long pause]\nWest is behind you. Well done!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "You face the rising sun in the morning. You are facing:",
+        "options": [
+          "north",
+          "east",
+          "west"
+        ],
+        "answer": "east"
+      },
+      {
+        "q": "You face east. North is:",
+        "options": [
+          "on your left",
+          "on your right",
+          "behind you"
+        ],
+        "answer": "on your left"
+      }
+    ],
+    "b": [
+      {
+        "q": "You face east. The direction behind you is:",
+        "options": [
+          "north",
+          "south",
+          "west"
+        ],
+        "answer": "west"
+      },
+      {
+        "q": "You face east. South is:",
+        "options": [
+          "on your left",
+          "on your right",
+          "behind you"
+        ],
+        "answer": "on your right"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: the four main directions, and finding them by facing the rising sun. Maps, the compass and the in-between directions are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "The playground activity, and the questions where a child turns to face north or the other way, follow from the chapter text but are not stated in it.",
+      "The question about finding directions in the evening relies on the sun setting in the west, which the chapter text does not say."
+    ],
+    "notes": [
+      "Remind children never to look straight at the sun.",
+      "The picture has east at the top, because the child faces the sun. Most maps have north at the top: say so if the class has already seen a map."
+    ]
+  }
+}

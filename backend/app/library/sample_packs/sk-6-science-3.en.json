@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "title": "Changes around us",
+    "subject": "Science",
+    "grade": 6,
+    "board": "Samacheer Kalvi",
+    "language": "en",
+    "slug": "changes-around-us",
+    "part": "Can it be reversed?",
+    "covers": "Changes that can be reversed and changes that cannot, and fast and slow changes. Not covered: physical and chemical changes."
+  },
+  "symbols": {
+    "curiosity": "plus",
+    "scaffolded": "circle",
+    "accessible": "diamond"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "Some changes can be reversed and others cannot, and changes can be fast or slow.",
+        "Once you start looking, every change around you, from melting ice to cooked rice, can be sorted in these two ways."
+      ],
+      "big_idea": [
+        "Leave an ice cube on a plate and it becomes water. Freeze that water and you have ice again. But cooked rice can never go back to hard, dry grains.",
+        "Some changes can be reversed, such as ice melting into water and freezing again. Other changes cannot be reversed, such as cooking rice or burning paper. Some changes are fast and some are slow."
+      ],
+      "words": [
+        {
+          "word": "change",
+          "help": "when something becomes different"
+        },
+        {
+          "word": "reversed",
+          "help": "turned back to how it was before"
+        },
+        {
+          "word": "melting",
+          "help": "ice turning into water"
+        },
+        {
+          "word": "freezing",
+          "help": "water turning into ice"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 360 112' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Pair 1: an ice cube and a glass of water joined by two arrows, one each way. Pair 2: a sheet of paper and a heap of ash joined by one arrow'><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='16' x='10' y='20'>1</text><rect x='16' y='40' width='38' height='38' rx='5' fill='#d6eefb'/><path d='M24 50L32 46M24 60L40 52'/><path d='M66 50H102M93 44L104 50L93 56'/><path d='M104 68H68M77 62L66 68L77 74'/><path d='M119 52H151L148 82H122Z' fill='#bfe3f7' stroke='none'/><path d='M116 34H154L148 82H122Z'/><path d='M119 52H151'/><path d='M180 12V100' stroke-dasharray='4 5'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='16' x='196' y='20'>2</text><rect x='206' y='30' width='42' height='52' fill='#fff7d6'/><path d='M214 42H240M214 52H240M214 62H232'/><path d='M260 58H296M287 52L298 58L287 64'/><path d='M304 82Q312 60 324 72Q334 58 346 82Z' fill='#cfcfcf'/><path d='M316 52q3 -5 0 -9M330 50q3 -5 0 -9'/></svg>",
+        "caption": "1: Ice melts into water, and the water can freeze into ice again. 2: Paper burns to ash, and the ash cannot become paper again."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Fold a sheet of waste paper into a boat or a fan.",
+          "Unfold it and smooth it flat. You have the sheet back.",
+          "Now tear a strip off the sheet. Try to make the sheet whole again.",
+          "Make two columns: can be reversed, cannot be reversed. Write folding and tearing in the right ones.",
+          "Notice: after some changes you can get back what you started with, and after others you cannot."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Dosa batter is poured on a hot pan and becomes a dosa. Can this change be reversed? Give a reason.",
+          "answer": "No. A cooked dosa cannot be turned back into batter.",
+          "explanation": "It is like cooking rice: the cooked food cannot go back to what it was.",
+          "hints": []
+        },
+        {
+          "q": "Sort into fast and slow: a balloon bursting, a seed growing into a plant, paper burning, a child growing taller.",
+          "answer": "Fast: a balloon bursting, paper burning. Slow: a seed growing into a plant, a child growing taller.",
+          "explanation": "The fast ones are over in seconds or minutes; the slow ones take weeks or years.",
+          "hints": []
+        },
+        {
+          "q": "Wet clothes dry on the line and get wet again in the rain. Can drying be reversed? Is it faster or slower than a balloon bursting?",
+          "answer": "It can be reversed, because dry clothes can get wet again. It is slower than a balloon bursting.",
+          "explanation": "We get back what we started with, so the change can be reversed. Drying takes hours; bursting takes a moment.",
+          "hints": []
+        }
+      ],
+      "think": [
+        "Can a change be both slow and impossible to reverse? Think of one from your own life.",
+        "What could you do to make an ice cube melt faster, or more slowly?"
+      ],
+      "audio": "Here is a puzzle for sharp minds. [pause]\nOn a hot afternoon, Yazhini took two things from the kitchen. One was an ice cube. The other was a handful of raw rice. [pause]\nShe left the ice cube on a plate. Soon it was a small pool of water. She poured the water into a tray and put it in the freezer. By evening, it was ice again. [pause]\nSo melting is a change that can be reversed. [pause]\nHer grandfather cooked the rice for dinner. Yazhini asked him, can we turn it back into raw rice? [long pause]\nNo. Cooking rice is a change that cannot be reversed. [pause]\nNow the puzzle. Which was faster that day, the ice melting or the rice cooking? Would the answer change on a cold day? [long pause]\nThat one is for you to think about. [pause]\nAnd here is something to try at home. Find three changes in your kitchen. For each one, ask: can it be reversed?"
+    },
+    "scaffolded": {
+      "summary": [
+        "Some changes can be reversed: we can get back what we started with.",
+        "Other changes cannot be reversed, such as cooking rice or burning paper.",
+        "Changes can also be fast or slow."
+      ],
+      "big_idea": [
+        "Things around us change all the time.",
+        "Some changes can be reversed: we can get back what we started with. Ice melts into water, and the water can freeze into ice again.",
+        "Other changes cannot be reversed. Cooked rice cannot become raw rice again. Burnt paper cannot become paper again.",
+        "Some changes are fast and some are slow."
+      ],
+      "words": [
+        {
+          "word": "change",
+          "help": "when something becomes different"
+        },
+        {
+          "word": "reversed",
+          "help": "turned back to how it was before"
+        },
+        {
+          "word": "melting",
+          "help": "ice turning into water"
+        },
+        {
+          "word": "freezing",
+          "help": "water turning into ice"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 360 112' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Pair 1: an ice cube and a glass of water joined by two arrows, one each way. Pair 2: a sheet of paper and a heap of ash joined by one arrow'><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='16' x='10' y='20'>1</text><rect x='16' y='40' width='38' height='38' rx='5' fill='#d6eefb'/><path d='M24 50L32 46M24 60L40 52'/><path d='M66 50H102M93 44L104 50L93 56'/><path d='M104 68H68M77 62L66 68L77 74'/><path d='M119 52H151L148 82H122Z' fill='#bfe3f7' stroke='none'/><path d='M116 34H154L148 82H122Z'/><path d='M119 52H151'/><path d='M180 12V100' stroke-dasharray='4 5'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='16' x='196' y='20'>2</text><rect x='206' y='30' width='42' height='52' fill='#fff7d6'/><path d='M214 42H240M214 52H240M214 62H232'/><path d='M260 58H296M287 52L298 58L287 64'/><path d='M304 82Q312 60 324 72Q334 58 346 82Z' fill='#cfcfcf'/><path d='M316 52q3 -5 0 -9M330 50q3 -5 0 -9'/></svg>",
+        "caption": "1: Ice melts into water, and the water can freeze into ice again. 2: Paper burns to ash, and the ash cannot become paper again."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Step 1: Name the change. An ice cube is left on a plate and melts into water.",
+          "Step 2: Ask: can we get the ice back? Yes. Put the water in a freezer and it freezes again.",
+          "Step 3: Decide. We got back what we started with, so melting is a change that can be reversed."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Ice melts into water. Can this change be reversed?",
+          "answer": "Yes",
+          "explanation": "The water can freeze into ice again, so we get back what we started with.",
+          "hints": [
+            "Look at pair 1 in the picture.",
+            "Count the arrows between the ice and the water."
+          ]
+        },
+        {
+          "q": "Paper is burnt and becomes ash. Can this change be reversed? Say why.",
+          "answer": "No. We cannot get the paper back from the ash.",
+          "explanation": "Burning paper is a change that cannot be reversed.",
+          "hints": [
+            "Look at pair 2 in the picture.",
+            "Ask: can we get the paper back from the ash?"
+          ]
+        },
+        {
+          "q": "Rice is cooked for lunch. Can this be reversed? Which is faster: cooking rice, or a seed growing into a plant?",
+          "answer": "It cannot be reversed. Cooking rice is faster.",
+          "explanation": "Cooked rice cannot become raw again. Rice cooks in minutes; a seed takes many days to grow.",
+          "hints": [
+            "First ask: can cooked rice become raw rice again?",
+            "Then think how long each change takes."
+          ]
+        }
+      ],
+      "think": [
+        "A clay pot falls and breaks. Can this change be reversed? Is it fast or slow?"
+      ],
+      "audio": "Hello! Today we will learn about changes around us. [pause]\nThings around us change all the time. [pause]\nSome changes can be reversed. Reversed means turned back to how it was before. Say it with me: reversed. [pause]\nLet us take one change, step by step. An ice cube is left on a plate. It melts into water. [pause]\nNow we ask, can we get the ice back? [pause]\nYes. We put the water in a freezer, and it freezes into ice again. [pause]\nSo melting is a change that can be reversed. [pause]\nOther changes cannot be reversed. Cooked rice cannot become raw rice again. Burnt paper cannot become paper again. [pause]\nAnd some changes are fast, and some are slow. [pause]\nNow a question for you. Paper is burnt and becomes ash. Can this change be reversed? [long pause]\nNo. We cannot get the paper back. Well done!"
+    },
+    "accessible": {
+      "summary": [
+        "Some changes can be reversed.",
+        "Some changes cannot be reversed.",
+        "Changes can be fast or slow."
+      ],
+      "big_idea": [
+        "Things around us change.",
+        "Some changes can be reversed. Ice melts into water. The water can freeze into ice again.",
+        "Other changes cannot be reversed. Cooked rice cannot become raw rice. Burnt paper cannot become paper.",
+        "Some changes are fast. Some changes are slow."
+      ],
+      "words": [
+        {
+          "word": "change",
+          "help": "when a thing becomes different"
+        },
+        {
+          "word": "re·versed",
+          "help": "turned back to how it was"
+        },
+        {
+          "word": "melt·ing",
+          "help": "ice turning into water"
+        },
+        {
+          "word": "freez·ing",
+          "help": "water turning into ice"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 360 112' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Pair 1: an ice cube and a glass of water joined by two arrows, one each way. Pair 2: a sheet of paper and a heap of ash joined by one arrow'><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='16' x='10' y='20'>1</text><rect x='16' y='40' width='38' height='38' rx='5' fill='#d6eefb'/><path d='M24 50L32 46M24 60L40 52'/><path d='M66 50H102M93 44L104 50L93 56'/><path d='M104 68H68M77 62L66 68L77 74'/><path d='M119 52H151L148 82H122Z' fill='#bfe3f7' stroke='none'/><path d='M116 34H154L148 82H122Z'/><path d='M119 52H151'/><path d='M180 12V100' stroke-dasharray='4 5'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='16' x='196' y='20'>2</text><rect x='206' y='30' width='42' height='52' fill='#fff7d6'/><path d='M214 42H240M214 52H240M214 62H232'/><path d='M260 58H296M287 52L298 58L287 64'/><path d='M304 82Q312 60 324 72Q334 58 346 82Z' fill='#cfcfcf'/><path d='M316 52q3 -5 0 -9M330 50q3 -5 0 -9'/></svg>",
+        "caption": "1: Ice melts into water, and the water can freeze into ice again. 2: Paper burns to ash, and the ash cannot become paper again."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Look at pair 1 in the picture. It shows ice and a glass of water.",
+          "Count the arrows in pair 1. There are two. The change goes both ways.",
+          "Look at pair 2 in the picture. It shows paper and ash.",
+          "Count the arrows in pair 2. There is one. The change goes one way only."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Ice melts into water. This change ______ be reversed. Circle one.",
+          "answer": "can",
+          "explanation": "The water can freeze into ice again.",
+          "hints": [
+            "Look at pair 1 in the picture."
+          ],
+          "options": [
+            "can",
+            "cannot"
+          ]
+        },
+        {
+          "q": "Paper burns to ash. This change ______ be reversed. Circle one.",
+          "answer": "cannot",
+          "explanation": "The ash cannot become paper again.",
+          "hints": [
+            "Look at pair 2 in the picture."
+          ],
+          "options": [
+            "can",
+            "cannot"
+          ]
+        },
+        {
+          "q": "Here is one more change that cannot be reversed: cooking ______.",
+          "answer": "rice",
+          "explanation": "Cooked rice cannot become raw rice again.",
+          "hints": [
+            "Read the third part of the Big idea."
+          ]
+        }
+      ],
+      "think": [
+        "Name one change you saw at home today. Was it fast or slow?"
+      ],
+      "audio": "Hello! Let us learn about changes around us. [pause]\nThings around us change. [pause]\nSome changes can be reversed. Reversed means turned back to how it was. Say it with me: reversed. [pause]\nThe picture on your page has two parts. [pause]\nPart one shows an ice cube and a glass of water. Two arrows join them. One arrow goes from the ice to the water. One arrow comes back. [pause]\nIce melts into water. The water can freeze into ice again. So this change can be reversed. [pause]\nPart two shows a sheet of paper and a small heap of ash. Only one arrow joins them. [pause]\nPaper burns to ash. The ash cannot become paper again. So this change cannot be reversed. [pause]\nCooking rice cannot be reversed either. [pause]\nSome changes are fast. Some changes are slow. [pause]\nHere is a question. Ice melts into water. Can this change be reversed? [long pause]\nYes, it can. Well done!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "Ice melts into water. This change:",
+        "options": [
+          "can be reversed",
+          "cannot be reversed",
+          "is not a change"
+        ],
+        "answer": "can be reversed"
+      },
+      {
+        "q": "Which change cannot be reversed?",
+        "options": [
+          "water freezing",
+          "burning paper",
+          "ice melting"
+        ],
+        "answer": "burning paper"
+      }
+    ],
+    "b": [
+      {
+        "q": "Water freezes into ice. This change:",
+        "options": [
+          "can be reversed",
+          "cannot be reversed",
+          "is not a change"
+        ],
+        "answer": "can be reversed"
+      },
+      {
+        "q": "Which change cannot be reversed?",
+        "options": [
+          "cooking rice",
+          "ice melting",
+          "water freezing"
+        ],
+        "answer": "cooking rice"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: changes that can and cannot be reversed, and fast and slow changes. Physical and chemical changes are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "Folding and tearing paper, making a dosa, drying clothes, a bursting balloon, a growing seed, a growing child and a broken pot are everyday examples that are not in the chapter text.",
+      "The questions about which change is faster, and about making ice melt faster or more slowly, go beyond the chapter text."
+    ],
+    "notes": [
+      "Burning paper is only talked about, never done: the lesson needs no flame.",
+      "Fast and slow are comparisons. Accept any answer that gives a sensible reason."
+    ]
+  }
+}

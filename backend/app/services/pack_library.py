@@ -5,6 +5,11 @@ for the demo chapters is made in advance and stored as files, in the same JSON s
 `app/schemas/pack.py`. They are adapted from copyright textbooks, so they stay in the gitignored
 data folder.
 
+The sample packs are the exception: `app/library/sample_packs` holds packs for a few of the
+Samacheer Kalvi sample chapters, whose short texts the team wrote itself, so they are committed
+and a fresh copy of the repository has real lessons to show. Folders are searched in order, so
+the team's own pack for a chapter wins over a sample one.
+
 A lesson teaches one part of a chapter, and a chapter can have several parts, each with its own
 pack per language:
     <packs_dir>/<chapter id>.<language>.json            part 1
@@ -26,6 +31,8 @@ from app.schemas.pack import Language, Pack
 CHAPTER_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 LANGUAGES: tuple[Language, ...] = get_args(Language)
 MAX_PARTS = 9
+# One folder of packs, or several searched in order (the first that has the file wins).
+PackDirs = Path | tuple[Path, ...]
 
 
 class DamagedPack(ValueError):
@@ -42,18 +49,24 @@ class ReadyPart:
     languages: tuple[Language, ...]
 
 
-def pack_file(packs_dir: Path, chapter_id: str, language: Language, part: int = 1) -> Path | None:
+def pack_file(
+    packs_dir: PackDirs, chapter_id: str, language: Language, part: int = 1
+) -> Path | None:
     if not CHAPTER_ID.fullmatch(chapter_id) or len(chapter_id) > 40:
         return None
     if not 1 <= part <= MAX_PARTS:
         return None
     middle = "" if part == 1 else f".{part}"
-    path = packs_dir / f"{chapter_id}{middle}.{language}.json"
-    return path if path.is_file() else None
+    folders = (packs_dir,) if isinstance(packs_dir, Path) else packs_dir
+    for folder in folders:
+        path = folder / f"{chapter_id}{middle}.{language}.json"
+        if path.is_file():
+            return path
+    return None
 
 
 def ready_made_pack(
-    packs_dir: Path, chapter_id: str, language: Language, part: int = 1
+    packs_dir: PackDirs, chapter_id: str, language: Language, part: int = 1
 ) -> Pack | None:
     """The stored pack for a part of a chapter in a language, or None if there is none."""
     path = pack_file(packs_dir, chapter_id, language, part)
@@ -65,7 +78,7 @@ def ready_made_pack(
         raise DamagedPack(f"{path.name} is not a valid pack") from error
 
 
-def ready_made_languages(packs_dir: Path, chapter_id: str, part: int = 1) -> list[Language]:
+def ready_made_languages(packs_dir: PackDirs, chapter_id: str, part: int = 1) -> list[Language]:
     """The languages a part of a chapter has a ready-made pack in, in the app's language order."""
     return [lang for lang in LANGUAGES if pack_file(packs_dir, chapter_id, lang, part) is not None]
 
@@ -81,7 +94,7 @@ def _label(path: Path, changed: float) -> tuple[str, str]:
         return "", ""
 
 
-def ready_made_parts(packs_dir: Path, chapter_id: str) -> list[ReadyPart]:
+def ready_made_parts(packs_dir: PackDirs, chapter_id: str) -> list[ReadyPart]:
     """The prepared lessons of a chapter, in order. Each is named from its English pack, or from
     the first language it has."""
     parts = []

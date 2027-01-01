@@ -37,6 +37,7 @@ from app.services.generation import generate_pack, symbols_for
 from app.services.ingestion import clean_image, store_image, stored_image
 from app.services.pack_library import (
     DamagedPack,
+    PackDirs,
     ready_made_pack,
     ready_made_parts,
 )
@@ -94,7 +95,7 @@ def create_from_chapter(
     textbooks_dir: Path,
     *,
     part: int = 1,
-    packs_dir: Path | None = None,
+    packs_dir: PackDirs | None = None,
     ready_made_only: bool = False,
 ) -> Lesson:
     """A draft lesson from a library chapter, for one of its parts.
@@ -281,7 +282,7 @@ READY_MADE = "ready-made"
 
 
 def _ready_made(
-    lesson: Lesson, packs_dir: Path, photos_dir: Path | None, files_dir: Path | None
+    lesson: Lesson, packs_dir: PackDirs, photos_dir: Path | None, files_dir: Path | None
 ) -> Pack | None:
     """The pack prepared for the lesson: its chapter's, or, for a photo that is not from a
     chapter, the one prepared for that photo (found again by the look of the stored photo)."""
@@ -306,7 +307,7 @@ def generate(
     lesson: Lesson,
     providers: Providers,
     *,
-    packs_dir: Path,
+    packs_dir: PackDirs,
     ready_made_only: bool = False,
     photos_dir: Path | None = None,
     files_dir: Path | None = None,

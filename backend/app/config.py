@@ -1,6 +1,7 @@
 """Settings read from environment variables (prefix MYWAY_) or backend/.env."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -34,6 +35,9 @@ class Settings(BaseSettings):
     # True for the demo: a lesson without a ready-made pack is refused, instead of getting the
     # fake provider's placeholder pack.
     ready_made_only: bool = False
+    # Sample packs that are committed: lessons for a few Samacheer Kalvi sample chapters, whose
+    # texts the team wrote itself. Used for a chapter that has no pack in packs_dir.
+    sample_packs_dir: str = str(Path(__file__).resolve().parent / "library" / "sample_packs")
 
     # The demo's known photos: pages prepared ahead of time, listed in library.json with their
     # text and chapter, and recognised on upload. Never committed: they are textbook pages.

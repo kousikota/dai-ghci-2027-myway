@@ -1,0 +1,295 @@
+{
+  "meta": {
+    "title": "Comparing with adjectives",
+    "subject": "English",
+    "grade": 5,
+    "board": "Samacheer Kalvi",
+    "language": "en",
+    "slug": "comparing-with-adjectives",
+    "part": "Taller and tallest",
+    "covers": "Changing an adjective to compare two things (taller) and three or more (tallest), and good, better, best. Not covered: more and most, and spelling changes such as big, bigger."
+  },
+  "symbols": {
+    "curiosity": "diamond",
+    "scaffolded": "square",
+    "accessible": "plus"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "Adjectives change to compare: one form for two things, another for three or more.",
+        "A few, such as good, better and best, change completely, and you can hear comparing words everywhere once you listen for them."
+      ],
+      "big_idea": [
+        "Listen to people talk about a cricket match and you will hear comparing all the time: a faster ball, the highest score, a better catch.",
+        "We change adjectives to compare things. Tall becomes taller when we compare two, and tallest when we compare three or more. Some adjectives change completely, such as good, better and best."
+      ],
+      "words": [
+        {
+          "word": "adjective",
+          "help": "a word that describes a person, place or thing"
+        },
+        {
+          "word": "compare",
+          "help": "to look at how things are alike or different"
+        },
+        {
+          "word": "-er and -est",
+          "help": "the endings we add to many adjectives to compare"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 170' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three trees in a row, each bigger than the one before, marked tall, taller and tallest'><path d='M10 140H320'/><rect x='54' y='112' width='12' height='28' fill='#d9a66b'/><circle cx='60' cy='98' r='20' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='60' y='161'>tall</text><rect x='159' y='90' width='12' height='50' fill='#d9a66b'/><circle cx='165' cy='72' r='24' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='165' y='161'>taller</text><rect x='264' y='66' width='12' height='74' fill='#d9a66b'/><circle cx='270' cy='44' r='28' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='270' y='161'>tallest</text></svg>",
+        "caption": "Three trees: the first is tall, the second is taller and the third is the tallest."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Collect three pencils of different lengths.",
+          "Lay them side by side, from the shortest to the longest.",
+          "Point to any two of them and say a sentence with longer or shorter.",
+          "Now use all three: say which is the longest and which is the shortest.",
+          "Notice: the ending changes from -er to -est when you go from two things to three."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Fill in the blanks with forms of fast: A cycle is fast. A bus is ______ than a cycle. A train is the ______ of the three.",
+          "answer": "faster; fastest",
+          "explanation": "Two things are compared first (faster), then three (fastest).",
+          "hints": []
+        },
+        {
+          "q": "Nila wrote: \"Of the two sisters, Devi is the tallest.\" Which word should she change, and why?",
+          "answer": "Tallest should be taller, because only two people are compared.",
+          "explanation": "Taller compares two; tallest is for three or more.",
+          "hints": []
+        },
+        {
+          "q": "You tasted three mangoes. Write three sentences about them, using good, better and best.",
+          "answer": "Any correct sentences, for example: The first mango was good. The second was better. The third was the best.",
+          "explanation": "Good changes completely: better for two, best for three or more.",
+          "hints": []
+        }
+      ],
+      "think": [
+        "Why do you think we say better and not \"gooder\"? Can you find another adjective that changes completely?",
+        "Can one of two things ever be the tallest? What would you say then?"
+      ],
+      "audio": "Here is a puzzle for word detectives. [pause]\nThree friends stood against the classroom wall to see who was tall. [pause]\nArul was tall. Bhavani was taller than Arul. And Charan was the tallest of the three. [pause]\nNow listen carefully. Charan went home. Only Arul and Bhavani were left. [pause]\nCan we still call Bhavani the tallest? [long pause]\nNo. With only two people, we say Bhavani is taller. We use tallest when we compare three or more. [pause]\nHere is the second part. The friends shared three oranges. The first was good. The second was better. What do we call the third, the one they liked most of all? [long pause]\nThe best. Good, better and best change completely. [pause]\nNow one to try at home. Listen to people talking this evening. How many comparing words, such as faster or fastest, can you catch?"
+    },
+    "scaffolded": {
+      "summary": [
+        "We change adjectives to compare things.",
+        "Tall becomes taller for two things and tallest for three or more.",
+        "Some adjectives change completely: good, better, best."
+      ],
+      "big_idea": [
+        "You already know adjectives. They are describing words, such as tall, small and fast.",
+        "We change adjectives to compare things.",
+        "To compare two things, tall becomes taller. To compare three or more things, tall becomes tallest.",
+        "Some adjectives change completely: good, better, best."
+      ],
+      "words": [
+        {
+          "word": "adjective",
+          "help": "a describing word"
+        },
+        {
+          "word": "compare",
+          "help": "to say how things are different"
+        },
+        {
+          "word": "taller",
+          "help": "used when we compare two"
+        },
+        {
+          "word": "tallest",
+          "help": "used when we compare three or more"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 170' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three trees in a row, each bigger than the one before, marked tall, taller and tallest'><path d='M10 140H320'/><rect x='54' y='112' width='12' height='28' fill='#d9a66b'/><circle cx='60' cy='98' r='20' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='60' y='161'>tall</text><rect x='159' y='90' width='12' height='50' fill='#d9a66b'/><circle cx='165' cy='72' r='24' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='165' y='161'>taller</text><rect x='264' y='66' width='12' height='74' fill='#d9a66b'/><circle cx='270' cy='44' r='28' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='270' y='161'>tallest</text></svg>",
+        "caption": "Three trees: the first is tall, the second is taller and the third is the tallest."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Step 1: Start with the adjective. Look at the first tree: it is tall.",
+          "Step 2: Compare two trees. Add -er to the adjective: the second tree is taller than the first.",
+          "Step 3: Compare all three trees. Add -est and put the before it: the third tree is the tallest."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "Make the word that compares two things: small becomes ______. Fast becomes ______.",
+          "answer": "smaller; faster",
+          "explanation": "To compare two things we add -er, as in tall and taller.",
+          "hints": [
+            "Look at how tall became taller.",
+            "Write each word again and add the same ending."
+          ]
+        },
+        {
+          "q": "Choose the right word: Ravi is (taller / tallest) than his brother.",
+          "answer": "taller",
+          "explanation": "Only two people are compared, so we use taller.",
+          "hints": [
+            "Count the people who are compared.",
+            "There are two. Which form is for two?"
+          ]
+        },
+        {
+          "q": "Fill in the blanks: This story is good. That story is ______. The last story is the ______ of all.",
+          "answer": "better; best",
+          "explanation": "Good changes completely: good, better, best.",
+          "hints": [
+            "This adjective does not take -er or -est.",
+            "Read the last line of the Big idea."
+          ]
+        }
+      ],
+      "think": [
+        "A bus, a car and a cycle stand on the road. Write one sentence with longer and one with longest."
+      ],
+      "audio": "Hello! Today we will learn how to compare with adjectives. [pause]\nAn adjective is a describing word. Tall is an adjective. Say it with me: adjective. [pause]\nThink of three trees in a row. The first tree is tall. [pause]\nNow we compare two trees. The second tree is taller than the first. Tall has become taller. [pause]\nNext we compare all three trees. The third tree is the tallest. [pause]\nSay it with me: tall, taller, tallest. [pause]\nSo, for two things we say taller. For three or more things we say tallest. [pause]\nSome adjectives change completely. We say good, better, best. Say it with me: good, better, best. [pause]\nNow a question for you. Ravi and his brother stand side by side. Is Ravi taller than his brother, or tallest? [long pause]\nTaller, because we are comparing only two people. Well done!"
+    },
+    "accessible": {
+      "summary": [
+        "We change adjectives to compare.",
+        "Two things: taller. Three or more: tallest.",
+        "Good changes to better and best."
+      ],
+      "big_idea": [
+        "An adjective is a describing word. Tall is an adjective.",
+        "We change adjectives to compare things.",
+        "For two things, tall becomes taller.",
+        "For three or more things, tall becomes tallest.",
+        "We put the before tallest: the tallest tree.",
+        "Some adjectives change completely. Good becomes better, then best."
+      ],
+      "words": [
+        {
+          "word": "ad·jec·tive",
+          "help": "a describing word"
+        },
+        {
+          "word": "com·pare",
+          "help": "to see how things are different"
+        },
+        {
+          "word": "tall·er",
+          "help": "used for two things"
+        },
+        {
+          "word": "tall·est",
+          "help": "used for three or more things"
+        },
+        {
+          "word": "com·plete·ly",
+          "help": "fully; all of it"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 170' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three trees in a row, each bigger than the one before, marked tall, taller and tallest'><path d='M10 140H320'/><rect x='54' y='112' width='12' height='28' fill='#d9a66b'/><circle cx='60' cy='98' r='20' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='60' y='161'>tall</text><rect x='159' y='90' width='12' height='50' fill='#d9a66b'/><circle cx='165' cy='72' r='24' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='165' y='161'>taller</text><rect x='264' y='66' width='12' height='74' fill='#d9a66b'/><circle cx='270' cy='44' r='28' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='270' y='161'>tallest</text></svg>",
+        "caption": "Three trees: the first is tall, the second is taller and the third is the tallest."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "Look at the three trees in the picture.",
+          "Point to the first tree. It is tall.",
+          "Point to the second tree. It is taller than the first tree.",
+          "Point to the third tree. It is the tallest of the three."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "We compare two trees. The second tree is ______ than the first.",
+          "answer": "taller",
+          "explanation": "Taller is used when two things are compared.",
+          "hints": [
+            "Read the word under the second tree."
+          ]
+        },
+        {
+          "q": "We compare three trees. The third tree is the ______. Circle one.",
+          "answer": "tallest",
+          "explanation": "Tallest is used when three or more things are compared.",
+          "hints": [
+            "Count the trees first."
+          ],
+          "options": [
+            "taller",
+            "tallest"
+          ]
+        },
+        {
+          "q": "Good, ______, best.",
+          "answer": "better",
+          "explanation": "Good changes completely: good, better, best.",
+          "hints": [
+            "Read the last line of the Big idea."
+          ]
+        }
+      ],
+      "think": [
+        "Who is the tallest person in your home? Say it in a full sentence."
+      ],
+      "audio": "Hello! Let us learn how to compare with adjectives. [pause]\nAn adjective is a describing word. Say it with me: adjective. [pause]\nTall is an adjective. [pause]\nThe picture on your page shows three trees in a row. Each tree is bigger than the one before. [pause]\nThe first tree is tall. [pause]\nThe second tree is taller than the first. Say it with me: taller. [pause]\nWe say taller when we compare two things. [pause]\nThe third tree is the tallest of all. Say it with me: tallest. [pause]\nWe say tallest when we compare three or more things. [pause]\nSome adjectives change completely. Good is one of them. [pause]\nWe say good, better, best. Say it with me: good, better, best. [pause]\nHere is a question. Two girls stand side by side. Mala is tall. Is her sister taller, or tallest? [long pause]\nTaller, because there are only two girls. Well done!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "Mala is ______ than her sister.",
+        "options": [
+          "tall",
+          "taller",
+          "tallest"
+        ],
+        "answer": "taller"
+      },
+      {
+        "q": "Good, better, ______.",
+        "options": [
+          "best",
+          "goodest",
+          "more good"
+        ],
+        "answer": "best"
+      }
+    ],
+    "b": [
+      {
+        "q": "Of the three boys, Kumar is the ______.",
+        "options": [
+          "tall",
+          "taller",
+          "tallest"
+        ],
+        "answer": "tallest"
+      },
+      {
+        "q": "This song is good, but that one is ______.",
+        "options": [
+          "gooder",
+          "better",
+          "best"
+        ],
+        "answer": "better"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: tall, taller, tallest, and good, better, best. Adjectives that take more and most, or that change their spelling (big, bigger), are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "The pencil activity and the adjectives fast, small, long and short are extra examples; they follow the same pattern as tall but are not in the chapter text.",
+      "One question asks children to find another adjective that changes completely (such as bad, worse, worst). The chapter text gives only good, better, best."
+    ],
+    "notes": [
+      "Keep spoken examples to adjectives that simply add -er and -est. Words such as big (bigger) or beautiful (more beautiful) follow rules this lesson does not teach."
+    ]
+  }
+}

@@ -7,6 +7,7 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile, sta
 from fastapi.responses import FileResponse
 
 from app.api.deps import AppProviders, AppSettings, CurrentTeacher, DbSession
+from app.config import Settings
 from app.schemas.lessons import (
     ChapterOut,
     ChapterPart,
@@ -28,6 +29,11 @@ router = APIRouter(prefix="/teacher", tags=["lessons"])
 Grade = Annotated[int, Query(ge=3, le=6)]
 
 
+def _packs_dirs(settings: Settings) -> tuple[Path, ...]:
+    """Where ready-made packs are looked for: the team's own first, then the sample packs."""
+    return (Path(settings.packs_dir), Path(settings.sample_packs_dir))
+
+
 @router.get("/chapters")
 def get_chapters(
     _teacher: CurrentTeacher,
@@ -37,7 +43,7 @@ def get_chapters(
     subject: Subject | None = None,
 ) -> list[ChapterOut]:
     """Preset chapters in book order, filtered by any of board, grade and subject."""
-    textbooks_dir, packs_dir = Path(settings.textbooks_dir), Path(settings.packs_dir)
+    textbooks_dir, packs_dir = Path(settings.textbooks_dir), _packs_dirs(settings)
     prepared = {
         c.id: ready_made_parts(packs_dir, c.id) for c in list_chapters(board, grade, subject)
     }
@@ -85,7 +91,7 @@ def create_preset_lesson(
         body.language,
         Path(settings.textbooks_dir),
         part=body.part,
-        packs_dir=Path(settings.packs_dir),
+        packs_dir=_packs_dirs(settings),
         ready_made_only=settings.ready_made_only,
     )
     return lessons.to_out(lesson)
@@ -174,7 +180,7 @@ def generate_lesson(
         db,
         lesson,
         providers,
-        packs_dir=Path(settings.packs_dir),
+        packs_dir=_packs_dirs(settings),
         ready_made_only=settings.ready_made_only,
         photos_dir=Path(settings.demo_photos_dir),
         files_dir=Path(settings.files_dir),
