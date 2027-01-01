@@ -1,0 +1,298 @@
+{
+  "meta": {
+    "title": "Adjectives: ஒப்பிட்டுச் சொல்லுதல்",
+    "subject": "ஆங்கிலம்",
+    "grade": 5,
+    "board": "Samacheer Kalvi",
+    "language": "ta",
+    "slug": "comparing-with-adjectives",
+    "part": "Taller and tallest",
+    "covers": "Changing an adjective to compare two things (taller) and three or more (tallest), and good, better, best. Not covered: more and most, and spelling changes such as big, bigger.",
+    "chapter": "Adjectives: ஒப்பிட்டுச் சொல்லுதல்"
+  },
+  "symbols": {
+    "curiosity": "diamond",
+    "scaffolded": "square",
+    "accessible": "plus"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "ஒப்பிடும்போது adjective மாறுகிறது: இரண்டு பொருள்களுக்கு ஒரு வடிவம், மூன்று அல்லது அதற்கு மேல் என்றால் வேறு வடிவம்.",
+        "good, better, best போன்ற சில சொற்கள் முழுவதும் மாறுகின்றன. கவனித்துக் கேட்டால் இப்படிப்பட்ட சொற்கள் எங்கும் கேட்கும்."
+      ],
+      "big_idea": [
+        "கிரிக்கெட் போட்டியைப் பற்றி ஆங்கிலத்தில் பேசுவதைக் கேள்: a faster ball, the highest score, a better catch. எப்போதும் ஒப்பிட்டுக்கொண்டே இருக்கிறார்கள்.",
+        "பொருள்களை ஒப்பிட adjective-ஐ மாற்றுகிறோம். இரண்டை ஒப்பிடும்போது tall என்பது taller ஆகிறது. மூன்று அல்லது அதற்கு மேல் ஒப்பிடும்போது tallest ஆகிறது. சில adjectives முழுவதும் மாறுகின்றன: good, better, best."
+      ],
+      "words": [
+        {
+          "word": "adjective",
+          "help": "ஒருவரை, ஓர் இடத்தை அல்லது ஒரு பொருளை விவரிக்கும் சொல்"
+        },
+        {
+          "word": "compare",
+          "help": "ஒப்பிடுதல்: எது எப்படி வேறுபடுகிறது என்று பார்த்தல்"
+        },
+        {
+          "word": "-er, -est",
+          "help": "ஒப்பிடுவதற்காகப் பல adjectives-இன் இறுதியில் சேர்க்கும் எழுத்துகள்"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 170' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three trees in a row, each bigger than the one before, marked tall, taller and tallest'><path d='M10 140H320'/><rect x='54' y='112' width='12' height='28' fill='#d9a66b'/><circle cx='60' cy='98' r='20' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='60' y='161'>tall</text><rect x='159' y='90' width='12' height='50' fill='#d9a66b'/><circle cx='165' cy='72' r='24' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='165' y='161'>taller</text><rect x='264' y='66' width='12' height='74' fill='#d9a66b'/><circle cx='270' cy='44' r='28' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='270' y='161'>tallest</text></svg>",
+        "caption": "மூன்று மரங்கள்: முதல் மரம் tall, இரண்டாவது மரம் taller, மூன்றாவது மரம் tallest."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "வெவ்வேறு நீளமுள்ள மூன்று பென்சில்களை எடு.",
+          "சிறியதிலிருந்து பெரியது வரை அவற்றை வரிசையாக வை.",
+          "ஏதேனும் இரண்டைக் காட்டி, longer அல்லது shorter என்ற சொல்லுடன் ஒரு வாக்கியம் சொல்.",
+          "இப்போது மூன்றையும் பார்: எது the longest, எது the shortest என்று சொல்.",
+          "கவனி: இரண்டிலிருந்து மூன்று பொருள்களுக்குப் போகும்போது இறுதி -er என்பதிலிருந்து -est ஆக மாறுகிறது."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "fast என்ற சொல்லின் வடிவங்களால் நிரப்பு: A cycle is fast. A bus is ______ than a cycle. A train is the ______ of the three.",
+          "answer": "faster; fastest",
+          "explanation": "முதலில் இரண்டு ஒப்பிடப்படுகின்றன (faster), பிறகு மூன்று (fastest).",
+          "hints": []
+        },
+        {
+          "q": "நிலா எழுதினாள்: \"Of the two sisters, Devi is the tallest.\" அவள் எந்தச் சொல்லை மாற்ற வேண்டும்? ஏன்?",
+          "answer": "tallest என்பதை taller என்று மாற்ற வேண்டும், ஏனெனில் இரண்டு பேர் மட்டுமே ஒப்பிடப்படுகிறார்கள்.",
+          "explanation": "taller இரண்டை ஒப்பிடும்; tallest மூன்று அல்லது அதற்கு மேல்.",
+          "hints": []
+        },
+        {
+          "q": "நீ மூன்று மாம்பழங்களைச் சுவைத்தாய். good, better, best ஆகிய சொற்களைப் பயன்படுத்தி மூன்று ஆங்கில வாக்கியங்கள் எழுது.",
+          "answer": "சரியான எந்த வாக்கியங்களும். எடுத்துக்காட்டு: The first mango was good. The second was better. The third was the best.",
+          "explanation": "good முழுவதும் மாறுகிறது: இரண்டுக்கு better, மூன்று அல்லது அதற்கு மேல் best.",
+          "hints": []
+        }
+      ],
+      "think": [
+        "நாம் ஏன் \"gooder\" என்று சொல்லாமல் better என்று சொல்கிறோம்? முழுவதும் மாறும் வேறொரு adjective-ஐக் கண்டுபிடிக்க முடியுமா?",
+        "இரண்டு பொருள்களில் ஒன்றை the tallest என்று சொல்லலாமா? அப்போது என்ன சொல்வாய்?"
+      ],
+      "audio": "சொல் துப்பறிவாளர்களுக்கு ஒரு புதிர். [pause]\nயார் உயரம்னு பார்க்க மூணு நண்பர்கள் வகுப்பறைச் சுவர் பக்கத்துல நின்னாங்க. [pause]\nஅருள் உயரம். ஆங்கிலத்துல, அருள் இஸ் டால். பவானி அருளை விட உயரம். பவானி இஸ் டாலர். சரண் மூணு பேர்லயும் ரொம்ப உயரம். சரண் இஸ் த டாலஸ்ட். [pause]\nஇப்போ கவனமா கேளுங்க. சரண் வீட்டுக்குப் போயிட்டான். அருளும் பவானியும் மட்டும் இருக்காங்க. [pause]\nஇப்பவும் பவானியை டாலஸ்ட்னு சொல்லலாமா? [long pause]\nகூடாது. ரெண்டு பேர் மட்டும் இருந்தா டாலர்னு சொல்லணும். மூணு பேரோ அதுக்கு மேலயோ இருந்தாதான் டாலஸ்ட். [pause]\nரெண்டாவது பகுதி. நண்பர்கள் மூணு ஆரஞ்சுப் பழம் சாப்பிட்டாங்க. முதல் பழம் குட். ரெண்டாவது பெட்டர். எல்லாத்தையும் விட அவங்களுக்குப் பிடிச்ச மூணாவது பழத்தை என்னன்னு சொல்லணும்? [long pause]\nபெஸ்ட். குட், பெட்டர், பெஸ்ட் முழுசா மாறுது. [pause]\nவீட்டுல செஞ்சு பார்க்க ஒண்ணு. இன்னைக்கு சாயங்காலம் ஆங்கிலத்துல பேசுறதைக் கேளுங்க. ஃபாஸ்டர், ஃபாஸ்டஸ்ட் மாதிரி ஒப்பிடுற சொற்கள் எத்தனை கேட்குதுன்னு எண்ணுங்க."
+    },
+    "scaffolded": {
+      "summary": [
+        "பொருள்களை ஒப்பிட adjective-ஐ மாற்றுகிறோம்.",
+        "இரண்டு பொருள்களுக்கு tall என்பது taller ஆகும்; மூன்று அல்லது அதற்கு மேல் என்றால் tallest ஆகும்.",
+        "சில adjectives முழுவதும் மாறும்: good, better, best."
+      ],
+      "big_idea": [
+        "adjectives உனக்கு ஏற்கனவே தெரியும். tall, small, fast போன்றவை விவரிக்கும் சொற்கள்.",
+        "பொருள்களை ஒப்பிட adjective-ஐ மாற்றுகிறோம்.",
+        "இரண்டு பொருள்களை ஒப்பிடும்போது tall என்பது taller ஆகிறது. மூன்று அல்லது அதற்கு மேல் ஒப்பிடும்போது tallest ஆகிறது.",
+        "சில adjectives முழுவதும் மாறுகின்றன: good, better, best."
+      ],
+      "words": [
+        {
+          "word": "adjective",
+          "help": "விவரிக்கும் சொல்"
+        },
+        {
+          "word": "compare",
+          "help": "ஒப்பிடுதல்: எப்படி வேறுபடுகிறது என்று சொல்லுதல்"
+        },
+        {
+          "word": "taller",
+          "help": "இரண்டை ஒப்பிடும்போது"
+        },
+        {
+          "word": "tallest",
+          "help": "மூன்று அல்லது அதற்கு மேல் ஒப்பிடும்போது"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 170' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three trees in a row, each bigger than the one before, marked tall, taller and tallest'><path d='M10 140H320'/><rect x='54' y='112' width='12' height='28' fill='#d9a66b'/><circle cx='60' cy='98' r='20' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='60' y='161'>tall</text><rect x='159' y='90' width='12' height='50' fill='#d9a66b'/><circle cx='165' cy='72' r='24' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='165' y='161'>taller</text><rect x='264' y='66' width='12' height='74' fill='#d9a66b'/><circle cx='270' cy='44' r='28' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='270' y='161'>tallest</text></svg>",
+        "caption": "மூன்று மரங்கள்: முதல் மரம் tall, இரண்டாவது மரம் taller, மூன்றாவது மரம் tallest."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "படி 1: adjective-இலிருந்து தொடங்கு. முதல் மரத்தைப் பார்: The first tree is tall.",
+          "படி 2: இரண்டு மரங்களை ஒப்பிடு. adjective-உடன் -er சேர்: The second tree is taller than the first.",
+          "படி 3: மூன்று மரங்களையும் ஒப்பிடு. -est சேர்த்து, முன்னால் the வை: The third tree is the tallest."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "இரண்டை ஒப்பிடும் சொல்லை எழுது: small என்பது ______ ஆகும். fast என்பது ______ ஆகும்.",
+          "answer": "smaller; faster",
+          "explanation": "இரண்டை ஒப்பிட -er சேர்க்கிறோம்: tall, taller போல.",
+          "hints": [
+            "tall எப்படி taller ஆனது என்று பார்.",
+            "ஒவ்வொரு சொல்லையும் மீண்டும் எழுதி அதே இறுதியைச் சேர்."
+          ]
+        },
+        {
+          "q": "சரியான சொல்லைத் தேர்ந்தெடு: Ravi is (taller / tallest) than his brother.",
+          "answer": "taller",
+          "explanation": "இரண்டு பேர் மட்டுமே ஒப்பிடப்படுகிறார்கள், எனவே taller.",
+          "hints": [
+            "எத்தனை பேர் ஒப்பிடப்படுகிறார்கள் என்று எண்ணு.",
+            "இரண்டு பேர். இரண்டுக்கு எந்த வடிவம்?"
+          ]
+        },
+        {
+          "q": "நிரப்பு: This story is good. That story is ______. The last story is the ______ of all.",
+          "answer": "better; best",
+          "explanation": "good முழுவதும் மாறுகிறது: good, better, best.",
+          "hints": [
+            "இந்த adjective-உடன் -er, -est சேர்வதில்லை.",
+            "முக்கியக் கருத்தின் கடைசி வரியைப் படி."
+          ]
+        }
+      ],
+      "think": [
+        "சாலையில் ஒரு bus, ஒரு car, ஒரு cycle நிற்கின்றன. longer என்ற சொல்லுடன் ஒரு வாக்கியமும் longest என்ற சொல்லுடன் ஒரு வாக்கியமும் எழுது."
+      ],
+      "audio": "வணக்கம்! இன்னைக்கு ஆங்கிலத்துல ஒப்பிட்டுச் சொல்றது எப்படின்னு கத்துக்கப் போறோம். [pause]\nஅட்ஜெக்டிவ்னா விவரிக்கிற சொல். டால் ஒரு அட்ஜெக்டிவ். டால்னா உயரம். என்கூட சொல்லுங்க: அட்ஜெக்டிவ். [pause]\nவரிசையா மூணு மரம் இருக்குன்னு நினைச்சுக்கோங்க. முதல் மரம் உயரம். அது டால். [pause]\nஇப்போ ரெண்டு மரத்தை ஒப்பிடலாம். ரெண்டாவது மரம் முதல் மரத்தை விட உயரம். அது டாலர். டால், டாலர் ஆயிடுச்சு. [pause]\nஅடுத்து மூணு மரத்தையும் ஒப்பிடலாம். மூணாவது மரம்தான் எல்லாத்தையும் விட உயரம். அது டாலஸ்ட். [pause]\nஎன்கூட சொல்லுங்க: டால், டாலர், டாலஸ்ட். [pause]\nஅதனால, ரெண்டு பொருள்னா டாலர். மூணோ அதுக்கு மேலயோனா டாலஸ்ட். [pause]\nசில அட்ஜெக்டிவ் முழுசா மாறும். குட், பெட்டர், பெஸ்ட். என்கூட சொல்லுங்க: குட், பெட்டர், பெஸ்ட். [pause]\nஇப்போ உங்களுக்கு ஒரு கேள்வி. ரவியும் அவன் அண்ணனும் பக்கத்துல பக்கத்துல நிக்கிறாங்க. ரவி டாலரா, டாலஸ்டா? [long pause]\nடாலர். ஏன்னா ரெண்டு பேரை மட்டும்தான் ஒப்பிடுறோம். சபாஷ்!"
+    },
+    "accessible": {
+      "summary": [
+        "ஒப்பிட adjective-ஐ மாற்றுகிறோம்.",
+        "இரண்டு பொருள்கள்: taller. மூன்று அல்லது அதற்கு மேல்: tallest.",
+        "good என்பது better, best என்று மாறும்."
+      ],
+      "big_idea": [
+        "adjective என்பது விவரிக்கும் சொல். tall ஒரு adjective.",
+        "பொருள்களை ஒப்பிட adjective-ஐ மாற்றுகிறோம்.",
+        "இரண்டு பொருள்களுக்கு tall என்பது taller ஆகும்.",
+        "மூன்று அல்லது அதற்கு மேல் என்றால் tall என்பது tallest ஆகும்.",
+        "tallest-க்கு முன்னால் the வரும்: the tallest tree.",
+        "சில adjectives முழுவதும் மாறும். good என்பது better, பிறகு best ஆகும்."
+      ],
+      "words": [
+        {
+          "word": "ad·jec·tive",
+          "help": "விவரிக்கும் சொல்"
+        },
+        {
+          "word": "com·pare",
+          "help": "ஒப்பிடுதல்"
+        },
+        {
+          "word": "tall·er",
+          "help": "இரண்டு பொருள்களுக்கு"
+        },
+        {
+          "word": "tall·est",
+          "help": "மூன்று அல்லது அதற்கு மேல்"
+        },
+        {
+          "word": "bet·ter",
+          "help": "good-ஐ விட நல்லது"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 170' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three trees in a row, each bigger than the one before, marked tall, taller and tallest'><path d='M10 140H320'/><rect x='54' y='112' width='12' height='28' fill='#d9a66b'/><circle cx='60' cy='98' r='20' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='60' y='161'>tall</text><rect x='159' y='90' width='12' height='50' fill='#d9a66b'/><circle cx='165' cy='72' r='24' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='165' y='161'>taller</text><rect x='264' y='66' width='12' height='74' fill='#d9a66b'/><circle cx='270' cy='44' r='28' fill='#bfe3b4'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='15' text-anchor='middle' x='270' y='161'>tallest</text></svg>",
+        "caption": "மூன்று மரங்கள்: முதல் மரம் tall, இரண்டாவது மரம் taller, மூன்றாவது மரம் tallest."
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "படத்தில் உள்ள மூன்று மரங்களைப் பார். அவற்றின் கீழ் உள்ள சொற்களைப் படி.",
+          "முதல் மரத்தைத் தொடு. It is tall.",
+          "இரண்டாவது மரத்தைத் தொடு. It is taller than the first tree.",
+          "மூன்றாவது மரத்தைத் தொடு. It is the tallest of the three."
+        ]
+      },
+      "try_it": [
+        {
+          "q": "இரண்டு மரங்களை ஒப்பிடுகிறோம். The second tree is ______ than the first.",
+          "answer": "taller",
+          "explanation": "இரண்டை ஒப்பிடும்போது taller.",
+          "hints": [
+            "இரண்டாவது மரத்தின் கீழ் உள்ள சொல்லைப் படி."
+          ]
+        },
+        {
+          "q": "மூன்று மரங்களை ஒப்பிடுகிறோம். The third tree is the ______. ஒன்றை வட்டமிடு.",
+          "answer": "tallest",
+          "explanation": "மூன்று அல்லது அதற்கு மேல் ஒப்பிடும்போது tallest.",
+          "hints": [
+            "முதலில் மரங்களை எண்ணு."
+          ],
+          "options": [
+            "taller",
+            "tallest"
+          ]
+        },
+        {
+          "q": "Good, ______, best.",
+          "answer": "better",
+          "explanation": "good முழுவதும் மாறுகிறது: good, better, best.",
+          "hints": [
+            "முக்கியக் கருத்தின் கடைசி வரியைப் படி."
+          ]
+        }
+      ],
+      "think": [
+        "உன் வீட்டில் the tallest யார்? ஒரு முழு ஆங்கில வாக்கியத்தில் சொல்."
+      ],
+      "audio": "வணக்கம்! ஆங்கிலத்துல ஒப்பிட்டுச் சொல்றதைக் கத்துக்கலாம். [pause]\nஅட்ஜெக்டிவ்னா விவரிக்கிற சொல். என்கூட சொல்லுங்க: அட்ஜெக்டிவ். [pause]\nடால் ஒரு அட்ஜெக்டிவ். டால்னா உயரம். [pause]\nஉங்க பக்கத்துல இருக்கிற படத்துல வரிசையா மூணு மரம் இருக்கு. ஒவ்வொரு மரமும் முன்னாடி இருக்கிறதை விடப் பெருசு. [pause]\nமுதல் மரம் டால். [pause]\nரெண்டாவது மரம் முதல் மரத்தை விட உயரம். அது டாலர். என்கூட சொல்லுங்க: டாலர். [pause]\nரெண்டு பொருளை ஒப்பிடும்போது டாலர்னு சொல்றோம். [pause]\nமூணாவது மரம் எல்லாத்தையும் விட உயரம். அது டாலஸ்ட். என்கூட சொல்லுங்க: டாலஸ்ட். [pause]\nமூணு பொருளோ அதுக்கு மேலயோ ஒப்பிடும்போது டாலஸ்ட்னு சொல்றோம். [pause]\nசில அட்ஜெக்டிவ் முழுசா மாறும். குட் அப்படிப்பட்ட ஒண்ணு. [pause]\nகுட், பெட்டர், பெஸ்ட். என்கூட சொல்லுங்க: குட், பெட்டர், பெஸ்ட். [pause]\nஇதோ ஒரு கேள்வி. ரெண்டு பொண்ணுங்க பக்கத்துல பக்கத்துல நிக்கிறாங்க. மாலா டால். அவ தங்கச்சி டாலரா, டாலஸ்டா? [long pause]\nடாலர். ஏன்னா ரெண்டு பேர்தான் இருக்காங்க. சபாஷ்!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "Mala is ______ than her sister.",
+        "options": [
+          "tall",
+          "taller",
+          "tallest"
+        ],
+        "answer": "taller"
+      },
+      {
+        "q": "Good, better, ______.",
+        "options": [
+          "best",
+          "goodest",
+          "more good"
+        ],
+        "answer": "best"
+      }
+    ],
+    "b": [
+      {
+        "q": "Of the three boys, Kumar is the ______.",
+        "options": [
+          "tall",
+          "taller",
+          "tallest"
+        ],
+        "answer": "tallest"
+      },
+      {
+        "q": "This song is good, but that one is ______.",
+        "options": [
+          "gooder",
+          "better",
+          "best"
+        ],
+        "answer": "better"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: tall, taller, tallest, and good, better, best. Adjectives that take more and most, or that change their spelling (big, bigger), are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "The pencil activity and the adjectives fast, small, long and short are extra examples; they follow the same pattern as tall but are not in the chapter text.",
+      "One question asks children to find another adjective that changes completely (such as bad, worse, worst). The chapter text gives only good, better, best."
+    ],
+    "notes": [
+      "This Tamil version has not yet been read by a Tamil-speaking teacher. Please check the wording before using it with children.",
+      "In the audio scripts, the English words being taught (tall, taller, tallest, good, better, best) are spelt in the lesson's own script, so that the computer's voice can say them.",
+      "Keep spoken examples to adjectives that simply add -er and -est. Words such as big (bigger) or beautiful (more beautiful) follow rules this lesson does not teach."
+    ]
+  }
+}

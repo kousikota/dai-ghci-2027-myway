@@ -1,0 +1,286 @@
+{
+  "meta": {
+    "title": "चार दिशाएँ",
+    "subject": "सामाजिक विज्ञान",
+    "grade": 3,
+    "board": "Samacheer Kalvi",
+    "language": "hi",
+    "slug": "the-four-directions",
+    "part": "Facing the rising sun",
+    "covers": "The four main directions, and finding them by facing the rising sun. Not covered: maps, the compass and the in-between directions.",
+    "chapter": "चार दिशाएँ"
+  },
+  "symbols": {
+    "curiosity": "square",
+    "scaffolded": "triangle",
+    "accessible": "circle"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "उत्तर, दक्षिण, पूर्व और पश्चिम चार मुख्य दिशाएँ हैं।",
+        "उगता सूरज पूर्व दिखाता है, और पूर्व पता हो तो बाकी तीन दिशाएँ भी मिल जाती हैं।"
+      ],
+      "big_idea": [
+        "हर सुबह सूरज तुम्हारे स्कूल के एक ही तरफ़ से निकलता है। वही तरफ़ हर दिशा खोजने में मदद करती है।",
+        "उत्तर, दक्षिण, पूर्व और पश्चिम चार मुख्य दिशाएँ हैं। सुबह उगते सूरज की ओर मुँह करो, तो तुम्हारा मुँह पूर्व की ओर है। पश्चिम तुम्हारे पीछे है, उत्तर बाईं ओर है और दक्षिण दाईं ओर है।"
+      ],
+      "words": [
+        {
+          "word": "दिशा",
+          "help": "वह तरफ़ जिधर कोई चीज़ देखती या जाती है"
+        },
+        {
+          "word": "पूर्व",
+          "help": "उगते सूरज की ओर मुँह करने पर जिधर तुम्हारा मुँह होता है"
+        },
+        {
+          "word": "पश्चिम",
+          "help": "पूर्व की ओर मुँह करने पर जो तरफ़ पीछे होती है"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 240 200' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='A child seen from behind, facing the rising sun, with arrows to east in front, west behind, north on the left and south on the right'><path d='M94 48A26 26 0 0 1 146 48Z' fill='#ffe08a'/><path d='M120 16V7M99 25L92 18M141 25L148 18M88 40H78M152 40H162'/><path d='M56 48H184'/><path d='M120 96V62M113 71L120 60L127 71'/><circle cx='120' cy='110' r='10' fill='#f6dcb4'/><path d='M110 106Q120 96 130 106' fill='#6b4a2b'/><path d='M112 122H128L132 150H108Z' fill='#bfe3f7'/><path d='M112 126L98 132M128 126L142 132M114 150V166M126 150V166'/><path d='M92 132H44M55 125L42 132L55 139'/><path d='M148 132H196M185 125L198 132L185 139'/><path d='M120 172V190M113 182L120 193L127 182'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='142' y='84'>पू</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='24' y='138'>उ</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='224' y='138'>द</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='152' y='192'>प</text></svg>",
+        "caption": "एक बच्चा उगते सूरज की ओर मुँह करके खड़ा है। सामने पूर्व है, पीछे पश्चिम, बाईं ओर उत्तर और दाईं ओर दक्षिण।"
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "सुबह उगते सूरज की तरफ़ मुड़कर खड़े हो जाओ। सूरज को सीधे कभी मत देखो।",
+          "दोनों हाथ फैलाओ। बायाँ हाथ उत्तर दिखाता है और दायाँ हाथ दक्षिण। तुम्हारी पीठ पश्चिम की ओर है।",
+          "हर दिशा में दिखने वाली एक चीज़ चुनो, जैसे पेड़ या फाटक।",
+          "ध्यान दो: वे चीज़ें हर दिन उन्हीं दिशाओं में रहती हैं।"
+        ]
+      },
+      "try_it": [
+        {
+          "q": "मीना उगते सूरज की ओर मुँह करके खड़ी है। स्कूल का फाटक उसके पीछे है। फाटक किस दिशा में है?",
+          "answer": "पश्चिम",
+          "explanation": "उगते सूरज की ओर मुँह करने का मतलब है पूर्व की ओर मुँह, और पश्चिम पीछे होता है।",
+          "hints": []
+        },
+        {
+          "q": "रवि का मुँह पूर्व की ओर है। फिर वह अपनी बाईं ओर मुड़ जाता है। अब उसका मुँह किस दिशा में है?",
+          "answer": "उत्तर",
+          "explanation": "पूर्व की ओर मुँह हो तो उत्तर बाईं ओर होता है।",
+          "hints": []
+        },
+        {
+          "q": "अनु का मुँह उत्तर की ओर है। पूर्व उसके सामने है, पीछे है, बाईं ओर है या दाईं ओर?",
+          "answer": "दाईं ओर",
+          "explanation": "पूर्व की ओर मुँह हो तो उत्तर बाईं ओर होता है। बाईं ओर मुड़कर उत्तर की ओर मुँह करने पर पूर्व दाईं ओर आ जाता है।",
+          "hints": []
+        }
+      ],
+      "think": [
+        "हर जगह के लोग यही चार दिशाएँ काम में लेते हैं। यह क्यों काम की बात है?",
+        "शाम को, जब सूरज डूब रहा हो, तब तुम दिशाएँ कैसे पता करोगे?"
+      ],
+      "audio": "तुम्हारे लिए एक पहेली है। [pause]\nकबीर सुबह जल्दी उठा और खेल के मैदान में गया। सूरज ठीक उसके सामने निकल रहा था। [pause]\nउसे एक बात पता थी। उगते सूरज की ओर मुँह करो, तो तुम्हारा मुँह पूर्व की ओर होता है। [pause]\nउसकी दोस्त नीला ने पीछे से आवाज़ दी। नीला किस दिशा में थी? [long pause]\nवह पश्चिम में थी। पूर्व की ओर मुँह हो तो पश्चिम पीछे होता है। [pause]\nफिर कबीर ने दोनों हाथ फैलाए। उसका बायाँ हाथ एक बड़े बरगद के पेड़ की तरफ़ था। उसका दायाँ हाथ पानी की टंकी की तरफ़ था। [pause]\nकौन सी चीज़ उत्तर में थी, और कौन सी दक्षिण में? [long pause]\nपेड़ उत्तर में था, बाईं ओर। टंकी दक्षिण में थी, दाईं ओर। [pause]\nअब एक काम घर पर करके देखो। कल सुबह उगते सूरज की तरफ़ मुड़ो, पर सूरज को सीधे मत देखना। तुम्हारे उत्तर में क्या दिखता है?"
+    },
+    "scaffolded": {
+      "summary": [
+        "चार मुख्य दिशाएँ हैं: उत्तर, दक्षिण, पूर्व और पश्चिम।",
+        "उगते सूरज की ओर मुँह करो तो पूर्व। पश्चिम पीछे, उत्तर बाईं ओर और दक्षिण दाईं ओर।"
+      ],
+      "big_idea": [
+        "तुम अपना बायाँ और दायाँ हाथ जानते हो। ये दिशाएँ खोजने में मदद करते हैं।",
+        "चार मुख्य दिशाएँ हैं: उत्तर, दक्षिण, पूर्व और पश्चिम।",
+        "सुबह उगते सूरज की ओर मुँह करो, तो तुम्हारा मुँह पूर्व की ओर है। पश्चिम तुम्हारे पीछे है, उत्तर बाईं ओर है और दक्षिण दाईं ओर है।"
+      ],
+      "words": [
+        {
+          "word": "दिशा",
+          "help": "कौन सी तरफ़: उत्तर, दक्षिण, पूर्व या पश्चिम"
+        },
+        {
+          "word": "पूर्व",
+          "help": "उगते सूरज की ओर मुँह करने पर जिधर तुम्हारा मुँह होता है"
+        },
+        {
+          "word": "उगता सूरज",
+          "help": "सुबह ऊपर आता हुआ सूरज"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 240 200' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='A child seen from behind, facing the rising sun, with arrows to east in front, west behind, north on the left and south on the right'><path d='M94 48A26 26 0 0 1 146 48Z' fill='#ffe08a'/><path d='M120 16V7M99 25L92 18M141 25L148 18M88 40H78M152 40H162'/><path d='M56 48H184'/><path d='M120 96V62M113 71L120 60L127 71'/><circle cx='120' cy='110' r='10' fill='#f6dcb4'/><path d='M110 106Q120 96 130 106' fill='#6b4a2b'/><path d='M112 122H128L132 150H108Z' fill='#bfe3f7'/><path d='M112 126L98 132M128 126L142 132M114 150V166M126 150V166'/><path d='M92 132H44M55 125L42 132L55 139'/><path d='M148 132H196M185 125L198 132L185 139'/><path d='M120 172V190M113 182L120 193L127 182'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='142' y='84'>पू</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='24' y='138'>उ</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='224' y='138'>द</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='152' y='192'>प</text></svg>",
+        "caption": "एक बच्चा उगते सूरज की ओर मुँह करके खड़ा है। सामने पूर्व है, पीछे पश्चिम, बाईं ओर उत्तर और दाईं ओर दक्षिण।"
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "चरण 1: सुबह सलमा उगते सूरज की ओर मुँह करके खड़ी होती है। उसका मुँह पूर्व की ओर है।",
+          "चरण 2: वह अपनी पीठ के बारे में सोचती है। पश्चिम उसके पीछे है।",
+          "चरण 3: वह अपने हाथ फैलाती है। बायाँ हाथ उत्तर दिखाता है और दायाँ हाथ दक्षिण।"
+        ]
+      },
+      "try_it": [
+        {
+          "q": "सुबह तुम उगते सूरज की ओर मुँह करके खड़े हो। तुम्हारा मुँह किस दिशा में है?",
+          "answer": "पूर्व",
+          "explanation": "उगते सूरज की ओर मुँह करने का मतलब है पूर्व की ओर मुँह।",
+          "hints": [
+            "चित्र में बच्चे को देखो।",
+            "सूरज के पास लिखा अक्षर पढ़ो।"
+          ]
+        },
+        {
+          "q": "तुम्हारा मुँह पूर्व की ओर है। तुम्हारे पीछे कौन सी दिशा है?",
+          "answer": "पश्चिम",
+          "explanation": "पूर्व की ओर मुँह हो तो पश्चिम पीछे होता है।",
+          "hints": [
+            "बच्चे के पीछे वाला तीर खोजो।",
+            "उसके पास लिखा अक्षर पढ़ो।"
+          ]
+        },
+        {
+          "q": "अरुण का मुँह पूर्व की ओर है। उसकी बाईं ओर एक कुआँ है और दाईं ओर एक दुकान। कुआँ और दुकान किन दिशाओं में हैं?",
+          "answer": "कुआँ उत्तर में है। दुकान दक्षिण में है।",
+          "explanation": "पूर्व की ओर मुँह हो तो उत्तर बाईं ओर और दक्षिण दाईं ओर होता है।",
+          "hints": [
+            "उसके बाएँ हाथ से शुरू करो।",
+            "दुकान उस दिशा में है जो बच गई।"
+          ]
+        }
+      ],
+      "think": [
+        "पूर्व की ओर मुँह करो, फिर पूरा घूमकर उलटी तरफ़ देखो। अब तुम्हारी बाईं ओर कौन सी दिशा है?"
+      ],
+      "audio": "नमस्ते बच्चो! आज हम चार दिशाएँ खोजेंगे। [pause]\nचार मुख्य दिशाएँ होती हैं। उत्तर, दक्षिण, पूर्व और पश्चिम। मेरे साथ बोलो। उत्तर, दक्षिण, पूर्व, पश्चिम। [pause]\nअब सोचो, सुबह का समय है और हम मैदान में हैं। सलमा उगते सूरज की ओर मुँह करके खड़ी है। [pause]\nउगते सूरज की ओर मुँह करो, तो मुँह पूर्व की ओर होता है। मेरे साथ बोलो: पूर्व। [pause]\nअब सलमा अपनी पीठ के बारे में सोचती है। पश्चिम उसके पीछे है। मेरे साथ बोलो: पश्चिम। [pause]\nफिर वह अपने हाथ फैलाती है। बायाँ हाथ उत्तर दिखाता है। दायाँ हाथ दक्षिण दिखाता है। [pause]\nतो, पूर्व सामने है। पश्चिम पीछे है। उत्तर बाईं ओर है। दक्षिण दाईं ओर है। [pause]\nअब तुम्हारे लिए एक सवाल। तुम उगते सूरज की ओर मुँह करके खड़े हो। तुम्हारी दाईं ओर कौन सी दिशा है? [long pause]\nदक्षिण। शाबाश!"
+    },
+    "accessible": {
+      "summary": [
+        "चार मुख्य दिशाएँ हैं।",
+        "उगते सूरज की ओर मुँह करो तो पूर्व।",
+        "पश्चिम पीछे है। उत्तर बाईं ओर है। दक्षिण दाईं ओर है।"
+      ],
+      "big_idea": [
+        "चार मुख्य दिशाएँ हैं।",
+        "ये हैं उत्तर, दक्षिण, पूर्व और पश्चिम।",
+        "सुबह उगते सूरज की ओर मुँह करो। तुम्हारा मुँह पूर्व की ओर है।",
+        "पश्चिम तुम्हारे पीछे है। उत्तर बाईं ओर है। दक्षिण दाईं ओर है।"
+      ],
+      "words": [
+        {
+          "word": "दि·शा",
+          "help": "कोई चीज़ किस तरफ़ है"
+        },
+        {
+          "word": "पूर्·व",
+          "help": "उगते सूरज की ओर मुँह करने पर जिधर तुम्हारा मुँह होता है"
+        },
+        {
+          "word": "पश्·चिम",
+          "help": "पूर्व की ओर मुँह करने पर जो तरफ़ पीछे होती है"
+        },
+        {
+          "word": "उग·ता",
+          "help": "ऊपर आता हुआ"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 240 200' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='A child seen from behind, facing the rising sun, with arrows to east in front, west behind, north on the left and south on the right'><path d='M94 48A26 26 0 0 1 146 48Z' fill='#ffe08a'/><path d='M120 16V7M99 25L92 18M141 25L148 18M88 40H78M152 40H162'/><path d='M56 48H184'/><path d='M120 96V62M113 71L120 60L127 71'/><circle cx='120' cy='110' r='10' fill='#f6dcb4'/><path d='M110 106Q120 96 130 106' fill='#6b4a2b'/><path d='M112 122H128L132 150H108Z' fill='#bfe3f7'/><path d='M112 126L98 132M128 126L142 132M114 150V166M126 150V166'/><path d='M92 132H44M55 125L42 132L55 139'/><path d='M148 132H196M185 125L198 132L185 139'/><path d='M120 172V190M113 182L120 193L127 182'/><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='142' y='84'>पू</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='24' y='138'>उ</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='224' y='138'>द</text><text font-family='sans-serif' font-weight='bold' fill='#111' stroke='none' font-size='17' text-anchor='middle' x='152' y='192'>प</text></svg>",
+        "caption": "एक बच्चा उगते सूरज की ओर मुँह करके खड़ा है। सामने पूर्व है, पीछे पश्चिम, बाईं ओर उत्तर और दाईं ओर दक्षिण।"
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "चित्र में बच्चे को देखो। बच्चे का मुँह सूरज की ओर है।",
+          "बच्चे के सामने वाले तीर पर उँगली रखो। वह पूर्व दिखाता है। अक्षर पू खोजो।",
+          "बच्चे के पीछे वाले तीर पर उँगली रखो। वह पश्चिम दिखाता है। अक्षर प खोजो।",
+          "बाएँ तीर पर उँगली रखो: उ, उत्तर। दाएँ तीर पर उँगली रखो: द, दक्षिण।"
+        ]
+      },
+      "try_it": [
+        {
+          "q": "उगते सूरज की ओर मुँह करो। तुम्हारा मुँह ______ की ओर है।",
+          "answer": "पूर्व",
+          "explanation": "उगते सूरज की ओर मुँह करने का मतलब है पूर्व की ओर मुँह।",
+          "hints": [
+            "सूरज के पास लिखा अक्षर देखो।"
+          ]
+        },
+        {
+          "q": "तुम्हारा मुँह पूर्व की ओर है। पश्चिम कहाँ है? एक पर गोला लगाओ।",
+          "answer": "तुम्हारे पीछे",
+          "explanation": "पूर्व की ओर मुँह हो तो पश्चिम पीछे होता है।",
+          "hints": [
+            "चित्र में अक्षर प खोजो।"
+          ],
+          "options": [
+            "तुम्हारे सामने",
+            "तुम्हारे पीछे",
+            "तुम्हारी बाईं ओर"
+          ]
+        },
+        {
+          "q": "तुम्हारा मुँह पूर्व की ओर है। उत्तर तुम्हारे ______ हाथ की ओर है।",
+          "answer": "बाएँ",
+          "explanation": "पूर्व की ओर मुँह हो तो उत्तर बाईं ओर और दक्षिण दाईं ओर होता है।",
+          "hints": [
+            "चित्र में अक्षर उ खोजो।"
+          ]
+        }
+      ],
+      "think": [
+        "सूरज की ओर मुँह किए अपना चित्र बनाओ। अपने चारों ओर उ, द, पू और प लिखो।"
+      ],
+      "audio": "नमस्ते बच्चो! आओ, चार दिशाएँ सीखें। [pause]\nचार मुख्य दिशाएँ होती हैं। [pause]\nये हैं उत्तर, दक्षिण, पूर्व और पश्चिम। मेरे साथ बोलो। उत्तर, दक्षिण, पूर्व, पश्चिम। [pause]\nतुम्हारे पन्ने पर एक चित्र है। उसमें एक बच्चा खड़ा है। उसका मुँह उगते सूरज की ओर है। [pause]\nबच्चे के चारों ओर चार तीर हैं। [pause]\nएक तीर सामने, सूरज की ओर है। वह पूर्व है। मेरे साथ बोलो: पूर्व। [pause]\nएक तीर बच्चे के पीछे की ओर है। वह पश्चिम है। [pause]\nएक तीर बच्चे की बाईं ओर है। वह उत्तर है। [pause]\nएक तीर बच्चे की दाईं ओर है। वह दक्षिण है। [pause]\nतो, उगते सूरज की ओर मुँह करो। पूर्व सामने है। पश्चिम पीछे है। उत्तर बाईं ओर है। दक्षिण दाईं ओर है। [pause]\nअब एक सवाल। तुम उगते सूरज की ओर मुँह करके खड़े हो। तुम्हारे पीछे कौन सी दिशा है? [long pause]\nपश्चिम। शाबाश!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "सुबह तुम उगते सूरज की ओर मुँह करके खड़े हो। तुम्हारा मुँह किस ओर है?",
+        "options": [
+          "उत्तर",
+          "पूर्व",
+          "पश्चिम"
+        ],
+        "answer": "पूर्व"
+      },
+      {
+        "q": "तुम्हारा मुँह पूर्व की ओर है। उत्तर कहाँ है?",
+        "options": [
+          "तुम्हारी बाईं ओर",
+          "तुम्हारी दाईं ओर",
+          "तुम्हारे पीछे"
+        ],
+        "answer": "तुम्हारी बाईं ओर"
+      }
+    ],
+    "b": [
+      {
+        "q": "तुम्हारा मुँह पूर्व की ओर है। तुम्हारे पीछे कौन सी दिशा है?",
+        "options": [
+          "उत्तर",
+          "दक्षिण",
+          "पश्चिम"
+        ],
+        "answer": "पश्चिम"
+      },
+      {
+        "q": "तुम्हारा मुँह पूर्व की ओर है। दक्षिण कहाँ है?",
+        "options": [
+          "तुम्हारी बाईं ओर",
+          "तुम्हारी दाईं ओर",
+          "तुम्हारे पीछे"
+        ],
+        "answer": "तुम्हारी दाईं ओर"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: the four main directions, and finding them by facing the rising sun. Maps, the compass and the in-between directions are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "The playground activity, and the questions where a child turns to face north or the other way, follow from the chapter text but are not stated in it.",
+      "The question about finding directions in the evening relies on the sun setting in the west, which the chapter text does not say."
+    ],
+    "notes": [
+      "This Hindi version has not yet been read by a Hindi-speaking teacher. Please check the wording before using it with children.",
+      "Remind children never to look straight at the sun.",
+      "The picture has east at the top, because the child faces the sun. Most maps have north at the top: say so if the class has already seen a map."
+    ]
+  }
+}

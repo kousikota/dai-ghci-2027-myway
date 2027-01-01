@@ -81,7 +81,7 @@ it to stop. Once set up, the app runs without the internet.
    - Class: **4**
    - Subject: **Mathematics**
    - Chapter: **Sharing equally: division (ready)**
-   - Language: **English**
+   - Language: **English** (Tamil and Hindi are ready too)
 3. Make the lesson. It opens with three versions of the same lesson (Curiosity Booster, Scaffolded
    Learning and Accessible Learning), each with a summary, a worksheet with a drawing and an audio
    track, plus the exit tickets and the teacher key.
@@ -89,7 +89,8 @@ it to stop. Once set up, the app runs without the internet.
    corner differs.
 5. Under "Share with your classes", tick **4A** and publish.
 
-Chapters marked **(ready)** have a real lesson. The four in this repository are:
+Chapters marked **(ready)** have a real lesson. The four in this repository, each in English,
+Tamil and Hindi, are:
 
 | Class | Subject | Chapter |
 |---|---|---|
@@ -115,7 +116,7 @@ Chapters marked **(ready)** have a real lesson. The four in this repository are:
 | The footer says "Cannot reach the MyWay server" | The API is not running. Stop with Ctrl+C and run `npm run dev` again. |
 | Port 8000 or 5173 is already in use | Close the other program using it (often an earlier `npm run dev`), then start again. |
 | A demo password no longer works | `npm run seed:reset` puts the demo accounts back (it also removes students you added). |
-| No sound, or no Tamil or Hindi voice | Audio is read by your browser with the voices installed on your computer. Add the voice in your system's language settings. |
+| "Listen" does not play a Tamil or Hindi lesson | Your computer has no voice for that language. See [Tamil and Hindi audio](#tamil-and-hindi-audio). |
 
 To run the two halves separately (for example to restart only one), use `npm run dev:backend` and
 `npm run dev:frontend` in two terminals. The API's own documentation is at
@@ -128,16 +129,35 @@ the app, so it works offline and on an ordinary laptop.
 
 | Chapters | Works after setup? | Lesson content |
 |---|---|---|
-| 4 Samacheer Kalvi sample chapters, marked (ready) | Yes | **Real lessons**, written by the team and included here |
+| 4 Samacheer Kalvi sample chapters, marked (ready) | Yes | **Real lessons** in English, Tamil and Hindi, written by the team and included here |
 | The other 44 Samacheer Kalvi sample chapters | Yes | Placeholder |
 | NCERT, 150 chapters for classes 3 to 6 | After the [textbook download](#ncert-chapters-optional) | Placeholder |
 | The NCERT lessons shown in our demo video | Not included (see below) | Real lessons, kept on the team's machines |
 
-**Language and audio.** The four real lessons are in English, so choose English when you make
-one. Audio is read aloud by your browser, using a voice already on your computer: every computer
-has an English voice, so there is nothing to install. The Tamil and Hindi lessons in our demo
-video are made from NCERT chapters and are not included; playing those would also need a Tamil or
-Hindi voice added in your computer's language settings.
+### Tamil and Hindi audio
+
+The Tamil and Hindi lessons themselves (worksheets, summaries, exit tickets) need nothing
+installed: they show in any browser. Only the "Listen" button depends on your computer.
+
+MyWay reads audio aloud with a voice installed on your computer. It does not use online voices,
+so no lesson text is sent to a cloud service. Every computer has an English voice. Most do not
+have a Tamil or Hindi one until you add it, and until then "Listen" cannot play those lessons.
+Adding a voice is free and takes a few minutes:
+
+| System | Where to add the voice |
+|---|---|
+| Windows 11 | Settings > Time & language > Speech > Manage voices > Add voices. Choose Tamil (India) and Hindi (India). |
+| Windows 10 | Settings > Time & Language > Speech > Manage voices > Add voices. |
+| macOS | System Settings > Accessibility > Spoken Content > System voice > Manage Voices. Tick a Tamil and a Hindi voice. |
+
+Then close the browser completely and open it again (in Chrome, type `chrome://restart` in the
+address bar), because a browser only sees new voices when it starts. We tested with the Windows
+voices in Chrome; macOS and Linux are untested.
+
+The Tamil and Hindi lessons have not yet been read by a teacher who speaks the language, and each
+one says so in its teacher notes. The class 5 lesson teaches English, so its Tamil and Hindi
+versions explain in that language and keep the English words being taught (tall, taller, tallest)
+in English.
 
 A **placeholder** lesson is built from fixed templates and says so on the page. It shows the whole
 journey (three versions, print, share with a class, student view, exit tickets, results) but is not
@@ -161,7 +181,8 @@ from NCERT; nothing comes from us.
 
 What **is** here is ours to share: the code, and the Samacheer Kalvi sample chapters. Those 48
 chapters are short texts the team wrote itself on topics typical for each class. They are
-placeholders, not the Tamil Nadu textbooks, and the four real lessons are written from them.
+placeholders, not the Tamil Nadu textbooks, and the four real lessons (in all three languages) are
+written from them.
 
 Before any use of MyWay with real textbooks in schools, permission is needed from the publishers
 (NCERT's Publication Division, and the Tamil Nadu state textbook publisher for Samacheer Kalvi).

@@ -1,0 +1,287 @@
+{
+  "meta": {
+    "title": "बराबर बाँटना: भाग",
+    "subject": "गणित",
+    "grade": 4,
+    "board": "Samacheer Kalvi",
+    "language": "hi",
+    "slug": "sharing-equally-division",
+    "part": "Equal shares",
+    "covers": "Division as sharing equally, the ÷ sign, and checking a division with multiplication. Not covered: remainders and long division.",
+    "chapter": "बराबर बाँटना: भाग"
+  },
+  "symbols": {
+    "curiosity": "circle",
+    "scaffolded": "diamond",
+    "accessible": "triangle"
+  },
+  "tiers": {
+    "curiosity": {
+      "summary": [
+        "भाग का मतलब है बराबर बाँटना, ताकि सबको एक जितना मिले।",
+        "यह गुणा का उलटा है, इसलिए हर भाग को एक गुणा से जाँचा जा सकता है।"
+      ],
+      "big_idea": [
+        "जब तुम दोस्तों को बिस्कुट देते हो, तो सबको एक जितने मिलने चाहिए। इस तरह बराबर बाँटने को भाग कहते हैं।",
+        "भाग का मतलब है बराबर बाँटना। 12 आम 3 बच्चों में बराबर बाँटो तो हर बच्चे को 4 आम मिलते हैं, इसलिए 12 ÷ 3 = 4। भाग गुणा का उलटा है, क्योंकि 3 × 4 = 12।"
+      ],
+      "words": [
+        {
+          "word": "भाग",
+          "help": "बराबर बाँटना"
+        },
+        {
+          "word": "बराबर",
+          "help": "ताकि सबको एक जितना मिले"
+        },
+        {
+          "word": "उलटा",
+          "help": "जो किसी काम को पलट दे"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 150' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three children, each with a plate of four mangoes: twelve mangoes shared equally'><circle cx='55' cy='22' r='15' fill='#f6dcb4'/><circle cx='50' cy='19' r='1.4' fill='#111'/><circle cx='60' cy='19' r='1.4' fill='#111'/><path d='M49 26Q55 32 61 26'/><rect x='10' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='36' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 74)'/><path d='M42 59q3 -5 8 -4' /><ellipse cx='74' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 74)'/><path d='M80 59q3 -5 8 -4' /><ellipse cx='36' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 116)'/><path d='M42 101q3 -5 8 -4' /><ellipse cx='74' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 116)'/><path d='M80 101q3 -5 8 -4' /><circle cx='165' cy='22' r='15' fill='#f6dcb4'/><circle cx='160' cy='19' r='1.4' fill='#111'/><circle cx='170' cy='19' r='1.4' fill='#111'/><path d='M159 26Q165 32 171 26'/><rect x='120' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='146' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 74)'/><path d='M152 59q3 -5 8 -4' /><ellipse cx='184' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 74)'/><path d='M190 59q3 -5 8 -4' /><ellipse cx='146' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 116)'/><path d='M152 101q3 -5 8 -4' /><ellipse cx='184' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 116)'/><path d='M190 101q3 -5 8 -4' /><circle cx='275' cy='22' r='15' fill='#f6dcb4'/><circle cx='270' cy='19' r='1.4' fill='#111'/><circle cx='280' cy='19' r='1.4' fill='#111'/><path d='M269 26Q275 32 281 26'/><rect x='230' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='256' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 74)'/><path d='M262 59q3 -5 8 -4' /><ellipse cx='294' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 74)'/><path d='M300 59q3 -5 8 -4' /><ellipse cx='256' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 116)'/><path d='M262 101q3 -5 8 -4' /><ellipse cx='294' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 116)'/><path d='M300 101q3 -5 8 -4' /></svg>",
+        "caption": "12 आम 3 बच्चों में बराबर बाँटे गए हैं: हर बच्चे को 4 आम मिले।"
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "12 बीज, कंकड़ या बटन गिनकर निकालो।",
+          "उन्हें एक-एक करके 3 ढेरियों में बाँटो। एक ढेरी गिनो: 4।",
+          "ढेरियों को मिला दो और सब गिनो: 12।",
+          "अब इन्हीं 12 चीज़ों को 4 ढेरियों में बाँटो। हर ढेरी में कितनी हैं?",
+          "ध्यान दो: गुणा बराबर ढेरियों को मिलाता है, और भाग उन्हें फिर से बाँट देता है।"
+        ]
+      },
+      "try_it": [
+        {
+          "q": "20 कंचे 5 दोस्तों में बराबर बाँटे जाते हैं। हर एक को कितने मिलते हैं? इसे जाँचने वाला गुणा लिखो।",
+          "answer": "हर एक को 4 कंचे। 5 × 4 = 20।",
+          "explanation": "20 ÷ 5 = 4, और वापस गुणा करने पर 5 × 4 = 20।",
+          "hints": []
+        },
+        {
+          "q": "18 रंगीन चॉक पहले 3 मेज़ों में और बाद में 6 मेज़ों में बराबर बाँटी जाती हैं। किस बार एक मेज़ को ज़्यादा मिलती हैं? क्यों?",
+          "answer": "3 मेज़ हों तो हर एक को 6। 6 मेज़ हों तो हर एक को सिर्फ़ 3।",
+          "explanation": "18 ÷ 3 = 6 और 18 ÷ 6 = 3। उतनी ही चीज़ें ज़्यादा ढेरियों में बँटें तो हर ढेरी को कम मिलता है।",
+          "hints": []
+        },
+        {
+          "q": "काव्या जानती है कि 7 × 3 = 21। 21 मिठाइयाँ 7 बच्चों में बराबर बाँटी जाएँ, तो हर बच्चे को कितनी मिलेंगी?",
+          "answer": "3 मिठाइयाँ",
+          "explanation": "भाग गुणा का उलटा है: 7 × 3 = 21, इसलिए 21 ÷ 7 = 3।",
+          "hints": []
+        }
+      ],
+      "think": [
+        "12 आम 3 बच्चों में बराबर बँट जाते हैं। 5 बच्चे उन्हें बराबर बाँटना चाहें तो क्या होगा?",
+        "पहाड़े याद हों तो भाग करना आसान क्यों हो जाता है?"
+      ],
+      "audio": "तुम्हारे लिए एक पहेली है। [pause]\nएक फलवाली के पास बारह आम हैं। उसकी दुकान पर तीन बच्चे आते हैं। वह आम बराबर बाँट देती है। [pause]\nहर बच्चे को कितने आम मिले? [long pause]\nहर बच्चे को चार। बारह भाग तीन बराबर चार। [pause]\nअब पहेली सुनो। अगले दिन उसके पास फिर बारह आम हैं। पर इस बार चार बच्चे आते हैं। [pause]\nहर बच्चे को ज़्यादा आम मिलेंगे या कम? [long pause]\nकम। हर बच्चे को तीन। बारह भाग चार बराबर तीन। [pause]\nतुमने कुछ देखा? तीन चौके बारह। चार तिया बारह। भाग गुणा का उलटा है। [pause]\nअब एक काम घर पर करके देखो। बारह बीज या कंकड़ लो। इन्हें कितने तरीक़ों से बराबर बाँट सकते हो कि कुछ न बचे? पहले दो ढेरियाँ, फिर तीन, फिर चार, और आगे बढ़ते जाओ।"
+    },
+    "scaffolded": {
+      "summary": [
+        "भाग का मतलब है बराबर बाँटना: सबको एक जितना मिलता है।",
+        "12 आम 3 बच्चों में बराबर बाँटो तो हर एक को 4, इसलिए 12 ÷ 3 = 4। जाँच: 3 × 4 = 12।"
+      ],
+      "big_idea": [
+        "जब तुम बाँटते हो और सबको एक जितना मिलता है, तो तुमने बराबर बाँटा है।",
+        "भाग का मतलब है बराबर बाँटना। ÷ भाग का चिह्न है।",
+        "12 आम 3 बच्चों में बराबर बाँटे जाते हैं। हर बच्चे को 4 आम मिलते हैं। हम लिखते हैं 12 ÷ 3 = 4।",
+        "भाग गुणा का उलटा है। जाँच सकते हैं: 3 × 4 = 12।"
+      ],
+      "words": [
+        {
+          "word": "भाग",
+          "help": "बराबर बाँटना"
+        },
+        {
+          "word": "बराबर",
+          "help": "सबको एक जितना"
+        },
+        {
+          "word": "÷",
+          "help": "भाग का चिह्न; इसे भाग पढ़ते हैं"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 150' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three children, each with a plate of four mangoes: twelve mangoes shared equally'><circle cx='55' cy='22' r='15' fill='#f6dcb4'/><circle cx='50' cy='19' r='1.4' fill='#111'/><circle cx='60' cy='19' r='1.4' fill='#111'/><path d='M49 26Q55 32 61 26'/><rect x='10' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='36' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 74)'/><path d='M42 59q3 -5 8 -4' /><ellipse cx='74' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 74)'/><path d='M80 59q3 -5 8 -4' /><ellipse cx='36' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 116)'/><path d='M42 101q3 -5 8 -4' /><ellipse cx='74' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 116)'/><path d='M80 101q3 -5 8 -4' /><circle cx='165' cy='22' r='15' fill='#f6dcb4'/><circle cx='160' cy='19' r='1.4' fill='#111'/><circle cx='170' cy='19' r='1.4' fill='#111'/><path d='M159 26Q165 32 171 26'/><rect x='120' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='146' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 74)'/><path d='M152 59q3 -5 8 -4' /><ellipse cx='184' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 74)'/><path d='M190 59q3 -5 8 -4' /><ellipse cx='146' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 116)'/><path d='M152 101q3 -5 8 -4' /><ellipse cx='184' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 116)'/><path d='M190 101q3 -5 8 -4' /><circle cx='275' cy='22' r='15' fill='#f6dcb4'/><circle cx='270' cy='19' r='1.4' fill='#111'/><circle cx='280' cy='19' r='1.4' fill='#111'/><path d='M269 26Q275 32 281 26'/><rect x='230' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='256' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 74)'/><path d='M262 59q3 -5 8 -4' /><ellipse cx='294' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 74)'/><path d='M300 59q3 -5 8 -4' /><ellipse cx='256' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 116)'/><path d='M262 101q3 -5 8 -4' /><ellipse cx='294' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 116)'/><path d='M300 101q3 -5 8 -4' /></svg>",
+        "caption": "12 आम 3 बच्चों में बराबर बाँटे गए हैं: हर बच्चे को 4 आम मिले।"
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "चरण 1: 12 आम हैं और 3 बच्चे हैं। हर बच्चे को 1 आम दो।",
+          "चरण 2: ऐसे ही देते जाओ जब तक आम ख़त्म न हो जाएँ। हर बच्चे के पास 4 आम हैं।",
+          "चरण 3: लिखो 12 ÷ 3 = 4। गुणा से जाँचो: 3 × 4 = 12।"
+        ]
+      },
+      "try_it": [
+        {
+          "q": "6 केले 2 बच्चों में बराबर बाँटे जाते हैं। हर बच्चे को कितने मिलते हैं?",
+          "answer": "3 केले",
+          "explanation": "6 ÷ 2 = 3, क्योंकि 2 × 3 = 6।",
+          "hints": [
+            "हर बच्चे को 1 केला दो, बार-बार।",
+            "सोचो: 2 को किस संख्या से गुणा करें कि 6 आए?"
+          ]
+        },
+        {
+          "q": "10 पेंसिलें 5 बच्चों में बराबर बाँटी जाती हैं। भाग और उसका उत्तर लिखो।",
+          "answer": "10 ÷ 5 = 2",
+          "explanation": "हर बच्चे को 2 पेंसिलें मिलती हैं, क्योंकि 5 × 2 = 10।",
+          "hints": [
+            "10 ÷ 5 से शुरू करो।",
+            "5 को किस संख्या से गुणा करें कि 10 आए?"
+          ]
+        },
+        {
+          "q": "15 लड्डू 3 थालियों में बराबर बाँटे जाते हैं। हर थाली में कितने हैं? इसे जाँचने वाला गुणा लिखो।",
+          "answer": "5 लड्डू। 3 × 5 = 15।",
+          "explanation": "15 ÷ 3 = 5, और वापस गुणा करने पर 3 × 5 = 15।",
+          "hints": [
+            "लड्डू एक-एक करके 3 थालियों में रखो।",
+            "3 के पहाड़े से जाँचो।"
+          ]
+        }
+      ],
+      "think": [
+        "8 इडलियाँ बराबर बाँटी जाती हैं। हर बच्चे को 2 इडलियाँ मिलती हैं। कितने बच्चे हैं?"
+      ],
+      "audio": "नमस्ते बच्चो! आज हम भाग के बारे में सीखेंगे। [pause]\nभाग का मतलब है बराबर बाँटना। मेरे साथ बोलो: भाग। [pause]\nबराबर बाँटने का मतलब है कि सबको एक जितना मिले। [pause]\nआओ, बारह आम तीन बच्चों में बाँटें। [pause]\nपहले हर बच्चे को एक आम दो। फिर एक और। ऐसे ही देते जाओ जब तक आम ख़त्म न हो जाएँ। [pause]\nअब गिनो। हर बच्चे के पास चार आम हैं। [pause]\nहम कहते हैं, बारह भाग तीन बराबर चार। मेरे साथ बोलो: बारह भाग तीन बराबर चार। [pause]\nइसे गुणा से जाँच सकते हैं। तीन चौके बारह। तो हमारा उत्तर सही है। [pause]\nभाग गुणा का उलटा है। [pause]\nअब तुम्हारे लिए एक सवाल। छह केले दो बच्चों में बराबर बाँटे जाते हैं। हर बच्चे को कितने मिलते हैं? [long pause]\nहर बच्चे को तीन। दो तिया छह। शाबाश!"
+    },
+    "accessible": {
+      "summary": [
+        "भाग का मतलब है बराबर बाँटना।",
+        "12 आम 3 बच्चों में बाँटो तो हर एक को 4।",
+        "हम लिखते हैं 12 ÷ 3 = 4।"
+      ],
+      "big_idea": [
+        "भाग का मतलब है बराबर बाँटना।",
+        "बराबर यानी हर बच्चे को एक जितना मिलता है, न कम न ज़्यादा।",
+        "12 आम 3 बच्चों में बाँटो। हर बच्चे को 4 मिलते हैं। हम लिखते हैं 12 ÷ 3 = 4।",
+        "भाग गुणा का उलटा है। जाँचो: 3 × 4 = 12।"
+      ],
+      "words": [
+        {
+          "word": "भाग",
+          "help": "बराबर बाँटना"
+        },
+        {
+          "word": "ब·रा·बर",
+          "help": "सबको एक जितना"
+        },
+        {
+          "word": "उल·टा",
+          "help": "पलटा हुआ"
+        },
+        {
+          "word": "गु·णा",
+          "help": "बराबर ढेरियों को मिलाना"
+        }
+      ],
+      "picture": {
+        "svg": "<svg viewBox='0 0 330 150' fill='none' stroke='#111' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' role='img' aria-label='Three children, each with a plate of four mangoes: twelve mangoes shared equally'><circle cx='55' cy='22' r='15' fill='#f6dcb4'/><circle cx='50' cy='19' r='1.4' fill='#111'/><circle cx='60' cy='19' r='1.4' fill='#111'/><path d='M49 26Q55 32 61 26'/><rect x='10' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='36' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 74)'/><path d='M42 59q3 -5 8 -4' /><ellipse cx='74' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 74)'/><path d='M80 59q3 -5 8 -4' /><ellipse cx='36' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 36 116)'/><path d='M42 101q3 -5 8 -4' /><ellipse cx='74' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 74 116)'/><path d='M80 101q3 -5 8 -4' /><circle cx='165' cy='22' r='15' fill='#f6dcb4'/><circle cx='160' cy='19' r='1.4' fill='#111'/><circle cx='170' cy='19' r='1.4' fill='#111'/><path d='M159 26Q165 32 171 26'/><rect x='120' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='146' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 74)'/><path d='M152 59q3 -5 8 -4' /><ellipse cx='184' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 74)'/><path d='M190 59q3 -5 8 -4' /><ellipse cx='146' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 146 116)'/><path d='M152 101q3 -5 8 -4' /><ellipse cx='184' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 184 116)'/><path d='M190 101q3 -5 8 -4' /><circle cx='275' cy='22' r='15' fill='#f6dcb4'/><circle cx='270' cy='19' r='1.4' fill='#111'/><circle cx='280' cy='19' r='1.4' fill='#111'/><path d='M269 26Q275 32 281 26'/><rect x='230' y='46' width='90' height='96' rx='16' fill='#eef7ef'/><ellipse cx='256' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 74)'/><path d='M262 59q3 -5 8 -4' /><ellipse cx='294' cy='74' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 74)'/><path d='M300 59q3 -5 8 -4' /><ellipse cx='256' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 256 116)'/><path d='M262 101q3 -5 8 -4' /><ellipse cx='294' cy='116' rx='12' ry='16' fill='#ffd166' transform='rotate(24 294 116)'/><path d='M300 101q3 -5 8 -4' /></svg>",
+        "caption": "12 आम 3 बच्चों में बराबर बाँटे गए हैं: हर बच्चे को 4 आम मिले।"
+      },
+      "example": {
+        "title": "",
+        "steps": [
+          "चित्र देखो। सारे आम गिनो: 12।",
+          "थालियाँ गिनो: 1, 2, 3। हर बच्चे की एक थाली है।",
+          "एक थाली के आम गिनो: 1, 2, 3, 4।",
+          "ज़ोर से बोलो: 12 भाग 3 बराबर 4। फिर लिखो: 12 ÷ 3 = 4।"
+        ]
+      },
+      "try_it": [
+        {
+          "q": "12 ÷ 3 = ______",
+          "answer": "4",
+          "explanation": "12 आम 3 बच्चों में बराबर बाँटने पर हर एक को 4 मिलते हैं।",
+          "hints": [
+            "एक थाली के आम गिनो।"
+          ]
+        },
+        {
+          "q": "भाग का मतलब है ______ बाँटना। एक पर गोला लगाओ।",
+          "answer": "बराबर",
+          "explanation": "भाग का मतलब है बराबर बाँटना।",
+          "hints": [
+            "मुख्य बात की पहली पंक्ति पढ़ो।"
+          ],
+          "options": [
+            "बराबर",
+            "जल्दी",
+            "धीरे"
+          ]
+        },
+        {
+          "q": "8 आम 2 बच्चों में बराबर बाँटे जाते हैं। 2 थालियाँ और आम बनाओ। हर बच्चे को ______ मिलते हैं।",
+          "answer": "4",
+          "explanation": "8 ÷ 2 = 4, क्योंकि 2 × 4 = 8।",
+          "hints": [
+            "हर थाली में 1 आम बनाओ, फिर 1 और।"
+          ]
+        }
+      ],
+      "think": [
+        "इस हफ़्ते तुमने किसी के साथ क्या बराबर बाँटा? हर एक को कितना मिला?"
+      ],
+      "audio": "नमस्ते बच्चो! आओ, भाग के बारे में सीखें। [pause]\nभाग का मतलब है बराबर बाँटना। मेरे साथ बोलो: भाग। [pause]\nबराबर यानी हर बच्चे को एक जितना मिलता है। [pause]\nतुम्हारे पन्ने पर एक चित्र है। उसमें तीन बच्चे हैं। हर बच्चे के पास एक थाली है। [pause]\nकुल बारह आम हैं। वे तीनों थालियों में बराबर बाँटे गए हैं। [pause]\nएक थाली के आम गिनो। एक, दो, तीन, चार। [pause]\nहर थाली में चार आम हैं। तो हर बच्चे को चार मिले। [pause]\nहम कहते हैं, बारह भाग तीन बराबर चार। मेरे साथ बोलो: बारह भाग तीन बराबर चार। [pause]\nगुणा करके जाँच सकते हैं। तीन चौके बारह। [pause]\nभाग गुणा का उलटा है। [pause]\nअब एक सवाल। आठ आम दो बच्चों में बराबर बाँटे जाते हैं। हर बच्चे को कितने मिलते हैं? [long pause]\nहर बच्चे को चार। शाबाश!"
+    }
+  },
+  "exit_ticket": {
+    "a": [
+      {
+        "q": "12 आम 3 बच्चों में बराबर बाँटे जाते हैं। हर बच्चे को मिलते हैं:",
+        "options": [
+          "3",
+          "4",
+          "6"
+        ],
+        "answer": "4"
+      },
+      {
+        "q": "12 ÷ 3 = 4 को कौन सा गुणा जाँचता है?",
+        "options": [
+          "3 × 4 = 12",
+          "3 + 4 = 7",
+          "12 × 3 = 36"
+        ],
+        "answer": "3 × 4 = 12"
+      }
+    ],
+    "b": [
+      {
+        "q": "10 आम 2 बच्चों में बराबर बाँटे जाते हैं। हर बच्चे को मिलते हैं:",
+        "options": [
+          "2",
+          "5",
+          "8"
+        ],
+        "answer": "5"
+      },
+      {
+        "q": "10 ÷ 2 = 5 को कौन सा गुणा जाँचता है?",
+        "options": [
+          "2 × 5 = 10",
+          "2 + 5 = 7",
+          "10 × 2 = 20"
+        ],
+        "answer": "2 × 5 = 10"
+      }
+    ]
+  },
+  "teacher": {
+    "source_summary": "A sample chapter written by the MyWay team, not taken from a textbook. This lesson covers all of it: division as sharing equally, 12 ÷ 3 = 4, and division as the opposite of multiplication. Remainders and long division are left for other lessons.",
+    "unsure": [],
+    "enrichment": [
+      "The seeds activity, the questions with other numbers (marbles, crayons, sweets, bananas, pencils, laddus, idlis) and the fruit seller's puzzle are not in the chapter text; they use the same idea with new numbers.",
+      "The question about 5 children sharing 12 mangoes leads towards remainders, which this lesson does not teach."
+    ],
+    "notes": [
+      "This Hindi version has not yet been read by a Hindi-speaking teacher. Please check the wording before using it with children.",
+      "The questions need the 2, 3, 5 and 7 times tables."
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 """The committed sample packs (app/library/sample_packs): real lessons for a few of the Samacheer
-Kalvi sample chapters, so a fresh copy of the repository has more than placeholder content."""
+Kalvi sample chapters, in English, Tamil and Hindi, so a fresh copy of the repository has more
+than placeholder content."""
 
 import json
 import re
@@ -19,7 +20,13 @@ FILES = sorted(SAMPLE_DIR.glob("*.json"))
 
 
 def test_there_are_sample_packs() -> None:
-    assert len(FILES) >= 4
+    assert len(FILES) >= 12
+    # Every sample lesson comes in all three languages.
+    by_chapter: dict[str, set[str]] = {}
+    for path in FILES:
+        chapter_id, language, _ = path.name.split(".")
+        by_chapter.setdefault(chapter_id, set()).add(language)
+    assert all(languages == {"en", "ta", "hi"} for languages in by_chapter.values())
 
 
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.name)
@@ -31,19 +38,26 @@ def test_a_sample_pack_is_a_finished_lesson_for_a_sample_chapter(path: Path) -> 
 
     # Only chapters whose text the team wrote itself: never a pack adapted from a textbook.
     assert chapter is not None and chapter.board == "Samacheer Kalvi" and chapter.text
-    assert (pack.meta.title, pack.meta.grade, pack.meta.board, pack.meta.language) == (
-        chapter.title,
+    assert (pack.meta.grade, pack.meta.board, pack.meta.language) == (
         chapter.grade,
         chapter.board,
         language,
     )
-    assert pack.meta.subject == SUBJECT_NAMES[chapter.subject]
+    if language == "en":
+        assert pack.meta.title == chapter.title
+        assert pack.meta.subject == SUBJECT_NAMES[chapter.subject]
+    else:
+        # Students see the lesson and chapter names in the pack's own language.
+        assert pack.meta.chapter and pack.meta.title != chapter.title
     assert pack.meta.part and pack.meta.covers
     assert report.errors == [] and report.warnings == []
     for pathway in (pack.tiers.curiosity, pack.tiers.scaffolded, pack.tiers.accessible):
         assert len(pathway.try_it or []) == 3
         assert pathway.picture is not None and pathway.picture.svg.startswith("<svg ")
-        assert 110 <= len(re.sub(r"\[(long )?pause\]", "", pathway.audio or "").split()) <= 180
+        # Tamil joins words that English and Hindi write apart, so its scripts have fewer words.
+        shortest = 80 if language == "ta" else 110
+        spoken = re.sub(r"\[(long )?pause\]", "", pathway.audio or "").split()
+        assert shortest <= len(spoken) <= 180
     assert len(pack.tiers.curiosity.think or []) == 2
 
 
@@ -52,8 +66,9 @@ def test_a_sample_pack_is_used_when_the_team_has_no_pack_of_its_own(tmp_path: Pa
     chapter_id = FILES[0].name.split(".")[0]
 
     assert pack_file(own, chapter_id, "en") is None
-    assert pack_file((own, SAMPLE_DIR), chapter_id, "en") == FILES[0]
-    assert [part.languages for part in ready_made_parts((own, SAMPLE_DIR), chapter_id)] == [("en",)]
+    assert pack_file((own, SAMPLE_DIR), chapter_id, "en") == SAMPLE_DIR / f"{chapter_id}.en.json"
+    parts = ready_made_parts((own, SAMPLE_DIR), chapter_id)
+    assert [part.languages for part in parts] == [("en", "ta", "hi")]
 
 
 def test_the_teams_own_pack_wins_over_a_sample_pack(tmp_path: Path) -> None:
